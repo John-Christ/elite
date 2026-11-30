@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Secrets des Inputs & Outputs — Kiddy Planet P1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful, rounded, very legible for P1 kids) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for cheerful synthesized sound effects (no external audio URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF9C3 50%, #FCE7F3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Playful Kid-Friendly Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-9px) rotate(-3deg); }
+            40% { transform: translateX(9px) rotate(3deg); }
+            60% { transform: translateX(-7px) rotate(-2deg); }
+            80% { transform: translateX(7px) rotate(2deg); }
+        }
+
+        @keyframes pulseSignalIn {
+            0% { transform: translateX(-18px) scale(0.8); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(18px) scale(1.1); opacity: 0; }
+        }
+
+        @keyframes pulseSignalOut {
+            0% { transform: translateX(18px) scale(0.8); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(-18px) scale(1.1); opacity: 0; }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        .signal-in {
+            animation: pulseSignalIn 1.1s ease-in-out infinite;
+        }
+
+        .signal-out {
+            animation: pulseSignalOut 1.1s ease-in-out infinite;
+        }
+
+        /* Tactile 3D Buttons */
+        .btn-3d {
+            transition: all 0.14s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Drag and Drop */
+        .draggable-card {
+            cursor: grab;
+            touch-action: none;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+        }
+        .drop-zone-active {
+            transform: scale(1.03);
+            border-style: solid !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Confetti Overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =========================================================================
+         TOP HEADER: SCHOOL BRANDING, 1-HOUR PACING BAR, BILINGUAL & SCORE
+         ========================================================================= -->
+    <header class="w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-2 space-y-2.5">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3 sm:p-4 shadow-lg border-4 border-sky-300 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Left: School & Activity Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-amber-300 to-orange-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shadow-inner border-2 border-amber-500 shrink-0">
+                    🤖
+                </div>
+                <div>
+                    <div class="inline-block bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300 uppercase tracking-wide">
+                        Kiddy Planet – Elite International School Group • P1 / CP
+                    </div>
+                    <h1 id="main-title" class="text-lg sm:text-2xl font-extrabold text-sky-950 leading-tight mt-0.5">
+                        Les Secrets des Inputs & Outputs !
+                    </h1>
+                    <p id="main-subtitle" class="text-xs sm:text-sm font-medium text-sky-700">
+                        Comment l'ordinateur écoute 👂, parle 🗣️ et reste en sécurité 🛡️
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Language Toggle, Stars, Timer/Guide, Sound -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Bilingual Toggle -->
+                <button id="lang-btn" onclick="toggleLanguage()" class="btn-3d bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border-2 border-indigo-400 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                    <span>🇫🇷 / 🇬🇧</span>
+                    <span id="lang-label">FR</span>
+                </button>
+
+                <!-- Teacher 60-Min Guide Button -->
+                <button onclick="toggleTeacherModal(true)" class="btn-3d bg-slate-800 hover:bg-slate-900 text-amber-300 border-2 border-slate-950 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                    <span>⏱️</span>
+                    <span id="guide-btn-text">Guide 1h</span>
+                </button>
+
+                <!-- Star Score Counter -->
+                <div class="bg-amber-100 border-2 border-amber-400 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                    <span class="text-xl sm:text-2xl">⭐</span>
+                    <span id="total-stars" class="text-lg sm:text-xl font-extrabold text-amber-900">0</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="sound-btn" onclick="toggleSound()" title="Son / Sound" class="p-2 sm:p-2.5 bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 rounded-2xl text-lg transition cursor-pointer">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 1-HOUR (60 MIN) LESSON PHASE NAVIGATION BAR -->
+        <nav class="bg-white/90 rounded-2xl p-2 shadow-md border-2 border-sky-200 grid grid-cols-2 lg:grid-cols-4 gap-2">
+            <button id="nav-phase-1" onclick="switchPhase(1)" class="phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-600 text-white shadow cursor-pointer">
+                <span class="truncate" id="nav-p1-label">1. 🔍 Les 5 Sens</span>
+                <span class="bg-white/25 px-2 py-0.5 rounded-lg text-[11px] shrink-0">15 min</span>
+            </button>
+            <button id="nav-phase-2" onclick="switchPhase(2)" class="phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">
+                <span class="truncate" id="nav-p2-label">2. 🎯 Tri Input/Output</span>
+                <span class="bg-sky-200/70 text-sky-900 px-2 py-0.5 rounded-lg text-[11px] shrink-0">20 min</span>
+            </button>
+            <button id="nav-phase-3" onclick="switchPhase(3)" class="phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">
+                <span class="truncate" id="nav-p3-label">3. 🛡️ Feu Tricolore</span>
+                <span class="bg-sky-200/70 text-sky-900 px-2 py-0.5 rounded-lg text-[11px] shrink-0">15 min</span>
+            </button>
+            <button id="nav-phase-4" onclick="switchPhase(4)" class="phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">
+                <span class="truncate" id="nav-p4-label">4. 👑 Défi & Diplôme</span>
+                <span class="bg-sky-200/70 text-sky-900 px-2 py-0.5 rounded-lg text-[11px] shrink-0">10 min</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- =========================================================================
+         MAIN INTERACTIVE STAGE
+         ========================================================================= -->
+    <main class="w-full max-w-6xl mx-auto px-3 sm:px-4 py-2 flex-grow flex flex-col justify-center">
+
+        <!-- =====================================================================
+             PHASE 1 (15 MIN): DÉCOUVERTE INTERACTIVE — INPUT VS OUTPUT
+             ===================================================================== -->
+        <section id="phase-1" class="space-y-4">
+            <!-- Hand Signal Reminder Banner -->
+            <div class="bg-white/90 rounded-2xl px-4 py-2.5 border-2 border-indigo-200 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-bold text-indigo-950 shadow-sm">
+                <span id="p1-gesture-title" class="text-indigo-600">👋 Gestes de la classe :</span>
+                <span id="p1-gesture-in" class="bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-xl">🙌 Mains vers l'ordinateur = INPUT (Entrée / Il écoute)</span>
+                <span id="p1-gesture-out" class="bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl">👐 Mains vers soi = OUTPUT (Sortie / Il parle)</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <!-- Left (5 cols): 8 Clickable Peripherals Grid -->
+                <div class="lg:col-span-5 bg-white/95 rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-sky-300 flex flex-col justify-between">
+                    <div>
+                        <h2 id="p1-left-title" class="text-lg sm:text-xl font-extrabold text-sky-950 mb-1">
+                            👆 Touche un accessoire pour le tester :
+                        </h2>
+                        <p id="p1-left-sub" class="text-xs sm:text-sm text-slate-500 font-medium mb-3">
+                            Découvre les 8 accessoires (4 déjà explorés = +4 ⭐ !)
+                        </p>
+
+                        <div id="explorer-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-sky-800">
+                        <span id="p1-explored-counter">Accessoires découverts : 0 / 8</span>
+                        <button onclick="switchPhase(2)" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl border-2 border-emerald-700 cursor-pointer">
+                            <span id="p1-next-btn">Phase 2 👉</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right (7 cols): Live Animated Computer Stage -->
+                <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-amber-400 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span id="stage-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-white/15 text-amber-300 border border-amber-300/40">
+                            Laboratoire Interactif
+                        </span>
+                        <span id="stage-gesture-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/30 text-sky-200 border border-sky-400/30">
+                            🤖 Prêt à tester !
+                        </span>
+                    </div>
+
+                    <!-- Central Visual Animation Arena -->
+                    <div class="my-6 flex items-center justify-around gap-2 sm:gap-4 bg-white/10 rounded-3xl p-5 border border-white/15">
+                        <!-- Peripheral Icon -->
+                        <div class="flex flex-col items-center text-center w-28 sm:w-32">
+                            <div id="stage-device-emoji" class="text-6xl sm:text-7xl animate-float">⌨️</div>
+                            <span id="stage-device-name" class="mt-2 font-extrabold text-sm sm:text-base text-amber-300">Le Clavier</span>
+                        </div>
+
+                        <!-- Animated Data Flow Arrows -->
+                        <div class="flex flex-col items-center justify-center flex-1">
+                            <div id="stage-flow-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-emerald-500 text-emerald-950">
+                                ➡️ INPUT (ENTRÉE)
+                            </div>
+                            <div id="stage-flow-particles" class="text-2xl sm:text-3xl tracking-widest font-bold text-amber-300 signal-in">
+                                🔤 ➔ 🔤 ➔
+                            </div>
+                        </div>
+
+                        <!-- Computer Brain Box -->
+                        <div class="flex flex-col items-center text-center w-28 sm:w-32">
+                            <div id="stage-computer-face" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-500/30 border-2 border-sky-300 flex items-center justify-center text-5xl sm:text-6xl shadow-inner">
+                                🖥️
+                            </div>
+                            <span id="stage-computer-label" class="mt-2 font-bold text-xs sm:text-sm text-sky-200">L'Ordinateur</span>
+                        </div>
+                    </div>
+
+                    <!-- Kid-Friendly Explanation Card -->
+                    <div class="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-2 border-sky-300">
+                        <p id="stage-explanation" class="text-sm sm:text-lg font-bold text-sky-950 leading-snug">
+                            👈 Clique sur un des 8 accessoires à gauche pour voir si l'information ENTRE dans l'ordinateur ou SORT de l'ordinateur !
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 2 (20 MIN): DÉFI DE TRI — INPUT OU OUTPUT ? (12 CARTES)
+             ===================================================================== -->
+        <section id="phase-2" class="hidden space-y-4">
+            <!-- Top Active Card + Big Choice Buttons -->
+            <div id="p2-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <!-- Draggable Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div id="p2-card" draggable="true" class="draggable-card animate-pop w-full max-w-sm bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-amber-400 flex flex-col items-center text-center relative">
+                        <span class="absolute top-3 left-4 bg-sky-100 text-sky-900 text-xs font-extrabold px-3 py-1 rounded-full border border-sky-300">
+                            <span id="p2-card-counter-label">Carte</span> #<span id="p2-card-num">1</span> / 12
+                        </span>
+                        <span id="p2-drag-hint" class="absolute top-3 right-4 text-xs font-bold text-slate-400 hidden sm:inline">
+                            Glisse ou clique 👉
+                        </span>
+
+                        <div id="p2-emoji" class="text-7xl sm:text-8xl my-3 animate-float">⌨️</div>
+                        <h2 id="p2-name" class="text-xl sm:text-2xl font-extrabold text-slate-900">Taper son prénom au clavier</h2>
+                        <p id="p2-question" class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">
+                            L'information ENTRE ou SORT de l'ordinateur ?
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feedback & Giant Input / Output Buttons -->
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div id="p2-feedback-box" class="min-h-[76px] bg-white/95 rounded-2xl p-4 border-4 border-sky-200 shadow-md flex items-center justify-center text-center">
+                        <p id="p2-feedback-text" class="text-base sm:text-lg font-bold text-sky-950">
+                            🎯 Choisis : est-ce une ENTRÉE (Input) ou une SORTIE (Output) ?
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- INPUT BUTTON -->
+                        <button onclick="checkP2Answer('input')" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 border-4 border-emerald-600 rounded-3xl p-5 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-4xl sm:text-5xl">📥</span>
+                            <span id="btn-input-title" class="text-xl sm:text-2xl font-extrabold">ENTRÉE (Input)</span>
+                            <span id="btn-input-sub" class="text-xs font-bold bg-emerald-200/90 px-3 py-0.5 rounded-full">🙌 Je donne à l'ordinateur</span>
+                        </button>
+
+                        <!-- OUTPUT BUTTON -->
+                        <button onclick="checkP2Answer('output')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 border-4 border-amber-600 rounded-3xl p-5 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-4xl sm:text-5xl">📤</span>
+                            <span id="btn-output-title" class="text-xl sm:text-2xl font-extrabold">SORTIE (Output)</span>
+                            <span id="btn-output-sub" class="text-xs font-bold bg-amber-200/90 px-3 py-0.5 rounded-full">👐 L'ordinateur me montre/dit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2 Victory Screen -->
+            <div id="p2-victory" class="hidden animate-pop bg-gradient-to-r from-emerald-200 via-teal-100 to-emerald-200 rounded-3xl p-6 border-4 border-emerald-500 shadow-xl text-center space-y-3">
+                <div class="text-6xl">🎉🤖⭐</div>
+                <h2 id="p2-vic-title" class="text-2xl sm:text-3xl font-extrabold text-emerald-950">
+                    Bravo ! Tu parles le langage des ordinateurs !
+                </h2>
+                <p id="p2-vic-sub" class="text-sm sm:text-base font-bold text-emerald-900">
+                    Tu as trié les 12 actions Input & Output ! Passe maintenant à la Mission Sécurité (Phase 3).
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-1">
+                    <button onclick="switchPhase(3)" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-rose-700 text-base sm:text-lg cursor-pointer">
+                        <span id="p2-next-btn">🛡️ Aller au Feu Tricolore (Phase 3)</span>
+                    </button>
+                    <button onclick="initPhase2()" class="btn-3d bg-white text-slate-800 font-bold px-5 py-3 rounded-2xl border-2 border-slate-300 text-sm cursor-pointer">
+                        🔄 Rejouer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Two Drop Bins -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="zone-input" data-cat="input" class="p2-dropzone bg-emerald-50/90 rounded-3xl p-4 border-4 border-dashed border-emerald-400 min-h-[140px] transition-all">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-200 pb-2 mb-2">
+                        <h3 id="bin-input-title" class="text-base sm:text-lg font-extrabold text-emerald-900">📥 Entrées (Inputs) — L'ordinateur écoute</h3>
+                        <span id="count-input" class="bg-emerald-200 text-emerald-950 font-extrabold px-2.5 py-0.5 rounded-full text-sm">0</span>
+                    </div>
+                    <div id="list-input" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div id="zone-output" data-cat="output" class="p2-dropzone bg-amber-50/90 rounded-3xl p-4 border-4 border-dashed border-amber-400 min-h-[140px] transition-all">
+                    <div class="flex items-center justify-between border-b-2 border-amber-200 pb-2 mb-2">
+                        <h3 id="bin-output-title" class="text-base sm:text-lg font-extrabold text-amber-900">📤 Sorties (Outputs) — L'ordinateur parle</h3>
+                        <span id="count-output" class="bg-amber-200 text-amber-950 font-extrabold px-2.5 py-0.5 rounded-full text-sm">0</span>
+                    </div>
+                    <div id="list-output" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 3 (15 MIN): MISSION SÉCURITÉ — LE FEU TRICOLORE D'INTERNET
+             ===================================================================== -->
+        <section id="phase-3" class="hidden space-y-4">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span class="text-4xl sm:text-5xl">🚦</span>
+                    <div>
+                        <h2 id="p3-header-title" class="text-xl sm:text-2xl font-extrabold text-amber-300">
+                            Le Feu Tricolore d'Internet : Que peut-on envoyer en Input ?
+                        </h2>
+                        <p id="p3-header-sub" class="text-xs sm:text-sm text-sky-100">
+                            Avant de taper ou d'envoyer une information sur Internet, vérifie toujours la couleur du feu !
+                        </p>
+                    </div>
+                </div>
+                <span class="bg-white/15 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold text-amber-300 border border-amber-300/40 shrink-0">
+                    <span id="p3-progress-label">Situation</span> <span id="p3-num">1</span> / 9
+                </span>
+            </div>
+
+            <!-- Active Safety Card + Traffic Light Buttons -->
+            <div id="p3-active-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <!-- Left Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div id="p3-card" class="animate-pop w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border-4 border-indigo-400 flex flex-col items-center text-center">
+                        <div id="p3-emoji" class="text-7xl sm:text-8xl my-3 animate-float">🎨</div>
+                        <h3 id="p3-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Ma couleur préférée (le bleu)</h3>
+                        <p id="p3-prompt" class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">
+                            Quelle couleur du feu tricolore correspond à cette situation ?
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Traffic Light Controls & Feedback -->
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div id="p3-feedback-box" class="min-h-[80px] bg-white/95 rounded-2xl p-4 border-4 border-indigo-200 shadow-md flex items-center justify-center text-center">
+                        <p id="p3-feedback-text" class="text-base sm:text-lg font-bold text-indigo-950">
+                            🚦 Choisis le feu VERT, ORANGE ou ROUGE !
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- GREEN -->
+                        <button onclick="checkP3Answer('green')" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 border-4 border-emerald-700 rounded-3xl p-4 flex flex-col items-center text-center gap-1 cursor-pointer">
+                            <span class="text-4xl">🟢</span>
+                            <span id="btn-green-title" class="text-lg sm:text-xl font-extrabold">FEU VERT</span>
+                            <span id="btn-green-sub" class="text-[11px] font-bold bg-emerald-200/90 px-2.5 py-0.5 rounded-full">Sans danger !</span>
+                        </button>
+
+                        <!-- ORANGE -->
+                        <button onclick="checkP3Answer('orange')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 border-4 border-amber-600 rounded-3xl p-4 flex flex-col items-center text-center gap-1 cursor-pointer">
+                            <span class="text-4xl">🟠</span>
+                            <span id="btn-orange-title" class="text-lg sm:text-xl font-extrabold">FEU ORANGE</span>
+                            <span id="btn-orange-sub" class="text-[11px] font-bold bg-amber-200/90 px-2.5 py-0.5 rounded-full">Demander à un adulte</span>
+                        </button>
+
+                        <!-- RED -->
+                        <button onclick="checkP3Answer('red')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white border-4 border-rose-800 rounded-3xl p-4 flex flex-col items-center text-center gap-1 cursor-pointer">
+                            <span class="text-4xl">🔴</span>
+                            <span id="btn-red-title" class="text-lg sm:text-xl font-extrabold">FEU ROUGE</span>
+                            <span id="btn-red-sub" class="text-[11px] font-bold bg-rose-700/80 px-2.5 py-0.5 rounded-full">Secret absolu !</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 Victory -->
+            <div id="p3-victory" class="hidden animate-pop bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 rounded-3xl p-6 border-4 border-amber-500 shadow-xl text-center space-y-3">
+                <div class="text-6xl">🛡️🏅🦸</div>
+                <h2 id="p3-vic-title" class="text-2xl sm:text-3xl font-extrabold text-amber-950">
+                    Super Gardien d'Internet !
+                </h2>
+                <p id="p3-vic-sub" class="text-sm sm:text-base font-bold text-amber-900">
+                    Tu sais protéger tes secrets et demander de l'aide aux adultes ! Passe à la Phase 4 pour obtenir ton diplôme !
+                </p>
+                <button onclick="switchPhase(4)" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-7 py-3.5 rounded-2xl border-2 border-purple-900 text-base sm:text-lg cursor-pointer">
+                    <span id="p3-next-btn">👑 Aller au Défi Élites & Diplôme (Phase 4)</span>
+                </button>
+            </div>
+
+            <!-- 3 Traffic Light Summary Columns -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-emerald-50/90 rounded-2xl p-3 border-2 border-emerald-400 min-h-[100px]">
+                    <h4 id="col-green-title" class="font-extrabold text-emerald-900 text-sm mb-2">🟢 Feu Vert (OK)</h4>
+                    <div id="list-green" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="bg-amber-50/90 rounded-2xl p-3 border-2 border-amber-400 min-h-[100px]">
+                    <h4 id="col-orange-title" class="font-extrabold text-amber-900 text-sm mb-2">🟠 Feu Orange (Adulte)</h4>
+                    <div id="list-orange" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="bg-rose-50/90 rounded-2xl p-3 border-2 border-rose-400 min-h-[100px]">
+                    <h4 id="col-red-title" class="font-extrabold text-rose-900 text-sm mb-2">🔴 Feu Rouge (Secret)</h4>
+                    <div id="list-red" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 4 (10 MIN): DÉFI ÉLITES & DIPLÔME OFFICIEL (SCREENSHOT READY)
+             ===================================================================== -->
+        <section id="phase-4" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                
+                <!-- Left (5 cols): Role Reversal Riddle Card ("À toi d'être le Professeur") -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-xl border-4 border-purple-400 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between border-b-2 border-purple-100 pb-3 mb-3">
+                            <span class="bg-purple-100 text-purple-950 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm">
+                                👑 <span id="p4-riddle-badge">Devinette</span> #<span id="p4-riddle-num">1</span> / 4
+                            </span>
+                            <button onclick="nextP4Riddle()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-3 py-1.5 rounded-xl border-2 border-amber-600 text-xs sm:text-sm cursor-pointer">
+                                🎲 <span id="p4-next-riddle-btn">Autre carte</span>
+                            </button>
+                        </div>
+
+                        <h3 id="p4-role-title" class="text-lg sm:text-xl font-extrabold text-purple-950 mb-1">
+                            🎓 À toi d'être le Professeur !
+                        </h3>
+                        <p id="p4-role-sub" class="text-xs sm:text-sm text-slate-600 font-medium mb-3">
+                            Lis ces indices à un adulte ou à ton professeur pour lui faire deviner l'accessoire :
+                        </p>
+
+                        <div id="p4-clues-list" class="space-y-2">
+                            <!-- Clues injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-purple-50 rounded-2xl p-4 border-2 border-dashed border-purple-300 text-center">
+                        <div id="p4-riddle-hidden">
+                            <button onclick="revealP4Riddle()" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-4 py-2.5 rounded-xl border-2 border-purple-900 text-sm cursor-pointer">
+                                👀 <span id="p4-reveal-btn">Révéler la réponse</span>
+                            </button>
+                        </div>
+                        <div id="p4-riddle-shown" class="hidden animate-pop">
+                            <div id="p4-riddle-emoji" class="text-5xl mb-1">🎤</div>
+                            <p id="p4-riddle-ans" class="text-xl font-extrabold text-purple-950">Le Microphone (Input)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right (7 cols): Official Screenshot-Ready Certificate -->
+                <div class="lg:col-span-7 bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-400 relative flex flex-col justify-between">
+                    <div class="border-4 border-double border-sky-300 rounded-2xl p-4 sm:p-6 text-center space-y-3 bg-white/80">
+                        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-700">
+                            ★ Kiddy Planet – Elite International School Group ★
+                        </div>
+
+                        <div class="text-5xl sm:text-6xl">🏆🎓🤖</div>
+
+                        <h2 id="cert-title" class="text-2xl sm:text-3xl font-extrabold text-sky-950">
+                            Diplôme d'Ingénieur Junior P1
+                        </h2>
+
+                        <p id="cert-subtitle" class="text-xs sm:text-sm font-semibold text-slate-600 max-w-md mx-auto">
+                            Félicitations ! Tu as maîtrisé les secrets des Inputs, des Outputs et du Feu Tricolore de la Sécurité sur Internet !
+                        </p>
+
+                        <!-- Editable Child Name Field -->
+                        <div class="max-w-sm mx-auto pt-1">
+                            <label for="kid-cert-name" id="cert-name-label" class="block text-xs font-extrabold uppercase text-sky-800 mb-1">
+                                Écris ton prénom ici avant la capture d'écran :
+                            </label>
+                            <input type="text" id="kid-cert-name" placeholder="Ton Prénom / Your Name..." class="w-full text-center text-lg sm:text-xl font-extrabold text-indigo-950 bg-amber-50 border-b-4 border-amber-400 rounded-xl py-2 px-3 focus:outline-none focus:bg-amber-100">
+                        </div>
+
+                        <!-- Score & Badges Summary -->
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                            <span class="bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold px-4 py-1.5 rounded-2xl text-sm sm:text-base">
+                                ⭐ Score : <span id="cert-stars">0</span> Étoiles
+                            </span>
+                            <span class="bg-emerald-100 border-2 border-emerald-400 text-emerald-950 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
+                                ✅ Input / Output
+                            </span>
+                            <span class="bg-sky-100 border-2 border-sky-400 text-sky-950 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
+                                🛡️ Cyber-Sécurité P1
+                            </span>
+                        </div>
+
+                        <p id="cert-screenshot-tip" class="text-[11px] sm:text-xs font-bold text-rose-600 pt-2">
+                            📸 Fais une capture d'écran de ce diplôme et envoie-la pour prouver ta réussite !
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-2.5 text-xs text-slate-600 font-semibold">
+        Kiddy Planet – Elite International School Group • P1 / CP • ATL : Pensée Critique & Citoyenneté Numérique 🌟
+    </footer>
+
+    <!-- =========================================================================
+         TEACHER 1-HOUR PACING GUIDE MODAL
+         ========================================================================= -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-4 border-amber-400 space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-sky-950 flex items-center gap-2">
+                    <span>⏱️</span> Guide Enseignant — Séance de 1 Heure (60 min)
+                </h3>
+                <button onclick="toggleTeacherModal(false)" class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-extrabold text-lg hover:bg-rose-200 cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-2.5 text-sm text-slate-700">
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                    <p class="font-extrabold text-sky-950">1. Phase 1 (15 min) — 🔍 Découverte : Les 5 Sens de l'Ordinateur</p>
+                    <p>Expliquez avec les gestes : <strong>🙌 Mains vers l'écran = Input (on donne)</strong>, <strong>👐 Mains vers soi = Output (on reçoit)</strong>. Cliquez ensemble sur les 8 accessoires.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <p class="font-extrabold text-emerald-950">2. Phase 2 (20 min) — 🎯 Défi de Tri : Input ou Output ? (12 cartes)</p>
+                    <p>Les élèves votent avec leurs mains avant que vous ou l'élève ne cliquiez/glissiez la carte dans la bonne boîte.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                    <p class="font-extrabold text-amber-950">3. Phase 3 (15 min) — 🛡️ Mission Sécurité : Le Feu Tricolore d'Internet</p>
+                    <p>Apprentissage essentiel pour les 6-7 ans : 🟢 Vert (sans danger), 🟠 Orange (demander à un adulte), 🔴 Rouge (secret absolu : mot de passe, adresse, photo privée).</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200">
+                    <p class="font-extrabold text-purple-950">4. Phase 4 (10 min) — 👑 Défi Élites & Diplôme (Capture d'écran)</p>
+                    <p>Inversion des rôles : l'élève lit les indices au professeur/parent, écrit son prénom sur le diplôme et fait une capture d'écran.</p>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <button onclick="toggleTeacherModal(false)" class="btn-3d bg-sky-600 text-white font-extrabold px-5 py-2.5 rounded-xl border-2 border-sky-800 cursor-pointer">
+                    Compris / Got it!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT LOGIC & BILINGUAL CONTENT
+         ========================================================================= -->
+    <script>
+        // ==========================================
+        // 1. BILINGUAL DATA REPOSITORY (FR / EN)
+        // ==========================================
+        let lang = 'fr';
+        let totalStars = 0;
+        let soundEnabled = true;
+
+        const UI_TEXT = {
+            fr: {
+                mainTitle: "Les Secrets des Inputs & Outputs !",
+                mainSubtitle: "Comment l'ordinateur écoute 👂, parle 🗣️ et reste en sécurité 🛡️",
+                guideBtn: "Guide 1h",
+                navP1: "1. 🔍 Les 5 Sens",
+                navP2: "2. 🎯 Tri Input/Output",
+                navP3: "3. 🛡️ Feu Tricolore",
+                navP4: "4. 👑 Défi & Diplôme",
+                p1GestureTitle: "👋 Gestes de la classe :",
+                p1GestureIn: "🙌 Mains vers l'ordinateur = INPUT (Entrée / Il écoute)",
+                p1GestureOut: "👐 Mains vers soi = OUTPUT (Sortie / Il parle)",
+                p1LeftTitle: "👆 Touche un accessoire pour le tester :",
+                p1LeftSub: "Explore les 8 accessoires pour gagner jusqu'à +8 ⭐ !",
+                p1NextBtn: "Phase 2 👉",
+                stageComputerLabel: "L'Ordinateur",
+                p2CardCounterLabel: "Carte",
+                p2DragHint: "Glisse ou clique 👉",
+                p2Question: "L'information ENTRE ou SORT de l'ordinateur ?",
+                btnInputTitle: "ENTRÉE (Input)",
+                btnInputSub: "🙌 Je donne à l'ordinateur",
+                btnOutputTitle: "SORTIE (Output)",
+                btnOutputSub: "👐 L'ordinateur me montre/dit",
+                binInputTitle: "📥 Entrées (Inputs) — L'ordinateur écoute",
+                binOutputTitle: "📤 Sorties (Outputs) — L'ordinateur parle",
+                p2VicTitle: "Bravo ! Tu parles le langage des ordinateurs !",
+                p2VicSub: "Tu as trié les 12 actions Input & Output ! Passe maintenant au Feu Tricolore (Phase 3).",
+                p2NextBtn: "🛡️ Aller au Feu Tricolore (Phase 3)",
+                p3HeaderTitle: "Le Feu Tricolore d'Internet : Que peut-on envoyer en Input ?",
+                p3HeaderSub: "Avant d'envoyer une information sur Internet, vérifie toujours la couleur du feu !",
+                p3ProgressLabel: "Situation",
+                p3Prompt: "Quelle couleur du feu tricolore correspond à cette situation ?",
+                btnGreenTitle: "FEU VERT",
+                btnGreenSub: "Sans danger !",
+                btnOrangeTitle: "FEU ORANGE",
+                btnOrangeSub: "Demander à un adulte",
+                btnRedTitle: "FEU ROUGE",
+                btnRedSub: "Secret absolu !",
+                colGreenTitle: "🟢 Feu Vert (OK)",
+                colOrangeTitle: "🟠 Feu Orange (Adulte)",
+                colRedTitle: "🔴 Feu Rouge (Secret)",
+                p3VicTitle: "Super Gardien d'Internet !",
+                p3VicSub: "Tu sais protéger tes secrets et demander de l'aide aux adultes ! Passe à la Phase 4 !",
+                p3NextBtn: "👑 Aller au Défi Élites & Diplôme (Phase 4)",
+                p4RiddleBadge: "Devinette",
+                p4NextRiddleBtn: "Autre carte",
+                p4RoleTitle: "🎓 À toi d'être le Professeur !",
+                p4RoleSub: "Lis ces indices à un adulte ou à ton professeur pour lui faire deviner l'accessoire :",
+                p4RevealBtn: "Révéler la réponse",
+                certTitle: "Diplôme d'Ingénieur Junior P1",
+                certSubtitle: "Félicitations ! Tu as maîtrisé les secrets des Inputs, des Outputs et du Feu Tricolore de la Sécurité sur Internet !",
+                certNameLabel: "Écris ton prénom ici avant la capture d'écran :",
+                certScreenshotTip: "📸 Fais une capture d'écran de ce diplôme et envoie-la pour prouver ta réussite !"
+            },
+            en: {
+                mainTitle: "Secrets of Inputs & Outputs!",
+                mainSubtitle: "How computers listen 👂, speak 🗣️, and stay safe 🛡️",
+                guideBtn: "1h Guide",
+                navP1: "1. 🔍 5 Senses",
+                navP2: "2. 🎯 Input/Output Sort",
+                navP3: "3. 🛡️ Traffic Light",
+                navP4: "4. 👑 Challenge & Diploma",
+                p1GestureTitle: "👋 Class Hand Signs:",
+                p1GestureIn: "🙌 Hands toward screen = INPUT (Computer listens)",
+                p1GestureOut: "👐 Hands toward you = OUTPUT (Computer speaks)",
+                p1LeftTitle: "👆 Tap a device to test how it works:",
+                p1LeftSub: "Explore all 8 devices to earn up to +8 ⭐!",
+                p1NextBtn: "Phase 2 👉",
+                stageComputerLabel: "The Computer",
+                p2CardCounterLabel: "Card",
+                p2DragHint: "Drag or click 👉",
+                p2Question: "Does information go IN or come OUT of the computer?",
+                btnInputTitle: "INPUT (In)",
+                btnInputSub: "🙌 I send info to the computer",
+                btnOutputTitle: "OUTPUT (Out)",
+                btnOutputSub: "👐 Computer shows/tells me",
+                binInputTitle: "📥 Inputs — The computer listens",
+                binOutputTitle: "📤 Outputs — The computer speaks",
+                p2VicTitle: "Awesome! You speak computer language!",
+                p2VicSub: "You sorted all 12 Input & Output actions! Now move to the Safety Traffic Light (Phase 3).",
+                p2NextBtn: "🛡️ Go to Traffic Light (Phase 3)",
+                p3HeaderTitle: "Internet Traffic Light: What is safe to send as Input?",
+                p3HeaderSub: "Before sending information online, always check the traffic light color!",
+                p3ProgressLabel: "Scenario",
+                p3Prompt: "Which traffic light color matches this situation?",
+                btnGreenTitle: "GREEN LIGHT",
+                btnGreenSub: "Safe to share!",
+                btnOrangeTitle: "ORANGE LIGHT",
+                btnOrangeSub: "Ask a grown-up",
+                btnRedTitle: "RED LIGHT",
+                btnRedSub: "Top secret!",
+                colGreenTitle: "🟢 Green Light (Safe)",
+                colOrangeTitle: "🟠 Orange Light (Ask Adult)",
+                colRedTitle: "🔴 Red Light (Secret)",
+                p3VicTitle: "Super Internet Guardian!",
+                p3VicSub: "You know how to protect your secrets and ask adults for help! Go to Phase 4 for your diploma!",
+                p3NextBtn: "👑 Go to Elite Challenge & Diploma (Phase 4)",
+                p4RiddleBadge: "Riddle",
+                p4NextRiddleBtn: "Next card",
+                p4RoleTitle: "🎓 Your turn to be the Teacher!",
+                p4RoleSub: "Read these clues out loud to a parent or teacher so they can guess the device:",
+                p4RevealBtn: "Reveal the answer",
+                certTitle: "P1 Junior Engineer Diploma",
+                certSubtitle: "Congratulations! You mastered Inputs, Outputs, and the Internet Safety Traffic Light!",
+                certNameLabel: "Type your name here before taking a screenshot:",
+                certScreenshotTip: "📸 Take a screenshot of this diploma and submit it to prove your success!"
+            }
+        };
+
+        // Phase 1 Devices (4 Inputs + 4 Outputs)
+        const DEVICES = [
+            {
+                id: 'keyboard',
+                emoji: '⌨️',
+                type: 'input',
+                particles: '🔤 ➔ 🔤 ➔',
+                name: { fr: 'Le Clavier', en: 'The Keyboard' },
+                desc: {
+                    fr: "Quand tu appuies sur les touches, les lettres ENTRENT dans l'ordinateur ! C'est un INPUT.",
+                    en: "When you press the keys, letters go IN to the computer! That's an INPUT."
+                }
+            },
+            {
+                id: 'screen',
+                emoji: '🖥️',
+                type: 'output',
+                particles: '⬅️ 🖼️ ⬅️ 🖼️',
+                name: { fr: "L'Écran", en: 'The Screen' },
+                desc: {
+                    fr: "L'écran fait SORTIR les images, les dessins animés et les jeux vers tes yeux ! C'est un OUTPUT.",
+                    en: "The screen sends pictures, cartoons, and games OUT to your eyes! That's an OUTPUT."
+                }
+            },
+            {
+                id: 'mic',
+                emoji: '🎤',
+                type: 'input',
+                particles: '🎶 ➔ 🗣️ ➔',
+                name: { fr: 'Le Microphone', en: 'The Microphone' },
+                desc: {
+                    fr: "Quand tu parles ou chantes, ta voix ENTRE dans l'ordinateur ! C'est un INPUT.",
+                    en: "When you speak or sing, your voice goes IN to the computer! That's an INPUT."
+                }
+            },
+            {
+                id: 'speakers',
+                emoji: '🔊',
+                type: 'output',
+                particles: '⬅️ 🎵 ⬅️ 🔊',
+                name: { fr: 'Les Haut-parleurs', en: 'The Speakers' },
+                desc: {
+                    fr: "La musique et les voix SORTENT de l'ordinateur vers tes oreilles ! C'est un OUTPUT.",
+                    en: "Music and voices come OUT of the computer to your ears! That's an OUTPUT."
+                }
+            },
+            {
+                id: 'mouse',
+                emoji: '🖱️',
+                type: 'input',
+                particles: '👆 ➔ ↖️ ➔',
+                name: { fr: 'La Souris', en: 'The Mouse' },
+                desc: {
+                    fr: "Quand tu bouges la main et cliques, tu donnes un ordre qui ENTRE dans l'ordinateur ! C'est un INPUT.",
+                    en: "When you move your hand and click, your command goes IN to the computer! That's an INPUT."
+                }
+            },
+            {
+                id: 'printer',
+                emoji: '🖨️',
+                type: 'output',
+                particles: '⬅️ 📄 ⬅️ 🎨',
+                name: { fr: "L'Imprimante", en: 'The Printer' },
+                desc: {
+                    fr: "Ton dessin numérique SORT de l'ordinateur sur une vraie feuille de papier ! C'est un OUTPUT.",
+                    en: "Your digital drawing comes OUT of the computer onto real paper! That's an OUTPUT."
+                }
+            },
+            {
+                id: 'camera',
+                emoji: '📷',
+                type: 'input',
+                particles: '😊 ➔ 📸 ➔',
+                name: { fr: 'La Caméra (Webcam)', en: 'The Webcam' },
+                desc: {
+                    fr: "La caméra capture ton sourire et l'envoie DANS l'ordinateur pour la classe en ligne ! C'est un INPUT.",
+                    en: "The camera captures your smile and sends it IN to the computer for online class! That's an INPUT."
+                }
+            },
+            {
+                id: 'headphones',
+                emoji: '🎧',
+                type: 'output',
+                particles: '⬅️ 🎶 ⬅️ 👂',
+                name: { fr: 'Le Casque Audio', en: 'Headphones' },
+                desc: {
+                    fr: "Les sons du jeu SORTENT doucement directement dans tes oreilles ! C'est un OUTPUT.",
+                    en: "Game sounds come OUT softly straight into your ears! That's an OUTPUT."
+                }
+            }
+        ];
+
+        // Phase 2 Sorting Cards (12 items)
+        const P2_CARDS = [
+            { emoji: '⌨️', type: 'input', label: { fr: 'Taper son prénom au clavier', en: 'Typing your name on the keyboard' }, short: { fr: 'Clavier', en: 'Keyboard' }, hint: { fr: 'Tes doigts envoient des lettres DANS l’ordinateur !', en: 'Your fingers send letters IN to the computer!' } },
+            { emoji: '📺', type: 'output', label: { fr: 'Regarder un dessin animé à l’écran', en: 'Watching a cartoon on the screen' }, short: { fr: 'Dessin animé', en: 'Cartoon' }, hint: { fr: 'Les images SORTENT de l’écran vers tes yeux !', en: 'Pictures come OUT of the screen to your eyes!' } },
+            { emoji: '🎤', type: 'input', label: { fr: 'Chanter une chanson dans le micro', en: 'Singing a song into the mic' }, short: { fr: 'Micro', en: 'Mic' }, hint: { fr: 'Ta voix ENTRE dans le microphone !', en: 'Your voice goes IN to the microphone!' } },
+            { emoji: '🖨️', type: 'output', label: { fr: 'Imprimer un coloriage sur papier', en: 'Printing a coloring page on paper' }, short: { fr: 'Imprimante', en: 'Printer' }, hint: { fr: 'La feuille SORT de l’imprimante !', en: 'The paper comes OUT of the printer!' } },
+            { emoji: '🖱️', type: 'input', label: { fr: 'Cliquer sur un bouton avec la souris', en: 'Clicking a button with the mouse' }, short: { fr: 'Clic souris', en: 'Mouse click' }, hint: { fr: 'Ton clic donne un ordre qui ENTRE dans l’ordinateur !', en: 'Your click sends a command IN to the computer!' } },
+            { emoji: '🔊', type: 'output', label: { fr: 'Écouter la musique des haut-parleurs', en: 'Listening to music from speakers' }, short: { fr: 'Haut-parleurs', en: 'Speakers' }, hint: { fr: 'Le son SORT des haut-parleurs vers tes oreilles !', en: 'Sound comes OUT of the speakers to your ears!' } },
+            { emoji: '📷', type: 'input', label: { fr: 'Faire coucou à la caméra', en: 'Waving at the webcam' }, short: { fr: 'Caméra', en: 'Webcam' }, hint: { fr: 'Ton image ENTRE dans l’ordinateur par la caméra !', en: 'Your image goes IN to the computer through the camera!' } },
+            { emoji: '🎧', type: 'output', label: { fr: 'Entendre une histoire dans son casque', en: 'Hearing a story in headphones' }, short: { fr: 'Casque', en: 'Headphones' }, hint: { fr: 'L’histoire SORT de l’ordinateur vers tes oreilles !', en: 'The story comes OUT of the computer to your ears!' } },
+            { emoji: '📱', type: 'input', label: { fr: 'Toucher l’écran tactile avec son doigt', en: 'Touching the touchscreen with a finger' }, short: { fr: 'Écran tactile', en: 'Touchscreen' }, hint: { fr: 'Ton doigt envoie une commande DANS la tablette !', en: 'Your finger sends a command IN to the tablet!' } },
+            { emoji: '📽️', type: 'output', label: { fr: 'Voir la leçon sur le grand projecteur', en: 'Seeing the lesson on the projector' }, short: { fr: 'Projecteur', en: 'Projector' }, hint: { fr: 'La lumière et les images SORTENT du projecteur !', en: 'Light and pictures come OUT of the projector!' } },
+            { emoji: '🎮', type: 'input', label: { fr: 'Appuyer sur les boutons de la manette', en: 'Pressing buttons on a game controller' }, short: { fr: 'Manette', en: 'Controller' }, hint: { fr: 'Tes boutons envoient des actions DANS le jeu !', en: 'Your buttons send actions IN to the game!' } },
+            { emoji: '🔔', type: 'output', label: { fr: 'Entendre le « Ding ! » de victoire', en: 'Hearing the victory "Ding!" sound' }, short: { fr: 'Son victoire', en: 'Victory sound' }, hint: { fr: 'Le bruit de victoire SORT de l’ordinateur !', en: 'The victory chime comes OUT of the computer!' } }
+        ];
+
+        // Phase 3 Digital Safety Scenarios (9 items)
+        const P3_SCENARIOS = [
+            {
+                emoji: '🎨',
+                zone: 'green',
+                title: { fr: 'Dire que ta couleur préférée est le vert', en: 'Saying your favorite color is green' },
+                short: { fr: 'Couleur préférée', en: 'Favorite color' },
+                explain: { fr: 'Feu Vert ! Ta couleur préférée ne révèle aucun secret privé.', en: 'Green Light! Your favorite color does not reveal any private secret.' }
+            },
+            {
+                emoji: '🔑',
+                zone: 'red',
+                title: { fr: 'Donner ton mot de passe secret à un camarade', en: 'Giving your secret password to a classmate' },
+                short: { fr: 'Mot de passe', en: 'Password' },
+                explain: { fr: 'Feu Rouge ! Un mot de passe est comme la clé de ta maison : il reste secret (sauf pour tes parents) !', en: 'Red Light! A password is like your house key: keep it secret (except from your parents)!' }
+            },
+            {
+                emoji: '🕹️',
+                zone: 'orange',
+                title: { fr: 'Télécharger un nouveau jeu sur la tablette', en: 'Downloading a new game on the tablet' },
+                short: { fr: 'Nouveau jeu', en: 'New game' },
+                explain: { fr: 'Feu Orange ! Demande toujours à papa, maman ou au professeur avant d’installer un jeu.', en: 'Orange Light! Always ask mom, dad, or your teacher before installing a game.' }
+            },
+            {
+                emoji: '🐶',
+                zone: 'green',
+                title: { fr: 'Montrer ton dessin d’un petit chien en classe', en: 'Showing your drawing of a puppy in class' },
+                short: { fr: 'Dessin de chien', en: 'Puppy drawing' },
+                explain: { fr: 'Feu Vert ! Partager un joli dessin avec sa classe est sans danger et super sympa !', en: 'Green Light! Sharing a cute drawing with your class is safe and fun!' }
+            },
+            {
+                emoji: '🏠',
+                zone: 'red',
+                title: { fr: 'Écrire l’adresse de ta maison sur un site public', en: 'Typing your home address on a public website' },
+                short: { fr: 'Adresse maison', en: 'Home address' },
+                explain: { fr: 'Feu Rouge ! On ne donne jamais son adresse ni son numéro de téléphone sur Internet.', en: 'Red Light! Never share your home address or phone number on the Internet.' }
+            },
+            {
+                emoji: '🎁',
+                zone: 'orange',
+                title: { fr: 'Cliquer sur une fenêtre « Tu as gagné un cadeau ! »', en: 'Clicking a pop-up "You won a free gift!"' },
+                short: { fr: 'Pub cadeau', en: 'Gift pop-up' },
+                explain: { fr: 'Feu Orange ! Ne clique jamais tout seul sur une pub : appelle un adulte !', en: 'Orange Light! Never click an ad by yourself: call a grown-up!' }
+            },
+            {
+                emoji: '🦕',
+                zone: 'green',
+                title: { fr: 'Dire que tu adores les dinosaures et le foot', en: 'Saying you love dinosaurs and soccer' },
+                short: { fr: 'Passions', en: 'Hobbies' },
+                explain: { fr: 'Feu Vert ! Parler de tes passions (dinosaures, sport, musique) est sans danger !', en: 'Green Light! Talking about your hobbies (dinosaurs, sports, music) is totally safe!' }
+            },
+            {
+                emoji: '📸',
+                zone: 'red',
+                title: { fr: 'Envoyer une photo de toi à un inconnu', en: 'Sending a photo of yourself to a stranger' },
+                short: { fr: 'Photo privée', en: 'Private photo' },
+                explain: { fr: 'Feu Rouge ! On n’envoie jamais sa photo à quelqu’un qu’on ne connaît pas dans la vraie vie.', en: 'Red Light! Never send your photo to someone you do not know in real life.' }
+            },
+            {
+                emoji: '💬',
+                zone: 'orange',
+                title: { fr: 'Quelqu’un t’écrit un message sur la tablette', en: 'Someone sends you a message on the tablet' },
+                short: { fr: 'Message reçu', en: 'New message' },
+                explain: { fr: 'Feu Orange ! Montre toujours le message à un parent ou un professeur avant de répondre.', en: 'Orange Light! Always show the message to a parent or teacher before replying.' }
+            }
+        ];
+
+        // Phase 4 Role-Reversal Riddles
+        const P4_RIDDLES = [
+            {
+                emoji: '🎤',
+                ans: { fr: 'Le Microphone (Input / Entrée)', en: 'The Microphone (Input)' },
+                clues: {
+                    fr: [
+                        "1️⃣ Je n'ai pas d'écran, mais j'ai une petite grille pour écouter.",
+                        "2️⃣ Quand tu parles ou chantes, ta voix ENTRE dans l'ordinateur grâce à moi.",
+                        "3️⃣ Suis-je un Input ou un Output ? Un INPUT !"
+                    ],
+                    en: [
+                        "1️⃣ I have no screen, just a little mesh grille to listen.",
+                        "2️⃣ When you speak or sing, your voice goes IN to the computer through me.",
+                        "3️⃣ Am I an Input or an Output? An INPUT!"
+                    ]
+                }
+            },
+            {
+                emoji: '🖨️',
+                ans: { fr: "L'Imprimante (Output / Sortie)", en: 'The Printer (Output)' },
+                clues: {
+                    fr: [
+                        "1️⃣ On me donne des feuilles de papier toutes blanches.",
+                        "2️⃣ Je fais SORTIR ton dessin de l'ordinateur sur le papier.",
+                        "3️⃣ Je suis un appareil OUTPUT !"
+                    ],
+                    en: [
+                        "1️⃣ People give me blank white sheets of paper.",
+                        "2️⃣ I bring your drawing OUT of the computer onto the paper.",
+                        "3️⃣ I am an OUTPUT device!"
+                    ]
+                }
+            },
+            {
+                emoji: '⌨️',
+                ans: { fr: 'Le Clavier (Input / Entrée)', en: 'The Keyboard (Input)' },
+                clues: {
+                    fr: [
+                        "1️⃣ J'ai plein de petits boutons avec toutes les lettres de l'alphabet.",
+                        "2️⃣ Quand tu appuies sur moi, les mots ENTRENT dans l'ordinateur.",
+                        "3️⃣ Je suis un appareil INPUT !"
+                    ],
+                    en: [
+                        "1️⃣ I have lots of little buttons with every letter of the alphabet.",
+                        "2️⃣ When you press me, words go IN to the computer.",
+                        "3️⃣ I am an INPUT device!"
+                    ]
+                }
+            },
+            {
+                emoji: '🔊',
+                ans: { fr: 'Les Haut-parleurs (Output / Sortie)', en: 'The Speakers (Output)' },
+                clues: {
+                    fr: [
+                        "1️⃣ Tu n'as pas besoin de me toucher avec les doigts.",
+                        "2️⃣ Je fais SORTIR la musique et les sons vers tes oreilles.",
+                        "3️⃣ Je suis un appareil OUTPUT !"
+                    ],
+                    en: [
+                        "1️⃣ You don't need to touch me with your fingers.",
+                        "2️⃣ I send music and sounds OUT to your ears.",
+                        "3️⃣ I am an OUTPUT device!"
+                    ]
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. SOUND & CONFETTI ENGINE
+        // ==========================================
+        async function playSound(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E4", "16n", now);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.12);
+                } else if (type === 'victory') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                } else {
+                    synth.triggerAttackRelease("G5", "32n");
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('pop');
+        }
+
+        function addStar(count = 1) {
+            totalStars += count;
+            document.getElementById('total-stars').textContent = totalStars;
+            document.getElementById('cert-stars').textContent = totalStars;
+        }
+
+        // Confetti
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(amount = 35) {
+            const colors = ['#FBBF24', '#34D399', '#38BDF8', '#F472B6', '#A78BFA'];
+            for (let i = 0; i < amount; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height * 0.35,
+                    r: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: -(Math.random() * 9 + 4)
+                });
+            }
+        }
+
+        function loopConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const p = confetti[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.y > canvas.height + 20) confetti.splice(i, 1);
+            }
+            requestAnimationFrame(loopConfetti);
+        }
+        loopConfetti();
+
+        // ==========================================
+        // 3. PHASE 1 LOGIC (EXPLORER)
+        // ==========================================
+        const exploredSet = new Set();
+        let activeDeviceId = 'keyboard';
+
+        function renderPhase1Grid() {
+            const grid = document.getElementById('explorer-grid');
+            grid.innerHTML = '';
+            DEVICES.forEach(dev => {
+                const isExplored = exploredSet.has(dev.id);
+                const isSelected = activeDeviceId === dev.id;
+                const btn = document.createElement('button');
+                btn.className = `btn-3d p-2.5 rounded-2xl border-3 flex items-center gap-2.5 text-left transition-all cursor-pointer ${
+                    isSelected
+                        ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400'
+                        : isExplored
+                        ? 'bg-emerald-50 border-emerald-400'
+                        : 'bg-slate-50 hover:bg-sky-50 border-slate-300'
+                }`;
+                btn.onclick = () => selectDevice(dev.id);
+                btn.innerHTML = `
+                    <span class="text-2xl sm:text-3xl">${dev.emoji}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${dev.name[lang]}</div>
+                        <div class="text-[10px] font-bold ${dev.type === 'input' ? 'text-emerald-700' : 'text-amber-700'}">
+                            ${isExplored ? (dev.type === 'input' ? '✅ INPUT' : '✅ OUTPUT') : '❓'}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+
+            const label = lang === 'fr'
+                ? `Accessoires découverts : ${exploredSet.size} / 8`
+                : `Devices explored: ${exploredSet.size} / 8`;
+            document.getElementById('p1-explored-counter').textContent = label;
+        }
+
+        function selectDevice(id) {
+            activeDeviceId = id;
+            const dev = DEVICES.find(d => d.id === id);
+            if (!dev) return;
+
+            if (!exploredSet.has(id)) {
+                exploredSet.add(id);
+                addStar(1);
+                playSound('correct');
+                if (exploredSet.size === 8) launchConfetti(50);
+            } else {
+                playSound('pop');
+            }
+
+            document.getElementById('stage-device-emoji').textContent = dev.emoji;
+            document.getElementById('stage-device-name').textContent = dev.name[lang];
+            document.getElementById('stage-explanation').textContent = dev.desc[lang];
+
+            const flowLabel = document.getElementById('stage-flow-label');
+            const particles = document.getElementById('stage-flow-particles');
+            const gesturePill = document.getElementById('stage-gesture-pill');
+
+            particles.textContent = dev.particles;
+            particles.classList.remove('signal-in', 'signal-out');
+            void particles.offsetWidth;
+
+            if (dev.type === 'input') {
+                flowLabel.textContent = lang === 'fr' ? '➡️ INPUT (ENTRÉE)' : '➡️ INPUT (IN)';
+                flowLabel.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-emerald-400 text-emerald-950';
+                particles.classList.add('signal-in');
+                gesturePill.textContent = lang === 'fr' ? '🙌 Mains vers écran' : '🙌 Hands to screen';
+            } else {
+                flowLabel.textContent = lang === 'fr' ? '⬅️ OUTPUT (SORTIE)' : '⬅️ OUTPUT (OUT)';
+                flowLabel.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-amber-400 text-amber-950';
+                particles.classList.add('signal-out');
+                gesturePill.textContent = lang === 'fr' ? '👐 Mains vers soi' : '👐 Hands to you';
+            }
+
+            renderPhase1Grid();
+        }
+
+        // ==========================================
+        // 4. PHASE 2 LOGIC (12-ITEM SORTING)
+        // ==========================================
+        let p2Index = 0;
+        let p2Lock = false;
+        let p2Sorted = [];
+
+        function initPhase2() {
+            p2Index = 0;
+            p2Lock = false;
+            p2Sorted = [];
+            document.getElementById('list-input').innerHTML = '';
+            document.getElementById('list-output').innerHTML = '';
+            document.getElementById('count-input').textContent = '0';
+            document.getElementById('count-output').textContent = '0';
+            document.getElementById('p2-active-stage').classList.remove('hidden');
+            document.getElementById('p2-victory').classList.add('hidden');
+            renderP2Card();
+        }
+
+        function renderP2Card() {
+            if (p2Index >= P2_CARDS.length) {
+                document.getElementById('p2-active-stage').classList.add('hidden');
+                document.getElementById('p2-victory').classList.remove('hidden');
+                playSound('victory');
+                launchConfetti(70);
+                return;
+            }
+            const item = P2_CARDS[p2Index];
+            const card = document.getElementById('p2-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+
+            document.getElementById('p2-card-num').textContent = p2Index + 1;
+            document.getElementById('p2-emoji').textContent = item.emoji;
+            document.getElementById('p2-name').textContent = item.label[lang];
+        }
+
+        function checkP2Answer(choice) {
+            if (p2Lock || p2Index >= P2_CARDS.length) return;
+            const item = P2_CARDS[p2Index];
+            const box = document.getElementById('p2-feedback-box');
+            const text = document.getElementById('p2-feedback-text');
+
+            if (item.type === choice) {
+                p2Lock = true;
+                addStar(1);
+                playSound('correct');
+                launchConfetti(25);
+                box.className = 'min-h-[76px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-emerald-100 border-emerald-500 text-emerald-950';
+                text.textContent = lang === 'fr' ? `🌟 Bravo ! ${item.hint.fr}` : `🌟 Great job! ${item.hint.en}`;
+
+                p2Sorted.push(item);
+                rebuildP2Bins();
+
+                setTimeout(() => {
+                    p2Index++;
+                    p2Lock = false;
+                    box.className = 'min-h-[76px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-white/95 border-sky-200 text-sky-950';
+                    text.textContent = lang === 'fr' ? '🎯 Carte suivante ! Entrée ou Sortie ?' : '🎯 Next card! Input or Output?';
+                    renderP2Card();
+                }, 1250);
+            } else {
+                playSound('wrong');
+                const card = document.getElementById('p2-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+                box.className = 'min-h-[76px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-rose-100 border-rose-400 text-rose-950';
+                text.textContent = `💡 ${item.hint[lang]}`;
+            }
+        }
+
+        function rebuildP2Bins() {
+            const inList = document.getElementById('list-input');
+            const outList = document.getElementById('list-output');
+            inList.innerHTML = '';
+            outList.innerHTML = '';
+            p2Sorted.forEach(item => {
+                const pill = document.createElement('span');
+                pill.className = 'bg-white px-2.5 py-1 rounded-xl border-2 border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm';
+                pill.textContent = `${item.emoji} ${item.short[lang]}`;
+                if (item.type === 'input') inList.appendChild(pill);
+                else outList.appendChild(pill);
+            });
+            document.getElementById('count-input').textContent = inList.children.length;
+            document.getElementById('count-output').textContent = outList.children.length;
+        }
+
+        function setupP2DragAndDrop() {
+            const card = document.getElementById('p2-card');
+            const zones = document.querySelectorAll('.p2-dropzone');
+            card.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', 'card');
+                card.style.opacity = '0.6';
+            });
+            card.addEventListener('dragend', () => {
+                card.style.opacity = '1';
+                zones.forEach(z => z.classList.remove('drop-zone-active'));
+            });
+            zones.forEach(z => {
+                z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drop-zone-active'); });
+                z.addEventListener('dragleave', () => z.classList.remove('drop-zone-active'));
+                z.addEventListener('drop', e => {
+                    e.preventDefault();
+                    z.classList.remove('drop-zone-active');
+                    checkP2Answer(z.dataset.cat);
+                });
+            });
+        }
+
+        // ==========================================
+        // 5. PHASE 3 LOGIC (TRAFFIC LIGHT SAFETY)
+        // ==========================================
+        let p3Index = 0;
+        let p3Lock = false;
+        let p3Completed = [];
+
+        function renderP3Card() {
+            if (p3Index >= P3_SCENARIOS.length) {
+                document.getElementById('p3-active-stage').classList.add('hidden');
+                document.getElementById('p3-victory').classList.remove('hidden');
+                playSound('victory');
+                launchConfetti(70);
+                return;
+            }
+            const item = P3_SCENARIOS[p3Index];
+            const card = document.getElementById('p3-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+
+            document.getElementById('p3-num').textContent = p3Index + 1;
+            document.getElementById('p3-emoji').textContent = item.emoji;
+            document.getElementById('p3-title').textContent = item.title[lang];
+        }
+
+        function checkP3Answer(zone) {
+            if (p3Lock || p3Index >= P3_SCENARIOS.length) return;
+            const item = P3_SCENARIOS[p3Index];
+            const box = document.getElementById('p3-feedback-box');
+            const text = document.getElementById('p3-feedback-text');
+
+            if (item.zone === zone) {
+                p3Lock = true;
+                addStar(1);
+                playSound('correct');
+                launchConfetti(25);
+                box.className = 'min-h-[80px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-emerald-100 border-emerald-500 text-emerald-950';
+                text.textContent = `🛡️ ${item.explain[lang]}`;
+
+                p3Completed.push(item);
+                rebuildP3Lists();
+
+                setTimeout(() => {
+                    p3Index++;
+                    p3Lock = false;
+                    box.className = 'min-h-[80px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-white/95 border-indigo-200 text-indigo-950';
+                    text.textContent = lang === 'fr' ? '🚦 Situation suivante ! Vert, Orange ou Rouge ?' : '🚦 Next scenario! Green, Orange, or Red?';
+                    renderP3Card();
+                }, 1700);
+            } else {
+                playSound('wrong');
+                const card = document.getElementById('p3-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+                box.className = 'min-h-[80px] rounded-2xl p-4 border-4 shadow-md flex items-center justify-center text-center bg-rose-100 border-rose-400 text-rose-950';
+                text.textContent = lang === 'fr'
+                    ? '🤔 Réfléchis bien : est-ce un secret privé (Rouge), faut-il un adulte (Orange), ou est-ce sans danger (Vert) ?'
+                    : '🤔 Think carefully: is it a private secret (Red), do you need a grown-up (Orange), or is it safe (Green)?';
+            }
+        }
+
+        function rebuildP3Lists() {
+            ['green', 'orange', 'red'].forEach(z => document.getElementById(`list-${z}`).innerHTML = '');
+            p3Completed.forEach(item => {
+                const pill = document.createElement('span');
+                pill.className = 'bg-white px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-800';
+                pill.textContent = `${item.emoji} ${item.short[lang]}`;
+                document.getElementById(`list-${item.zone}`).appendChild(pill);
+            });
+        }
+
+        // ==========================================
+        // 6. PHASE 4 LOGIC (ROLE REVERSAL & DIPLOMA)
+        // ==========================================
+        let p4RiddleIdx = 0;
+
+        function renderP4Riddle() {
+            const r = P4_RIDDLES[p4RiddleIdx];
+            document.getElementById('p4-riddle-num').textContent = p4RiddleIdx + 1;
+            const list = document.getElementById('p4-clues-list');
+            list.innerHTML = '';
+            r.clues[lang].forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm font-semibold text-slate-800';
+                div.textContent = c;
+                list.appendChild(div);
+            });
+            document.getElementById('p4-riddle-hidden').classList.remove('hidden');
+            document.getElementById('p4-riddle-shown').classList.add('hidden');
+            document.getElementById('p4-riddle-emoji').textContent = r.emoji;
+            document.getElementById('p4-riddle-ans').textContent = r.ans[lang];
+        }
+
+        function revealP4Riddle() {
+            document.getElementById('p4-riddle-hidden').classList.add('hidden');
+            document.getElementById('p4-riddle-shown').classList.remove('hidden');
+            addStar(1);
+            playSound('victory');
+            launchConfetti(45);
+        }
+
+        function nextP4Riddle() {
+            playSound('pop');
+            p4RiddleIdx = (p4RiddleIdx + 1) % P4_RIDDLES.length;
+            renderP4Riddle();
+        }
+
+        // ==========================================
+        // 7. NAVIGATION, LANGUAGE & MODAL
+        // ==========================================
+        function switchPhase(num) {
+            playSound('pop');
+            [1, 2, 3, 4].forEach(i => {
+                document.getElementById(`phase-${i}`).classList.toggle('hidden', i !== num);
+                const btn = document.getElementById(`nav-phase-${i}`);
+                if (i === num) {
+                    btn.className = 'phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-600 text-white shadow cursor-pointer';
+                } else {
+                    btn.className = 'phase-tab px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-between gap-2 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer';
+                }
+            });
+            if (num === 4) launchConfetti(35);
+        }
+
+        function toggleLanguage() {
+            lang = lang === 'fr' ? 'en' : 'fr';
+            document.getElementById('lang-label').textContent = lang.toUpperCase();
+            applyTranslations();
+            playSound('pop');
+        }
+
+        function applyTranslations() {
+            const t = UI_TEXT[lang];
+            document.getElementById('main-title').textContent = t.mainTitle;
+            document.getElementById('main-subtitle').textContent = t.mainSubtitle;
+            document.getElementById('guide-btn-text').textContent = t.guideBtn;
+            document.getElementById('nav-p1-label').textContent = t.navP1;
+            document.getElementById('nav-p2-label').textContent = t.navP2;
+            document.getElementById('nav-p3-label').textContent = t.navP3;
+            document.getElementById('nav-p4-label').textContent = t.navP4;
+
+            document.getElementById('p1-gesture-title').textContent = t.p1GestureTitle;
+            document.getElementById('p1-gesture-in').textContent = t.p1GestureIn;
+            document.getElementById('p1-gesture-out').textContent = t.p1GestureOut;
+            document.getElementById('p1-left-title').textContent = t.p1LeftTitle;
+            document.getElementById('p1-left-sub').textContent = t.p1LeftSub;
+            document.getElementById('p1-next-btn').textContent = t.p1NextBtn;
+            document.getElementById('stage-computer-label').textContent = t.stageComputerLabel;
+
+            document.getElementById('p2-card-counter-label').textContent = t.p2CardCounterLabel;
+            document.getElementById('p2-drag-hint').textContent = t.p2DragHint;
+            document.getElementById('p2-question').textContent = t.p2Question;
+            document.getElementById('btn-input-title').textContent = t.btnInputTitle;
+            document.getElementById('btn-input-sub').textContent = t.btnInputSub;
+            document.getElementById('btn-output-title').textContent = t.btnOutputTitle;
+            document.getElementById('btn-output-sub').textContent = t.btnOutputSub;
+            document.getElementById('bin-input-title').textContent = t.binInputTitle;
+            document.getElementById('bin-output-title').textContent = t.binOutputTitle;
+            document.getElementById('p2-vic-title').textContent = t.p2VicTitle;
+            document.getElementById('p2-vic-sub').textContent = t.p2VicSub;
+            document.getElementById('p2-next-btn').textContent = t.p2NextBtn;
+
+            document.getElementById('p3-header-title').textContent = t.p3HeaderTitle;
+            document.getElementById('p3-header-sub').textContent = t.p3HeaderSub;
+            document.getElementById('p3-progress-label').textContent = t.p3ProgressLabel;
+            document.getElementById('p3-prompt').textContent = t.p3Prompt;
+            document.getElementById('btn-green-title').textContent = t.btnGreenTitle;
+            document.getElementById('btn-green-sub').textContent = t.btnGreenSub;
+            document.getElementById('btn-orange-title').textContent = t.btnOrangeTitle;
+            document.getElementById('btn-orange-sub').textContent = t.btnOrangeSub;
+            document.getElementById('btn-red-title').textContent = t.btnRedTitle;
+            document.getElementById('btn-red-sub').textContent = t.btnRedSub;
+            document.getElementById('col-green-title').textContent = t.colGreenTitle;
+            document.getElementById('col-orange-title').textContent = t.colOrangeTitle;
+            document.getElementById('col-red-title').textContent = t.colRedTitle;
+            document.getElementById('p3-vic-title').textContent = t.p3VicTitle;
+            document.getElementById('p3-vic-sub').textContent = t.p3VicSub;
+            document.getElementById('p3-next-btn').textContent = t.p3NextBtn;
+
+            document.getElementById('p4-riddle-badge').textContent = t.p4RiddleBadge;
+            document.getElementById('p4-next-riddle-btn').textContent = t.p4NextRiddleBtn;
+            document.getElementById('p4-role-title').textContent = t.p4RoleTitle;
+            document.getElementById('p4-role-sub').textContent = t.p4RoleSub;
+            document.getElementById('p4-reveal-btn').textContent = t.p4RevealBtn;
+            document.getElementById('cert-title').textContent = t.certTitle;
+            document.getElementById('cert-subtitle').textContent = t.certSubtitle;
+            document.getElementById('cert-name-label').textContent = t.certNameLabel;
+            document.getElementById('cert-screenshot-tip').textContent = t.certScreenshotTip;
+
+            // Refresh dynamic active cards
+            selectDevice(activeDeviceId);
+            renderP2Card();
+            rebuildP2Bins();
+            renderP3Card();
+            rebuildP3Lists();
+            renderP4Riddle();
+        }
+
+        function toggleTeacherModal(show) {
+            document.getElementById('teacher-modal').classList.toggle('hidden', !show);
+        }
+
+        // ==========================================
+        // 8. INITIALIZE ON WINDOW LOAD
+        // ==========================================
+        window.onload = function() {
+            setupP2DragAndDrop();
+            selectDevice('keyboard');
+            initPhase2();
+            renderP3Card();
+            renderP4Riddle();
+        };
+    </script>
+</body>
+</html>

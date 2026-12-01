@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Sommative P4-P5 : Site Chronologique de l'Évolution d'Internet — Kiddy Planet</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle synthesized audio feedback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F1F5F9;
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #0F172A;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        @keyframes pulsePacket {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-slide {
+            animation: slideIn 0.35s ease-out forwards;
+        }
+
+        .node-active {
+            animation: pulsePacket 1.2s infinite;
+            border-color: #0284C7 !important;
+            background-color: #E0F2FE !important;
+        }
+
+        .custom-check {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #0F172A;
+            border-radius: 6px;
+            background: #FFFFFF;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .custom-check:checked {
+            background-color: #0284C7;
+            border-color: #0369A1;
+        }
+
+        .custom-check:checked::after {
+            content: '✓';
+            color: white;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        @media print {
+            body { background: #FFFFFF !important; background-image: none !important; }
+            .no-print { display: none !important; }
+            .print-full { max-width: 100% !important; box-shadow: none !important; border: none !important; }
+        }
+    </style>
+</head>
+<body class="antialiased pb-16">
+
+    <!-- =========================================================================
+         TOP STICKY UTILITY BAR: TIMER, PYP LIVE SCORE, LANGUAGE & PRINT
+         ========================================================================= -->
+    <div class="no-print sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- 60-Minute Classroom Countdown Timer -->
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl">
+                <span class="text-amber-400 text-base">⏱️</span>
+                <span id="timer-display" class="font-mono font-bold text-base sm:text-lg text-emerald-400 tracking-wider">60:00</span>
+                <button id="timer-toggle-btn" onclick="toggleTimer()" class="ml-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+                    Démarrer
+                </button>
+                <button onclick="resetTimer()" title="Réinitialiser 60 min" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer">
+                    ↺
+                </button>
+            </div>
+
+            <!-- Live PYP Indicator Badge (0 to 4) -->
+            <div class="flex items-center gap-2.5 bg-slate-900 border border-amber-400/50 px-3.5 py-1.5 rounded-xl">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300" id="top-pyp-label">Indicateur PYP :</span>
+                <span id="top-pyp-score" class="font-mono font-extrabold text-base sm:text-lg text-white bg-sky-600 px-2.5 py-0.5 rounded-lg">0 / 4</span>
+                <span id="top-progress-pct" class="text-xs font-semibold text-slate-300">(0%)</span>
+            </div>
+
+            <!-- Right Controls: Language, Sound, Print -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <span>🇫🇷 / 🇬🇧</span>
+                    <span id="lang-badge">FR</span>
+                </button>
+                <button id="sound-btn" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm transition cursor-pointer">
+                    🔊
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <span>🖨️</span>
+                    <span id="print-btn-text" class="hidden sm:inline">Imprimer / PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MAIN CONTAINER
+         ========================================================================= -->
+    <div class="print-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+        <!-- =====================================================================
+             SCHOOL HEADER: KIDDY PLANET – ELITE INTERNATIONAL SCHOOL GROUP
+             ===================================================================== -->
+        <header class="bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-b-4 border-amber-400 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6">
+                
+                <!-- TOP-LEFT CORNER: SCHOOL LOGO PLACEHOLDER -->
+                <div class="shrink-0 flex flex-col items-center">
+                    <label for="logoUpload" title="Cliquez pour importer le logo de l'école" class="group w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white/10 hover:bg-white/15 border-2 border-dashed border-amber-400 flex flex-col items-center justify-center p-2 cursor-pointer transition overflow-hidden">
+                        <img id="schoolLogoPreview" src="" alt="Logo Kiddy Planet" class="hidden w-full h-full object-contain rounded-xl bg-white p-1.5" />
+                        <div id="schoolLogoPlaceholder" class="flex flex-col items-center justify-center text-center">
+                            <svg class="w-9 h-9 text-amber-400 mb-1 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="7"/>
+                                <ellipse cx="12" cy="12" rx="11" ry="3.8" transform="rotate(-22 12 12)"/>
+                                <circle cx="19" cy="6" r="1.5" fill="currentColor"/>
+                            </svg>
+                            <span class="font-bold text-xs tracking-wider text-amber-400 uppercase" id="logo-slot-title">Espace Logo</span>
+                            <span class="no-print text-[10px] text-slate-300 mt-0.5 leading-tight" id="logo-slot-sub">Cliquer pour ajouter</span>
+                        </div>
+                    </label>
+                    <input type="file" id="logoUpload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </div>
+
+                <!-- CENTER: TITLE, CURRICULUM TAGS & IB PROFILE -->
+                <div class="flex-1 text-center lg:text-left space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+                        <span>★</span>
+                        <span>Kiddy Planet – Elite International School Group</span>
+                        <span>★</span>
+                    </div>
+
+                    <h1 id="header-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-tight">
+                        Évaluation Sommative : Présentation & Site Chronologique de l'Évolution d'Internet
+                    </h1>
+
+                    <p id="header-subtitle" class="text-xs sm:text-sm md:text-base text-sky-200 max-w-3xl leading-relaxed">
+                        Développer un site web interactif illustrant la chronologie d'Internet, l'architecture des serveurs et une analyse Web 1.0 vs Web Moderne.
+                    </p>
+
+                    <!-- Curriculum & IB Learner Profile Badges -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                        <span class="px-3 py-1 rounded-xl bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-bold">
+                            📊 <span id="badge-pyp">Indicateur PYP : Évolution & Réseaux (0–4)</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+                            🧠 <span id="badge-ib">Profil IB : Informés & Chercheurs</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-xl bg-purple-500/25 border border-purple-400/40 text-purple-200 text-xs font-bold">
+                            🎓 <span id="badge-level">Niveaux : P4 & P5 (CM1–CM2) • 1 Heure</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- TOP-RIGHT: OFFICIAL PYP SCORE CARD -->
+                <div class="shrink-0 w-full sm:w-52 rounded-2xl bg-white text-slate-950 p-4 border-2 border-amber-400 shadow-lg text-center">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block" id="card-pyp-header">Évaluation PYP</span>
+                    <div class="my-1 flex items-baseline justify-center gap-1">
+                        <span id="header-pyp-num" class="text-4xl font-extrabold text-sky-700">0</span>
+                        <span class="text-lg font-bold text-slate-400">/ 4</span>
+                    </div>
+                    <span id="header-pyp-status" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">
+                        Niveau 0 : À démarrer
+                    </span>
+                </div>
+            </div>
+
+            <!-- STUDENT & PROJECT METADATA BAR -->
+            <div class="relative z-10 mt-6 pt-5 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/15">
+                    <label for="studentName" id="lbl-student" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Élève(s) / Chercheur(s)</label>
+                    <input type="text" id="studentName" oninput="updateLiveWebsite()" placeholder="Ex : Sarah & Noah" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 font-semibold">
+                </div>
+                <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/15">
+                    <label for="studentClass" id="lbl-class" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Classe (P4 / P5)</label>
+                    <select id="studentClass" onchange="updateLiveWebsite()" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-white font-semibold focus:outline-none focus:border-amber-400">
+                        <option value="P4 (CM1)">P4 (CM1)</option>
+                        <option value="P5 (CM2)">P5 (CM2)</option>
+                    </select>
+                </div>
+                <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/15">
+                    <label for="assessmentDate" id="lbl-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Date</label>
+                    <input type="text" id="assessmentDate" oninput="updateLiveWebsite()" placeholder="01 / 12 / 2026" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 font-semibold">
+                </div>
+                <div class="bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/15">
+                    <label for="projectTitle" id="lbl-project" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Titre de mon Site Web</label>
+                    <input type="text" id="projectTitle" oninput="updateLiveWebsite()" value="L'Odyssée d'Internet : 1969 à Aujourd'hui" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 font-semibold">
+                </div>
+            </div>
+        </header>
+
+        <!-- =====================================================================
+             4-STAGE STEPPER NAVIGATION (60 MINUTES TOTAL)
+             ===================================================================== -->
+        <nav class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button id="tab-stage-1" onclick="switchStage(1)" class="stage-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-600 text-white shadow-md text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase opacity-90">
+                    <span id="st1-tag">Étape 1 • Chercheurs</span>
+                    <span>15 min</span>
+                </div>
+                <div id="st1-title" class="font-extrabold text-sm sm:text-base mt-0.5">🕰️ Chronologie d'Internet</div>
+                <div id="st1-status" class="text-[11px] mt-1 font-semibold text-sky-100">0 / 6 époques validées</div>
+            </button>
+
+            <button id="tab-stage-2" onclick="switchStage(2)" class="stage-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase text-sky-700">
+                    <span id="st2-tag">Étape 2 • Informés</span>
+                    <span>15 min</span>
+                </div>
+                <div id="st2-title" class="font-extrabold text-sm sm:text-base mt-0.5">🖥️ Architecture Serveurs</div>
+                <div id="st2-status" class="text-[11px] mt-1 font-semibold text-slate-500">0 / 5 concepts maîtrisés</div>
+            </button>
+
+            <button id="tab-stage-3" onclick="switchStage(3)" class="stage-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase text-emerald-700">
+                    <span id="st3-tag">Étape 3 • Esprit Critique</span>
+                    <span>15 min</span>
+                </div>
+                <div id="st3-title" class="font-extrabold text-sm sm:text-base mt-0.5">⚖️ Web 1.0 vs Web Moderne</div>
+                <div id="st3-status" class="text-[11px] mt-1 font-semibold text-slate-500">0 / 10 critères classés</div>
+            </button>
+
+            <button id="tab-stage-4" onclick="switchStage(4)" class="stage-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-amber-500 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-extrabold uppercase text-amber-700">
+                    <span id="st4-tag">Étape 4 • Sommatif</span>
+                    <span>15 min</span>
+                </div>
+                <div id="st4-title" class="font-extrabold text-sm sm:text-base mt-0.5">🌐 Mon Site, Pitch & PYP</div>
+                <div id="st4-status" class="text-[11px] mt-1 font-semibold text-slate-500">Aperçu & Évaluation 0–4</div>
+            </button>
+        </nav>
+
+        <!-- =====================================================================
+             STAGE 1: CHRONOLOGIE INTERACTIVE D'INTERNET (15 MIN)
+             ===================================================================== -->
+        <section id="stage-1" class="animate-slide space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase">Profil IB : Chercheurs (Inquirers)</span>
+                        <h2 id="s1-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                            Étape 1 : Construis la Chronologie Interactive d'Internet (6 Époques Clés)
+                        </h2>
+                        <p id="s1-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Explore chacune des 6 grandes étapes historiques, réponds au quiz de vérification et rédige ta propre note de chercheur qui apparaîtra sur ton site web final !
+                        </p>
+                    </div>
+                    <button onclick="switchStage(2)" class="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+                        <span id="s1-next">Étape 2 : Serveurs 👉</span>
+                    </button>
+                </div>
+
+                <!-- 6 Milestone Selector Pills -->
+                <div id="timeline-pills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Active Era Research Workbench -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch bg-slate-50 rounded-2xl p-4 sm:p-6 border-2 border-slate-200">
+                    <!-- Left (6 cols): Historical Archive Card -->
+                    <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span id="era-year-badge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-mono font-extrabold text-sm border border-amber-300">
+                                    1969
+                                </span>
+                                <span id="era-emoji" class="text-4xl">🛰️</span>
+                            </div>
+                            <h3 id="era-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-3">
+                                ARPANET : Les premiers pas du réseau
+                            </h3>
+                            <p id="era-story" class="text-sm text-slate-700 leading-relaxed mt-2">
+                                En 1969, des chercheurs américains relient 4 grands ordinateurs universitaires pour échanger des messages découpés en petits paquets. C'est l'ancêtre d'Internet !
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950">
+                            <strong class="block uppercase tracking-wider text-sky-700 mb-1" id="era-fact-lbl">💡 Le savais-tu ? (Fait marquant)</strong>
+                            <span id="era-fact">Le tout premier message envoyé sur ARPANET devait être le mot « LOGIN », mais le système a planté après les deux premières lettres : « LO » !</span>
+                        </div>
+                    </div>
+
+                    <!-- Right (6 cols): Verification Question + Student Researcher Caption -->
+                    <div class="lg:col-span-6 flex flex-col justify-between space-y-4">
+                        <!-- Quiz Check -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600" id="era-quiz-lbl">
+                                ✅ Question de vérification du chercheur :
+                            </p>
+                            <p id="era-question" class="text-sm sm:text-base font-bold text-slate-900">
+                                Quelle était l'innovation principale d'ARPANET en 1969 ?
+                            </p>
+                            <div id="era-options" class="space-y-2">
+                                <!-- Options injected via JS -->
+                            </div>
+                            <p id="era-quiz-feedback" class="text-xs font-bold hidden"></p>
+                        </div>
+
+                        <!-- Student Custom Note for their Website -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-dashed border-sky-300 space-y-2">
+                            <label for="era-student-note" class="block text-xs font-extrabold uppercase tracking-wider text-sky-800" id="era-note-lbl">
+                                ✍️ Ta légende personnelle pour ton site web (Obligatoire pour PYP 3–4) :
+                            </label>
+                            <textarea id="era-student-note" rows="2" oninput="saveEraNote()" placeholder="Explique avec tes propres mots pourquoi cette date est importante..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-600"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             STAGE 2: ARCHITECTURE DES SERVEURS & TRAJET HTTP (15 MIN)
+             ===================================================================== -->
+        <section id="stage-2" class="hidden animate-slide space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">Profil IB : Informés (Knowledgeable)</span>
+                        <h2 id="s2-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                            Étape 2 : Architecture Client-Serveur & Voyage d'une Page Web
+                        </h2>
+                        <p id="s2-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Lance la simulation pour observer comment ton ordinateur (Client) demande une page à un Serveur à travers le réseau mondial !
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="runServerSimulation()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <span>🚀</span>
+                            <span id="sim-btn-text">Simuler une requête HTTP</span>
+                        </button>
+                        <button onclick="switchStage(3)" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+                            <span id="s2-next">Étape 3 👉</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Client-Server Network Diagram -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border-2 border-slate-700 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-mono text-amber-300 font-bold">URL : https://www.kiddyplanet-gabon.edu</span>
+                        <span id="sim-status-banner" class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold border border-sky-400/30">
+                            Clique sur « Simuler une requête HTTP » ou sur chaque nœud !
+                        </span>
+                    </div>
+
+                    <!-- 5 Network Nodes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-2">
+                        <!-- Node 1: Client -->
+                        <div id="node-0" onclick="inspectNode(0)" class="cursor-pointer rounded-2xl bg-slate-800 border-2 border-slate-600 p-3.5 text-center transition hover:border-sky-400">
+                            <div class="text-3xl sm:text-4xl mb-1.5">💻</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-white">1. Client (Navigateur)</div>
+                            <div class="font-mono text-[10px] text-sky-300 mt-1">IP: 192.168.1.15</div>
+                        </div>
+
+                        <!-- Node 2: Router / ISP -->
+                        <div id="node-1" onclick="inspectNode(1)" class="cursor-pointer rounded-2xl bg-slate-800 border-2 border-slate-600 p-3.5 text-center transition hover:border-sky-400">
+                            <div class="text-3xl sm:text-4xl mb-1.5">📡</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-white">2. Routeur & Fibre</div>
+                            <div class="font-mono text-[10px] text-emerald-300 mt-1">Passerelle Réseau</div>
+                        </div>
+
+                        <!-- Node 3: DNS -->
+                        <div id="node-2" onclick="inspectNode(2)" class="cursor-pointer rounded-2xl bg-slate-800 border-2 border-slate-600 p-3.5 text-center transition hover:border-sky-400">
+                            <div class="text-3xl sm:text-4xl mb-1.5">📒</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-white">3. Serveur DNS</div>
+                            <div class="font-mono text-[10px] text-amber-300 mt-1">Annuaire IP</div>
+                        </div>
+
+                        <!-- Node 4: Web Server -->
+                        <div id="node-3" onclick="inspectNode(3)" class="cursor-pointer rounded-2xl bg-slate-800 border-2 border-slate-600 p-3.5 text-center transition hover:border-sky-400">
+                            <div class="text-3xl sm:text-4xl mb-1.5">🗄️</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-white">4. Serveur Web</div>
+                            <div class="font-mono text-[10px] text-purple-300 mt-1">IP: 172.217.18.46</div>
+                        </div>
+
+                        <!-- Node 5: Response HTML/CSS -->
+                        <div id="node-4" onclick="inspectNode(4)" class="cursor-pointer rounded-2xl bg-slate-800 border-2 border-slate-600 p-3.5 text-center transition hover:border-sky-400">
+                            <div class="text-3xl sm:text-4xl mb-1.5">📦</div>
+                            <div class="font-extrabold text-xs sm:text-sm text-white">5. Paquets HTML/CSS</div>
+                            <div class="font-mono text-[10px] text-rose-300 mt-1">Affichage Écran</div>
+                        </div>
+                    </div>
+
+                    <!-- Node Inspector Explanation Box -->
+                    <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200">
+                        <strong class="text-amber-400" id="node-inspect-title">🔍 Inspecteur de nœud :</strong>
+                        <span id="node-inspect-desc">Le Client est ton ordinateur, ta tablette ou ton téléphone équipé d'un navigateur web (Chrome, Safari, Firefox) qui envoie une demande.</span>
+                    </div>
+                </div>
+
+                <!-- 5 Architecture Concept Matching & Student Explanation -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Matching Exercise (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                        <h3 id="arch-quiz-title" class="font-extrabold text-slate-900 text-sm sm:text-base">
+                            🧩 Associe chaque composant réseau à sa définition précise (5 points) :
+                        </h3>
+                        <div id="arch-matching-list" class="space-y-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Student Explanation Box for their Website (5 cols) -->
+                    <div class="lg:col-span-5 bg-sky-50/70 rounded-2xl p-4 sm:p-5 border-2 border-dashed border-sky-300 flex flex-col justify-between space-y-3">
+                        <div>
+                            <h3 id="arch-essay-title" class="font-extrabold text-sky-950 text-sm sm:text-base">
+                                ✍️ Synthèse de l'élève : Comment fonctionne un serveur ?
+                            </h3>
+                            <p id="arch-essay-sub" class="text-xs text-slate-600 mt-1">
+                                Rédige 2 à 3 phrases claires expliquant comment une page web voyage du serveur jusqu'à ton écran. Ce texte sera publié sur ton site !
+                            </p>
+                        </div>
+                        <textarea id="server-student-essay" rows="5" oninput="updateLiveWebsite()" placeholder="Ex : Quand j'écris l'adresse d'un site, le DNS trouve son numéro IP. Ensuite, le serveur m'envoie les fichiers HTML et CSS en petits paquets..." class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-600"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             STAGE 3: ANALYSE COMPARATIVE — WEB 1.0 VS WEB MODERNE (15 MIN)
+             ===================================================================== -->
+        <section id="stage-3" class="hidden animate-slide space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold uppercase">Analyse Comparative & Esprit Critique</span>
+                        <h2 id="s3-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                            Étape 3 : Web 1.0 (1991–2004) vs Web Moderne (Web 2.0 / 3.0)
+                        </h2>
+                        <p id="s3-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Classe chacune des 10 caractéristiques techniques et d'usage dans la bonne colonne pour construire le tableau comparatif de ton site !
+                        </p>
+                    </div>
+                    <button onclick="switchStage(4)" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+                        <span id="s3-next">Étape 4 : Mon Site & PYP 👉</span>
+                    </button>
+                </div>
+
+                <!-- 10 Characteristics Classification Table -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4">#</th>
+                                <th class="py-3 px-4" id="th-feature">Caractéristique du Web</th>
+                                <th class="py-3 px-4 w-56" id="th-era">Époque correspondante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="web-compare-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Guided Critical Thinking Prompt -->
+                <div class="bg-purple-50/70 rounded-2xl p-4 sm:p-5 border-2 border-dashed border-purple-300 space-y-2">
+                    <label for="web-reflection-input" class="block font-extrabold text-purple-950 text-sm sm:text-base" id="s3-reflect-lbl">
+                        💭 Réflexion de Chercheur IB : Quelle est la plus grande différence entre un élève qui utilisait Internet en 1995 et un élève d'aujourd'hui ?
+                    </label>
+                    <textarea id="web-reflection-input" rows="3" oninput="updateLiveWebsite()" placeholder="Ex : En 1995, on pouvait seulement lire des pages fixes comme dans une encyclopédie. Aujourd'hui, on peut créer des vidéos, collaborer en direct et utiliser le Cloud..." class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-purple-600"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             STAGE 4: STUDIO WEB, PRÉSENTATION ORALE & RUBRIQUE PYP (0–4) (15 MIN)
+             ===================================================================== -->
+        <section id="stage-4" class="hidden animate-slide space-y-6">
+            
+            <!-- TOP: LIVE GENERATED SUMMATIVE WEBSITE PREVIEW + EXPORT -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-xl border-2 border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">Production Sommative Finale</span>
+                        <h2 id="s4-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                            🌐 Aperçu en Direct de Ton Site Web Chronologique
+                        </h2>
+                    </div>
+
+                    <!-- Theme Color Picker + HTML Code Toggle + Download .html -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-600" id="theme-lbl">Thème :</span>
+                            <button onclick="setSiteTheme('sky')" class="w-5 h-5 rounded-full bg-sky-600 ring-2 ring-offset-1 ring-sky-600 cursor-pointer" title="Cyber Bleu"></button>
+                            <button onclick="setSiteTheme('emerald')" class="w-5 h-5 rounded-full bg-emerald-600 cursor-pointer" title="Émeraude Tech"></button>
+                            <button onclick="setSiteTheme('purple')" class="w-5 h-5 rounded-full bg-purple-600 cursor-pointer" title="Violet Cosmos"></button>
+                            <button onclick="setSiteTheme('amber')" class="w-5 h-5 rounded-full bg-amber-500 cursor-pointer" title="Ambre Solaire"></button>
+                        </div>
+
+                        <button onclick="toggleHtmlSource()" id="btn-toggle-code" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-amber-300 font-bold text-xs transition cursor-pointer">
+                            &lt;/&gt; <span id="code-btn-txt">Voir le Code HTML5</span>
+                        </button>
+
+                        <button onclick="downloadStudentHtml()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <span>⬇️</span>
+                            <span id="export-btn-txt">Télécharger mon site (.html)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Browser Window Frame -->
+                <div class="rounded-2xl border-4 border-slate-800 overflow-hidden shadow-inner bg-white">
+                    <!-- Fake Browser Chrome Bar -->
+                    <div class="bg-slate-800 text-slate-300 px-4 py-2 flex items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="flex-1 max-w-md bg-slate-900 rounded-lg px-3 py-1 font-mono text-[11px] text-sky-300 truncate text-center">
+                            https://kiddyplanet.edu/projets/evolution-internet.html
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-400 hidden sm:inline">HTML5 Valid</span>
+                    </div>
+
+                    <!-- Rendered Student Website Preview -->
+                    <div id="live-website-preview" class="p-5 sm:p-7 space-y-6 bg-slate-50 max-h-[540px] overflow-y-auto">
+                        <!-- Dynamically populated by updateLiveWebsite() -->
+                    </div>
+
+                    <!-- Raw HTML5 Source Code Inspector (Hidden by default) -->
+                    <div id="live-html-source" class="hidden bg-slate-950 text-emerald-300 p-5 font-mono text-xs overflow-x-auto max-h-[540px] overflow-y-auto">
+                        <pre id="generated-html-code"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM GRID: ORAL PRESENTATION GUIDE + PYP RUBRIC (0-4) & IB CERTIFICATE -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left (5 cols): 3-Minute Oral Presentation Pitch Checklist -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-slate-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase">Communication Orale</span>
+                        <h3 id="pitch-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">
+                            🎤 Guide de Présentation Orale (3 min)
+                        </h3>
+                        <p id="pitch-sub" class="text-xs text-slate-600 mt-1 mb-3">
+                            Coche chaque étape pendant que tu présentes ton site web à la classe ou à ton enseignant(e) :
+                        </p>
+
+                        <div class="space-y-2.5 text-xs sm:text-sm font-semibold text-slate-800">
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="custom-check mt-0.5">
+                                <span id="pitch-1">1. Présenter le titre de mon site et expliquer comment ARPANET (1969) a évolué jusqu'au WWW (1991).</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="custom-check mt-0.5">
+                                <span id="pitch-2">2. Expliquer le rôle du Client, du DNS, de l'adresse IP et du Serveur Web.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="custom-check mt-0.5">
+                                <span id="pitch-3">3. Comparer le Web 1.0 (lecture seule) avec le Web Moderne (interactif, mobile et collaboratif).</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="custom-check mt-0.5">
+                                <span id="pitch-4">4. Montrer une balise HTML5 utilisée dans mon site (<code class="font-mono text-sky-700">&lt;header&gt;</code>, <code class="font-mono text-sky-700">&lt;section&gt;</code>, <code class="font-mono text-sky-700">&lt;table&gt;</code>).</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
+                        💡 <span id="pitch-tip">Astuce IB : Utilise un vocabulaire technique précis (paquets, protocole TCP/IP, navigateur, serveur) !</span>
+                    </div>
+                </div>
+
+                <!-- Right (7 cols): Official PYP 0-4 Rubric & IB Learner Profile Certificate -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-amber-400 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 id="rubric-title" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                                📊 Grille Sommative : Indicateur PYP Évolution & Réseaux (0–4)
+                            </h3>
+                            <p id="rubric-sub" class="text-xs text-slate-600">
+                                Profil de l'apprenant IB : <strong>Informés & Chercheurs</strong>
+                            </p>
+                        </div>
+                        <button onclick="recalculatePYP()" class="no-print px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs cursor-pointer">
+                            🔄 <span id="recalc-btn">Actualiser le score PYP</span>
+                        </button>
+                    </div>
+
+                    <!-- 0-4 Scale Descriptors -->
+                    <div class="space-y-2 text-xs">
+                        <div id="rubric-row-4" class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                            <div><strong class="text-emerald-700">Niveau 4 — Exemplaire :</strong> <span id="r4-desc">Site complet, 6 époques documentées, explication précise des serveurs (DNS/IP) et analyse critique Web 1.0 vs Moderne.</span></div>
+                            <input type="radio" name="pyp_final" value="4" onclick="setManualPYP(4)" class="w-4 h-4 accent-emerald-600 shrink-0">
+                        </div>
+                        <div id="rubric-row-3" class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                            <div><strong class="text-sky-700">Niveau 3 — Maîtrisé :</strong> <span id="r3-desc">Chronologie valide, compréhension claire du trajet Client-Serveur et comparaison exacte Web 1.0 vs Moderne.</span></div>
+                            <input type="radio" name="pyp_final" value="3" onclick="setManualPYP(3)" class="w-4 h-4 accent-sky-600 shrink-0">
+                        </div>
+                        <div id="rubric-row-2" class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                            <div><strong class="text-amber-700">Niveau 2 — En développement :</strong> <span id="r2-desc">Chronologie partielle, notions de base sur les serveurs et quelques différences Web 1.0 / Moderne identifiées.</span></div>
+                            <input type="radio" name="pyp_final" value="2" onclick="setManualPYP(2)" class="w-4 h-4 accent-amber-600 shrink-0">
+                        </div>
+                        <div id="rubric-row-1" class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                            <div><strong class="text-orange-700">Niveau 1 — Émergent :</strong> <span id="r1-desc">Début de repérage chronologique avec accompagnement ; notions réseaux encore fragiles.</span></div>
+                            <input type="radio" name="pyp_final" value="1" onclick="setManualPYP(1)" class="w-4 h-4 accent-orange-600 shrink-0">
+                        </div>
+                        <div id="rubric-row-0" class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                            <div><strong class="text-rose-700">Niveau 0 — Non atteint :</strong> <span id="r0-desc">Travail non remis ou critères non démontrés.</span></div>
+                            <input type="radio" name="pyp_final" value="0" onclick="setManualPYP(0)" class="w-4 h-4 accent-rose-600 shrink-0">
+                        </div>
+                    </div>
+
+                    <!-- IB Learner Profile Recognition Banner -->
+                    <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 text-white p-4 border-2 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🏅</span>
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Attestation IB • Kiddy Planet</div>
+                                <div class="text-sm font-bold" id="ib-cert-text">Profils validés : Informés & Chercheurs</div>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono text-xs text-sky-200">
+                            <div>Score PYP : <strong id="cert-pyp-badge" class="text-amber-300 text-base">0 / 4</strong></div>
+                            <div>Signature Prof : ____________</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT APPLICATION ENGINE
+         ========================================================================= -->
+    <script>
+        // ==========================================
+        // 1. CURRICULUM DATA (BILINGUAL FR / EN)
+        // ==========================================
+        let lang = 'fr';
+        let soundEnabled = true;
+        let siteTheme = 'sky';
+
+        const ERAS = [
+            {
+                id: 0,
+                year: '1969',
+                emoji: '🛰️',
+                title: { fr: 'ARPANET : Le réseau des pionniers', en: 'ARPANET: The Pioneer Network' },
+                story: {
+                    fr: "En 1969, des chercheurs relient 4 ordinateurs universitaires aux États-Unis pour envoyer des messages découpés en petits paquets. C'est l'ancêtre d'Internet !",
+                    en: "In 1969, researchers connected 4 university computers in the USA to send messages split into small packets. This was the ancestor of the Internet!"
+                },
+                fact: {
+                    fr: "Le premier mot envoyé devait être « LOGIN », mais le réseau a planté juste après les lettres « LO » !",
+                    en: "The very first word sent was supposed to be 'LOGIN', but the system crashed right after 'LO'!"
+                },
+                question: {
+                    fr: "Comment ARPANET envoyait-il les informations entre les ordinateurs ?",
+                    en: "How did ARPANET send information between computers?"
+                },
+                options: {
+                    fr: ["En petits paquets de données", "Par pigeons voyageurs", "Par télévision satellite"],
+                    en: ["In small data packets", "By carrier pigeons", "By satellite television"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            },
+            {
+                id: 1,
+                year: '1983',
+                emoji: '🌐',
+                title: { fr: 'Protocole TCP/IP : La langue universelle', en: 'TCP/IP Protocol: The Universal Language' },
+                story: {
+                    fr: "Avant 1983, les différents réseaux ne pouvaient pas se parler. Grâce à Vint Cerf et Bob Kahn, le protocole TCP/IP devient la langue commune de tous les ordinateurs.",
+                    en: "Before 1983, different networks could not talk to each other. Thanks to Vint Cerf and Bob Kahn, TCP/IP became the common language for all computers."
+                },
+                fact: {
+                    fr: "Chaque ordinateur connecté reçoit une adresse unique appelée Adresse IP (comme une adresse postale numérique).",
+                    en: "Every connected computer gets a unique number called an IP Address (like a digital home address)."
+                },
+                question: {
+                    fr: "À quoi sert le protocole TCP/IP créé en 1983 ?",
+                    en: "What is the purpose of the TCP/IP protocol created in 1983?"
+                },
+                options: {
+                    fr: ["À permettre à tous les réseaux de communiquer ensemble", "À dessiner des images en 3D", "À recharger la batterie de l'ordinateur"],
+                    en: ["To allow all networks to communicate together", "To draw 3D pictures", "To recharge the computer battery"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            },
+            {
+                id: 2,
+                year: '1989–1991',
+                emoji: '🕸️',
+                title: { fr: 'Le World Wide Web (Tim Berners-Lee)', en: 'The World Wide Web (Tim Berners-Lee)' },
+                story: {
+                    fr: "Au CERN en Suisse, Tim Berners-Lee invente le World Wide Web (WWW), le langage HTML, le protocole HTTP et les liens hypertextes pour naviguer de page en page.",
+                    en: "At CERN in Switzerland, Tim Berners-Lee invented the World Wide Web (WWW), HTML, HTTP, and hyperlinks to jump from page to page."
+                },
+                fact: {
+                    fr: "Internet est l'infrastructure (les câbles et routeurs), tandis que le Web est l'ensemble des pages que l'on visite avec un navigateur !",
+                    en: "The Internet is the physical network (cables and routers), while the Web is the collection of pages we visit using a browser!"
+                },
+                question: {
+                    fr: "Qui a inventé le World Wide Web et le langage HTML ?",
+                    en: "Who invented the World Wide Web and the HTML language?"
+                },
+                options: {
+                    fr: ["Tim Berners-Lee", "Thomas Edison", "Marie Curie"],
+                    en: ["Tim Berners-Lee", "Thomas Edison", "Marie Curie"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            },
+            {
+                id: 3,
+                year: '1998–2004',
+                emoji: '🤝',
+                title: { fr: 'Moteurs de recherche & Web 2.0', en: 'Search Engines & Web 2.0' },
+                story: {
+                    fr: "Avec l'arrivée de Google (1998), Wikipédia (2001) et des premiers réseaux sociaux, le Web devient participatif : chacun peut publier, commenter et partager !",
+                    en: "With the arrival of Google (1998), Wikipedia (2001), and early social media, the Web became interactive: anyone could publish, comment, and share!"
+                },
+                fact: {
+                    fr: "On appelle cette révolution le « Web 2.0 » ou Web collaboratif.",
+                    en: "This revolution is called 'Web 2.0' or the collaborative Web."
+                },
+                question: {
+                    fr: "Qu'est-ce qui change avec le Web 2.0 ?",
+                    en: "What changed with Web 2.0?"
+                },
+                options: {
+                    fr: ["Les utilisateurs peuvent aussi créer et partager du contenu", "On ne peut plus utiliser de clavier", "Les ordinateurs fonctionnent sans électricité"],
+                    en: ["Users can also create and share content", "Keyboards are no longer used", "Computers work without electricity"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            },
+            {
+                id: 4,
+                year: '2007–2010',
+                emoji: '📱',
+                title: { fr: 'Internet Mobile, Wi-Fi & Cloud', en: 'Mobile Internet, Wi-Fi & Cloud' },
+                story: {
+                    fr: "Les smartphones et tablettes tactiles mettent Internet dans notre poche. Grâce au Cloud (les nuages), nos fichiers sont sauvegardés sur des serveurs distants.",
+                    en: "Smartphones and touch tablets put the Internet in our pockets. Thanks to the Cloud, our files are saved on remote servers."
+                },
+                fact: {
+                    fr: "Le « Cloud » n'est pas dans les nuages du ciel : ce sont de grands centres de serveurs (Data Centers) reliés par fibre optique !",
+                    en: "The 'Cloud' is not in the sky: it consists of giant Data Centers full of servers connected by fiber optics!"
+                },
+                question: {
+                    fr: "Où sont réellement stockés nos fichiers dans le « Cloud » ?",
+                    en: "Where are our files actually stored in the 'Cloud'?"
+                },
+                options: {
+                    fr: ["Dans des centres de serveurs sécurisés", "Dans les vrais nuages de pluie", "Uniquement sur une disquette"],
+                    en: ["In secure server data centers", "Inside real rain clouds", "Only on a floppy disk"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            },
+            {
+                id: 5,
+                year: '2020+',
+                emoji: '🤖',
+                title: { fr: 'Web Moderne, Objets Connectés & IA', en: 'Modern Web, IoT & Artificial Intelligence' },
+                story: {
+                    fr: "Aujourd'hui, la fibre optique et la 5G connectent montres, voitures et classes intelligentes. L'Intelligence Artificielle aide à traduire, coder et apprendre.",
+                    en: "Today, fiber optics and 5G connect watches, cars, and smart classrooms. Artificial Intelligence helps us translate, code, and learn."
+                },
+                fact: {
+                    fr: "Un chercheur IB vérifie toujours les sources d'information en ligne avec esprit critique !",
+                    en: "An IB Inquirer always double-checks online information sources with critical thinking!"
+                },
+                question: {
+                    fr: "Quelle attitude un élève IB adopte-t-il sur le Web Moderne ?",
+                    en: "What attitude does an IB student use on the Modern Web?"
+                },
+                options: {
+                    fr: ["Vérifier ses sources et protéger ses données", "Croire tout ce qu'il lit sans vérifier", "Partager son mot de passe"],
+                    en: ["Fact-checking sources and protecting data", "Believing everything without checking", "Sharing passwords"]
+                },
+                correctIdx: 0,
+                solved: false,
+                studentNote: ""
+            }
+        ];
+
+        const SERVER_NODES = [
+            {
+                title: { fr: "1. Le Client (Navigateur Web)", en: "1. The Client (Web Browser)" },
+                desc: {
+                    fr: "C'est ton appareil (ordinateur, tablette) avec un navigateur. Il envoie une requête HTTP pour demander une page web.",
+                    en: "Your device (laptop, tablet) running a web browser. It sends an HTTP request asking for a web page."
+                }
+            },
+            {
+                title: { fr: "2. Le Routeur & la Fibre Optique", en: "2. Router & Fiber Optics" },
+                desc: {
+                    fr: "Le routeur de l'école ou de la maison dirige tes paquets de données vers les câbles sous-marins et la fibre optique mondiale.",
+                    en: "Your school or home router directs your data packets into global fiber-optic cables."
+                }
+            },
+            {
+                title: { fr: "3. Le Serveur DNS (L'Annuaire)", en: "3. DNS Server (Phonebook)" },
+                desc: {
+                    fr: "Le DNS traduit le nom facile à retenir (ex: kiddyplanet.edu) en une adresse numérique IP précise pour trouver le bon serveur.",
+                    en: "DNS translates the human-friendly domain name (e.g., kiddyplanet.edu) into a precise numerical IP address."
+                }
+            },
+            {
+                title: { fr: "4. Le Serveur Web & Base de Données", en: "4. Web Server & Database" },
+                desc: {
+                    fr: "C'est un ordinateur très puissant allumé 24h/24 qui stocke les fichiers du site (HTML, CSS, images) et prépare la réponse.",
+                    en: "A powerful computer running 24/7 that stores website files (HTML, CSS, images) and prepares the response."
+                }
+            },
+            {
+                title: { fr: "5. Réception des Paquets & Affichage", en: "5. Receiving Packets & Display" },
+                desc: {
+                    fr: "Les fichiers reviennent en petits paquets jusqu'à ton navigateur qui les assemble pour afficher la page complète à l'écran !",
+                    en: "The files travel back in small packets to your browser, which assembles them to display the full page on screen!"
+                }
+            }
+        ];
+
+        const ARCH_MATCHING = [
+            {
+                term: { fr: "Client", en: "Client" },
+                answer: "browser",
+                options: {
+                    fr: [
+                        { val: "", label: "-- Choisir sa fonction --" },
+                        { val: "browser", label: "Ordinateur ou navigateur qui demande une page web" },
+                        { val: "dns", label: "Annuaire qui traduit un nom de site en adresse IP" },
+                        { val: "server", label: "Super-ordinateur allumé 24h/24 qui héberge le site" },
+                        { val: "ip", label: "Numéro d'identification unique d'un appareil sur le réseau" },
+                        { val: "packet", label: "Petit morceau d'information qui voyage sur Internet" }
+                    ],
+                    en: [
+                        { val: "", label: "-- Choose its role --" },
+                        { val: "browser", label: "Computer or browser that requests a web page" },
+                        { val: "dns", label: "Directory that translates a site name into an IP address" },
+                        { val: "server", label: "Powerful 24/7 computer that hosts website files" },
+                        { val: "ip", label: "Unique identification number of a device on the network" },
+                        { val: "packet", label: "Small piece of data traveling across the Internet" }
+                    ]
+                }
+            },
+            {
+                term: { fr: "Serveur DNS", en: "DNS Server" },
+                answer: "dns",
+                options: null
+            },
+            {
+                term: { fr: "Serveur Web", en: "Web Server" },
+                answer: "server",
+                options: null
+            },
+            {
+                term: { fr: "Adresse IP", en: "IP Address" },
+                answer: "ip",
+                options: null
+            },
+            {
+                term: { fr: "Paquet de données", en: "Data Packet" },
+                answer: "packet",
+                options: null
+            }
+        ];
+
+        const WEB_COMPARE_ITEMS = [
+            { text: { fr: "Pages statiques en « lecture seule » (on lit sans pouvoir commenter)", en: "Static 'read-only' pages (reading without commenting)" }, ans: "web1" },
+            { text: { fr: "Réseaux sociaux, vidéos en direct et création par les utilisateurs", en: "Social networks, live video, and user-created content" }, ans: "modern" },
+            { text: { fr: "Connexion lente par câble téléphonique (modem 56k)", en: "Slow dial-up telephone cable connection (56k modem)" }, ans: "web1" },
+            { text: { fr: "Connexion ultra-rapide par Fibre Optique, Wi-Fi et 5G", en: "Ultra-fast Fiber Optic, Wi-Fi, and 5G connection" }, ans: "modern" },
+            { text: { fr: "Consultation uniquement sur un gros ordinateur fixe", en: "Accessed only on a bulky desktop computer" }, ans: "web1" },
+            { text: { fr: "Accessible partout sur smartphones, tablettes et montres connectées", en: "Accessible everywhere on smartphones, tablets, and smartwatches" }, ans: "modern" },
+            { text: { fr: "Design très simple : texte brut, tableaux gris et petits GIFs", en: "Very basic design: plain text, gray tables, and tiny GIFs" }, ans: "web1" },
+            { text: { fr: "Applications interactives, jeux en ligne et stockage dans le Cloud", en: "Interactive apps, online games, and Cloud storage" }, ans: "modern" },
+            { text: { fr: "Seul le créateur (webmaster) peut modifier le contenu de la page", en: "Only the creator (webmaster) can edit the page content" }, ans: "web1" },
+            { text: { fr: "Travail collaboratif en temps réel et outils d'Intelligence Artificielle", en: "Real-time collaboration and Artificial Intelligence tools" }, ans: "modern" }
+        ];
+
+        // ==========================================
+        // 2. AUDIO ENGINE (TONE.JS)
+        // ==========================================
+        async function playTone(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -10;
+                const now = Tone.now();
+                if (type === 'ok') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.08);
+                } else if (type === 'err') {
+                    synth.triggerAttackRelease("E4", "16n", now);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.1);
+                } else {
+                    synth.triggerAttackRelease("A5", "32n");
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==========================================
+        // 3. 60-MINUTE CLASSROOM TIMER
+        // ==========================================
+        let secondsLeft = 3600;
+        let timerInterval = null;
+
+        function updateTimerDisplay() {
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            const el = document.getElementById('timer-display');
+            el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            if (secondsLeft <= 300) {
+                el.classList.remove('text-emerald-400');
+                el.classList.add('text-rose-400');
+            }
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = lang === 'fr' ? 'Reprendre' : 'Resume';
+            } else {
+                btn.textContent = lang === 'fr' ? 'Pause' : 'Pause';
+                timerInterval = setInterval(() => {
+                    if (secondsLeft > 0) {
+                        secondsLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            secondsLeft = 3600;
+            updateTimerDisplay();
+            document.getElementById('timer-toggle-btn').textContent = lang === 'fr' ? 'Démarrer' : 'Start';
+        }
+
+        // ==========================================
+        // 4. LOGO UPLOAD HANDLER
+        // ==========================================
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('schoolLogoPreview');
+                const ph = document.getElementById('schoolLogoPlaceholder');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                playTone('ok');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // 5. STAGE 1: TIMELINE LOGIC
+        // ==========================================
+        let activeEraIndex = 0;
+
+        function renderTimelinePills() {
+            const container = document.getElementById('timeline-pills');
+            container.innerHTML = '';
+            ERAS.forEach((era, idx) => {
+                const isActive = idx === activeEraIndex;
+                const btn = document.createElement('button');
+                btn.onclick = () => selectEra(idx);
+                btn.className = `p-2.5 rounded-2xl border-2 text-left transition cursor-pointer ${
+                    isActive
+                        ? 'bg-sky-600 text-white border-sky-800 shadow-md'
+                        : era.solved
+                        ? 'bg-emerald-50 text-emerald-950 border-emerald-400'
+                        : 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-mono font-extrabold">
+                        <span>${era.year}</span>
+                        <span>${era.solved ? '✅' : era.emoji}</span>
+                    </div>
+                    <div class="text-xs font-bold truncate mt-1">${era.title[lang].split(':')[0]}</div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectEra(idx) {
+            activeEraIndex = idx;
+            const era = ERAS[idx];
+            document.getElementById('era-year-badge').textContent = era.year;
+            document.getElementById('era-emoji').textContent = era.emoji;
+            document.getElementById('era-title').textContent = era.title[lang];
+            document.getElementById('era-story').textContent = era.story[lang];
+            document.getElementById('era-fact').textContent = era.fact[lang];
+            document.getElementById('era-question').textContent = era.question[lang];
+            document.getElementById('era-student-note').value = era.studentNote;
+
+            const optsBox = document.getElementById('era-options');
+            optsBox.innerHTML = '';
+            const fb = document.getElementById('era-quiz-feedback');
+            fb.classList.add('hidden');
+
+            era.options[lang].forEach((optText, oIdx) => {
+                const b = document.createElement('button');
+                b.className = `w-full text-left px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                    era.solved && oIdx === era.correctIdx
+                        ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold'
+                        : 'bg-slate-50 hover:bg-sky-50 border-slate-300 text-slate-800'
+                }`;
+                b.textContent = `${['A', 'B', 'C'][oIdx]}. ${optText}`;
+                b.onclick = () => checkEraAnswer(oIdx);
+                optsBox.appendChild(b);
+            });
+
+            renderTimelinePills();
+        }
+
+        function checkEraAnswer(chosenIdx) {
+            const era = ERAS[activeEraIndex];
+            const fb = document.getElementById('era-quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if (chosenIdx === era.correctIdx) {
+                era.solved = true;
+                playTone('ok');
+                fb.className = 'text-xs font-extrabold text-emerald-700';
+                fb.textContent = lang === 'fr'
+                    ? '✅ Exact ! Époque validée dans ta chronologie !'
+                    : '✅ Correct! Era validated in your timeline!';
+                renderTimelinePills();
+                selectEra(activeEraIndex);
+                recalculatePYP();
+                updateLiveWebsite();
+            } else {
+                playTone('err');
+                fb.className = 'text-xs font-extrabold text-rose-600';
+                fb.textContent = lang === 'fr'
+                    ? '❌ Pas tout à fait, relis la fiche historique à gauche !'
+                    : '❌ Not quite, re-read the historical card on the left!';
+            }
+        }
+
+        function saveEraNote() {
+            ERAS[activeEraIndex].studentNote = document.getElementById('era-student-note').value;
+            recalculatePYP();
+            updateLiveWebsite();
+        }
+
+        // ==========================================
+        // 6. STAGE 2: SERVER SIMULATION & MATCHING
+        // ==========================================
+        let simRunning = false;
+
+        function inspectNode(idx) {
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`node-${i}`).classList.remove('node-active');
+            }
+            document.getElementById(`node-${idx}`).classList.add('node-active');
+            document.getElementById('node-inspect-title').textContent = `${SERVER_NODES[idx].title[lang]} : `;
+            document.getElementById('node-inspect-desc').textContent = SERVER_NODES[idx].desc[lang];
+            playTone('pop');
+        }
+
+        function runServerSimulation() {
+            if (simRunning) return;
+            simRunning = true;
+            const banner = document.getElementById('sim-status-banner');
+            let step = 0;
+            inspectNode(0);
+            banner.textContent = lang === 'fr' ? '📡 Envoi de la requête HTTP...' : '📡 Sending HTTP request...';
+
+            const iv = setInterval(() => {
+                step++;
+                if (step < 5) {
+                    inspectNode(step);
+                } else {
+                    clearInterval(iv);
+                    simRunning = false;
+                    banner.textContent = lang === 'fr'
+                        ? '✅ Page web reçue et affichée avec succès !'
+                        : '✅ Web page received and displayed successfully!';
+                    playTone('ok');
+                }
+            }, 950);
+        }
+
+        function renderArchMatching() {
+            const container = document.getElementById('arch-matching-list');
+            const prevValues = Array.from(container.querySelectorAll('select')).map(s => s.value);
+            container.innerHTML = '';
+            const sharedOpts = ARCH_MATCHING[0].options[lang];
+
+            ARCH_MATCHING.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200';
+                const selectHTML = sharedOpts.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+                row.innerHTML = `
+                    <span class="font-extrabold text-xs sm:text-sm text-sky-900 shrink-0">${idx + 1}. ${item.term[lang]}</span>
+                    <select data-ans="${item.answer}" onchange="onArchChange(this)" class="arch-select rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-600">
+                        ${selectHTML}
+                    </select>
+                `;
+                container.appendChild(row);
+                if (prevValues[idx]) {
+                    const sel = row.querySelector('select');
+                    sel.value = prevValues[idx];
+                    onArchChange(sel, true);
+                }
+            });
+        }
+
+        function onArchChange(sel, silent = false) {
+            sel.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+            if (!sel.value) return;
+            if (sel.value === sel.dataset.ans) {
+                sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                if (!silent) playTone('ok');
+            } else {
+                sel.classList.add('border-rose-400', 'bg-rose-50');
+                if (!silent) playTone('err');
+            }
+            recalculatePYP();
+        }
+
+        // ==========================================
+        // 7. STAGE 3: WEB 1.0 VS WEB MODERNE
+        // ==========================================
+        function renderWebCompareTable() {
+            const tbody = document.getElementById('web-compare-tbody');
+            const prevValues = Array.from(tbody.querySelectorAll('select')).map(s => s.value);
+            tbody.innerHTML = '';
+
+            WEB_COMPARE_ITEMS.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-2.5 px-4 font-semibold text-slate-800">${item.text[lang]}</td>
+                    <td class="py-2.5 px-4">
+                        <select data-ans="${item.ans}" onchange="onCompareChange(this)" class="compare-select w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none">
+                            <option value="">${lang === 'fr' ? '-- Choisir --' : '-- Select --'}</option>
+                            <option value="web1">📼 Web 1.0 (1991–2004)</option>
+                            <option value="modern">🚀 Web Moderne (2.0 / 3.0)</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+                if (prevValues[idx]) {
+                    const sel = tr.querySelector('select');
+                    sel.value = prevValues[idx];
+                    onCompareChange(sel, true);
+                }
+            });
+        }
+
+        function onCompareChange(sel, silent = false) {
+            sel.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+            if (!sel.value) return;
+            if (sel.value === sel.dataset.ans) {
+                sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                if (!silent) playTone('ok');
+            } else {
+                sel.classList.add('border-rose-400', 'bg-rose-50');
+                if (!silent) playTone('err');
+            }
+            recalculatePYP();
+            updateLiveWebsite();
+        }
+
+        // ==========================================
+        // 8. STAGE 4: LIVE WEBSITE GENERATOR & EXPORT
+        // ==========================================
+        const THEME_PALETTES = {
+            sky: { bg: 'bg-sky-700', light: 'bg-sky-50', border: 'border-sky-300', text: 'text-sky-800', hex: '#0369A1' },
+            emerald: { bg: 'bg-emerald-700', light: 'bg-emerald-50', border: 'border-emerald-300', text: 'text-emerald-800', hex: '#047857' },
+            purple: { bg: 'bg-purple-700', light: 'bg-purple-50', border: 'border-purple-300', text: 'text-purple-800', hex: '#6D28D9' },
+            amber: { bg: 'bg-amber-600', light: 'bg-amber-50', border: 'border-amber-300', text: 'text-amber-900', hex: '#D97706' }
+        };
+
+        function setSiteTheme(theme) {
+            siteTheme = theme;
+            updateLiveWebsite();
+            playTone('pop');
+        }
+
+        function updateLiveWebsite() {
+            const p = THEME_PALETTES[siteTheme];
+            const author = document.getElementById('studentName').value.trim() || (lang === 'fr' ? 'Élève Chercheur Kiddy Planet' : 'Kiddy Planet Student Inquirer');
+            const cls = document.getElementById('studentClass').value;
+            const title = document.getElementById('projectTitle').value.trim() || "L'Évolution d'Internet";
+            const serverEssay = document.getElementById('server-student-essay').value.trim() || (lang === 'fr'
+                ? "Le navigateur (Client) interroge le DNS pour trouver l'adresse IP du Serveur Web, qui renvoie ensuite la page en petits paquets."
+                : "The browser (Client) asks DNS for the Web Server's IP address, which then sends the page back in small data packets.");
+            const reflection = document.getElementById('web-reflection-input').value.trim() || (lang === 'fr'
+                ? "Le Web est passé d'un livre statique en lecture seule (Web 1.0) à un espace interactif, mobile et collaboratif."
+                : "The Web evolved from a static read-only book (Web 1.0) into an interactive, mobile, and collaborative space.");
+
+            const preview = document.getElementById('live-website-preview');
+
+            const erasHtml = ERAS.map(e => `
+                <article class="bg-white rounded-xl p-3.5 border ${p.border} shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded ${p.light} ${p.text}">${e.year}</span>
+                        <span>${e.emoji}</span>
+                    </div>
+                    <h4 class="font-extrabold text-sm text-slate-900">${e.title[lang]}</h4>
+                    <p class="text-xs text-slate-600 mt-1">${e.studentNote.trim() ? e.studentNote : e.story[lang]}</p>
+                </article>
+            `).join('');
+
+            const web1List = WEB_COMPARE_ITEMS.filter(i => i.ans === 'web1').slice(0, 3).map(i => `<li>• ${i.text[lang]}</li>`).join('');
+            const modList = WEB_COMPARE_ITEMS.filter(i => i.ans === 'modern').slice(0, 3).map(i => `<li>• ${i.text[lang]}</li>`).join('');
+
+            preview.innerHTML = `
+                <header class="${p.bg} text-white rounded-2xl p-5 shadow">
+                    <div class="text-[11px] uppercase tracking-wider opacity-85 font-bold">Kiddy Planet – Elite International School Group • ${cls}</div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold mt-1">${escapeHtml(title)}</h1>
+                    <p class="text-xs opacity-90 mt-1">${lang === 'fr' ? 'Site développé par' : 'Website built by'} : <strong>${escapeHtml(author)}</strong></p>
+                </header>
+
+                <section class="space-y-2.5">
+                    <h2 class="text-base font-extrabold ${p.text}">1. ${lang === 'fr' ? 'Chronologie d’Internet (1969 – Aujourd’hui)' : 'Timeline of the Internet (1969 – Today)'}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${erasHtml}</div>
+                </section>
+
+                <section class="bg-white rounded-2xl p-4 border ${p.border} space-y-2">
+                    <h2 class="text-base font-extrabold ${p.text}">2. ${lang === 'fr' ? 'Architecture Client-Serveur & Réseaux' : 'Client-Server Architecture & Networks'}</h2>
+                    <div class="text-xs font-mono bg-slate-900 text-sky-300 p-2.5 rounded-xl text-center">
+                        💻 Client ➔ 📡 Routeur ➔ 📒 DNS (IP) ➔ 🗄️ Serveur Web ➔ 📦 Paquets HTML/CSS
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(serverEssay)}</p>
+                </section>
+
+                <section class="space-y-2.5">
+                    <h2 class="text-base font-extrabold ${p.text}">3. ${lang === 'fr' ? 'Analyse Comparative : Web 1.0 vs Web Moderne' : 'Comparative Analysis: Web 1.0 vs Modern Web'}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <h3 class="font-extrabold text-slate-800 mb-1.5">📼 Web 1.0 (1991–2004)</h3>
+                            <ul class="space-y-1 text-slate-600">${web1List}</ul>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <h3 class="font-extrabold ${p.text} mb-1.5">🚀 Web Moderne (2.0 / 3.0)</h3>
+                            <ul class="space-y-1 text-slate-600">${modList}</ul>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl ${p.light} border ${p.border} text-xs text-slate-800">
+                        <strong>${lang === 'fr' ? 'Conclusion du chercheur :' : 'Inquirer Conclusion:'}</strong> ${escapeHtml(reflection)}
+                    </div>
+                </section>
+            `;
+
+            // Also update raw HTML code view
+            document.getElementById('generated-html-code').textContent = buildStandaloneHtml(title, author, cls, serverEssay, reflection, p.hex);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function buildStandaloneHtml(title, author, cls, serverEssay, reflection, hexColor) {
+            const erasMarkup = ERAS.map(e => `      <article class="card">
+        <span class="year">${e.year} ${e.emoji}</span>
+        <h3>${escapeHtml(e.title[lang])}</h3>
+        <p>${escapeHtml(e.studentNote.trim() ? e.studentNote : e.story[lang])}</p>
+      </article>`).join('\n');
+
+            return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(title)} — Kiddy Planet</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { background: ${hexColor}; color: white; padding: 28px; border-radius: 18px; }
+    section { margin-top: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: white; padding: 18px; border-radius: 14px; border: 1px solid #cbd5e1; }
+    .year { font-weight: bold; color: ${hexColor}; }
+    table { width: 100%; border-collapse: collapse; background: white; margin-top: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #0f172a; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p>Kiddy Planet – Elite International School Group • ${escapeHtml(cls)}</p>
+      <h1>${escapeHtml(title)}</h1>
+      <p>Réalisé par : <strong>${escapeHtml(author)}</strong></p>
+    </header>
+
+    <section>
+      <h2>1. Chronologie de l'Évolution d'Internet</h2>
+      <div class="grid">
+${erasMarkup}
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Architecture des Serveurs & Réseaux</h2>
+      <div class="card">
+        <p><strong>Client ➔ Routeur ➔ DNS (Adresse IP) ➔ Serveur Web ➔ Paquets HTML/CSS</strong></p>
+        <p>${escapeHtml(serverEssay)}</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Analyse Comparative : Web 1.0 vs Web Moderne</h2>
+      <table>
+        <thead>
+          <tr><th>Web 1.0 (1991–2004)</th><th>Web Moderne (2.0 / 3.0)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pages statiques en lecture seule</td><td>Applications interactives et collaboratives</td></tr>
+          <tr><td>Connexion lente par modem téléphonique</td><td>Fibre optique, Wi-Fi et 5G mobile</td></tr>
+          <tr><td>Consultation sur ordinateur fixe uniquement</td><td>Smartphones, tablettes et stockage Cloud</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Conclusion :</strong> ${escapeHtml(reflection)}</p>
+    </section>
+  </div>
+</body>
+</html>`;
+        }
+
+        let showingCode = false;
+        function toggleHtmlSource() {
+            showingCode = !showingCode;
+            document.getElementById('live-website-preview').classList.toggle('hidden', showingCode);
+            document.getElementById('live-html-source').classList.toggle('hidden', !showingCode);
+            document.getElementById('code-btn-txt').textContent = showingCode
+                ? (lang === 'fr' ? 'Voir l’Aperçu Visuel' : 'View Visual Preview')
+                : (lang === 'fr' ? 'Voir le Code HTML5' : 'View HTML5 Code');
+        }
+
+        function downloadStudentHtml() {
+            updateLiveWebsite();
+            const code = document.getElementById('generated-html-code').textContent;
+            const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'evolution-internet-kiddyplanet.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playTone('ok');
+        }
+
+        // ==========================================
+        // 9. PYP 0–4 RUBRIC AUTO-CALCULATION
+        // ==========================================
+        function recalculatePYP() {
+            const solvedEras = ERAS.filter(e => e.solved).length;
+            const notedEras = ERAS.filter(e => e.studentNote.trim().length > 5).length;
+
+            let archCorrect = 0;
+            document.querySelectorAll('.arch-select').forEach(s => {
+                if (s.value && s.value === s.dataset.ans) archCorrect++;
+            });
+
+            let compareCorrect = 0;
+            document.querySelectorAll('.compare-select').forEach(s => {
+                if (s.value && s.value === s.dataset.ans) compareCorrect++;
+            });
+
+            const hasServerEssay = document.getElementById('server-student-essay').value.trim().length > 15;
+            const hasReflection = document.getElementById('web-reflection-input').value.trim().length > 15;
+
+            // Update stage status labels
+            document.getElementById('st1-status').textContent = lang === 'fr'
+                ? `${solvedEras} / 6 époques validées`
+                : `${solvedEras} / 6 eras validated`;
+            document.getElementById('st2-status').textContent = lang === 'fr'
+                ? `${archCorrect} / 5 concepts maîtrisés`
+                : `${archCorrect} / 5 concepts mastered`;
+            document.getElementById('st3-status').textContent = lang === 'fr'
+                ? `${compareCorrect} / 10 critères classés`
+                : `${compareCorrect} / 10 criteria sorted`;
+
+            // Total points out of 25
+            const rawPoints = solvedEras + Math.min(2, Math.floor(notedEras / 2)) + archCorrect + compareCorrect + (hasServerEssay ? 1 : 0) + (hasReflection ? 1 : 0);
+            const pct = Math.min(100, Math.round((rawPoints / 25) * 100));
+            document.getElementById('top-progress-pct').textContent = `(${pct}%)`;
+
+            let pyp = 0;
+            if (rawPoints >= 21 && notedEras >= 3 && hasServerEssay && hasReflection) pyp = 4;
+            else if (rawPoints >= 15) pyp = 3;
+            else if (rawPoints >= 8) pyp = 2;
+            else if (rawPoints >= 2) pyp = 1;
+
+            applyPYPDisplay(pyp);
+        }
+
+        function setManualPYP(level) {
+            applyPYPDisplay(level);
+            playTone('ok');
+        }
+
+        function applyPYPDisplay(pyp) {
+            const labels = {
+                fr: ['Niveau 0 : Non atteint', 'Niveau 1 : Émergent', 'Niveau 2 : En développement', 'Niveau 3 : Maîtrisé', 'Niveau 4 : Exemplaire'],
+                en: ['Level 0: Not met', 'Level 1: Emerging', 'Level 2: Developing', 'Level 3: Proficient', 'Level 4: Exemplary']
+            };
+            document.getElementById('top-pyp-score').textContent = `${pyp} / 4`;
+            document.getElementById('header-pyp-num').textContent = pyp;
+            document.getElementById('header-pyp-status').textContent = labels[lang][pyp];
+            document.getElementById('cert-pyp-badge').textContent = `${pyp} / 4`;
+
+            for (let i = 0; i <= 4; i++) {
+                const row = document.getElementById(`rubric-row-${i}`);
+                const radio = row.querySelector('input[type="radio"]');
+                row.classList.remove('bg-amber-50', 'border-amber-400', 'ring-2', 'ring-amber-300');
+                if (i === pyp) {
+                    row.classList.add('bg-amber-50', 'border-amber-400', 'ring-2', 'ring-amber-300');
+                    radio.checked = true;
+                }
+            }
+        }
+
+        // ==========================================
+        // 10. STAGE SWITCHING & BILINGUAL TOGGLE
+        // ==========================================
+        function switchStage(num) {
+            playTone('pop');
+            [1, 2, 3, 4].forEach(i => {
+                document.getElementById(`stage-${i}`).classList.toggle('hidden', i !== num);
+                const btn = document.getElementById(`tab-stage-${i}`);
+                if (i === num) {
+                    btn.className = 'stage-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-600 text-white shadow-md text-left transition cursor-pointer';
+                    btn.querySelector('div').className = 'flex items-center justify-between text-xs font-extrabold uppercase text-sky-100';
+                    btn.querySelectorAll('div')[2].className = 'text-[11px] mt-1 font-semibold text-sky-100';
+                } else {
+                    btn.className = 'stage-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 text-slate-800 shadow-sm text-left transition cursor-pointer';
+                    btn.querySelector('div').className = 'flex items-center justify-between text-xs font-extrabold uppercase text-sky-700';
+                    btn.querySelectorAll('div')[2].className = 'text-[11px] mt-1 font-semibold text-slate-500';
+                }
+            });
+            if (num === 4) {
+                recalculatePYP();
+                updateLiveWebsite();
+            }
+        }
+
+        function toggleLanguage() {
+            lang = lang === 'fr' ? 'en' : 'fr';
+            document.getElementById('lang-badge').textContent = lang.toUpperCase();
+            applyLanguage();
+            playTone('pop');
+        }
+
+        function applyLanguage() {
+            const isFr = lang === 'fr';
+            document.getElementById('top-pyp-label').textContent = isFr ? 'Indicateur PYP :' : 'PYP Indicator:';
+            document.getElementById('print-btn-text').textContent = isFr ? 'Imprimer / PDF' : 'Print / PDF';
+            document.getElementById('logo-slot-title').textContent = isFr ? 'Espace Logo' : 'Logo Space';
+            document.getElementById('logo-slot-sub').textContent = isFr ? 'Cliquer pour ajouter' : 'Click to upload';
+            document.getElementById('header-title').textContent = isFr
+                ? "Évaluation Sommative : Présentation & Site Chronologique de l'Évolution d'Internet"
+                : "Summative Assessment: Presentation & Chronological Website of the Evolution of the Internet";
+            document.getElementById('header-subtitle').textContent = isFr
+                ? "Développer un site web interactif illustrant la chronologie d'Internet, l'architecture des serveurs et une analyse Web 1.0 vs Web Moderne."
+                : "Develop an interactive website illustrating the timeline of the Internet, server architecture, and a Web 1.0 vs. Modern Web analysis.";
+            document.getElementById('badge-pyp').textContent = isFr ? 'Indicateur PYP : Évolution & Réseaux (0–4)' : 'PYP Indicator: Evolution & Networks (0–4)';
+            document.getElementById('badge-ib').textContent = isFr ? 'Profil IB : Informés & Chercheurs' : 'IB Profile: Knowledgeable & Inquirers';
+            document.getElementById('badge-level').textContent = isFr ? 'Niveaux : P4 & P5 (CM1–CM2) • 1 Heure' : 'Grades: P4 & P5 (Grade 4–5) • 1 Hour';
+            document.getElementById('card-pyp-header').textContent = isFr ? 'Évaluation PYP' : 'PYP Assessment';
+
+            document.getElementById('lbl-student').textContent = isFr ? 'Élève(s) / Chercheur(s)' : 'Student(s) / Inquirer(s)';
+            document.getElementById('lbl-class').textContent = isFr ? 'Classe (P4 / P5)' : 'Class (P4 / P5)';
+            document.getElementById('lbl-project').textContent = isFr ? 'Titre de mon Site Web' : 'My Website Title';
+
+            document.getElementById('st1-tag').textContent = isFr ? 'Étape 1 • Chercheurs' : 'Stage 1 • Inquirers';
+            document.getElementById('st1-title').textContent = isFr ? "🕰️ Chronologie d'Internet" : '🕰️ Internet Timeline';
+            document.getElementById('st2-tag').textContent = isFr ? 'Étape 2 • Informés' : 'Stage 2 • Knowledgeable';
+            document.getElementById('st2-title').textContent = isFr ? '🖥️ Architecture Serveurs' : '🖥️ Server Architecture';
+            document.getElementById('st3-tag').textContent = isFr ? 'Étape 3 • Esprit Critique' : 'Stage 3 • Critical Thinking';
+            document.getElementById('st3-title').textContent = isFr ? '⚖️ Web 1.0 vs Web Moderne' : '⚖️ Web 1.0 vs Modern Web';
+            document.getElementById('st4-tag').textContent = isFr ? 'Étape 4 • Sommatif' : 'Stage 4 • Summative';
+            document.getElementById('st4-title').textContent = isFr ? '🌐 Mon Site, Pitch & PYP' : '🌐 My Site, Pitch & PYP';
+
+            document.getElementById('s1-heading').textContent = isFr
+                ? "Étape 1 : Construis la Chronologie Interactive d'Internet (6 Époques Clés)"
+                : "Stage 1: Build the Interactive Internet Timeline (6 Key Eras)";
+            document.getElementById('s1-desc').textContent = isFr
+                ? "Explore chacune des 6 grandes étapes historiques, réponds au quiz de vérification et rédige ta propre note de chercheur qui apparaîtra sur ton site web final !"
+                : "Explore each of the 6 major historical milestones, answer the verification quiz, and write your own inquirer note that will appear on your final website!";
+            document.getElementById('s1-next').textContent = isFr ? 'Étape 2 : Serveurs 👉' : 'Stage 2: Servers 👉';
+            document.getElementById('era-fact-lbl').textContent = isFr ? '💡 Le savais-tu ? (Fait marquant)' : '💡 Did you know? (Key Fact)';
+            document.getElementById('era-quiz-lbl').textContent = isFr ? '✅ Question de vérification du chercheur :' : '✅ Inquirer Verification Question:';
+            document.getElementById('era-note-lbl').textContent = isFr
+                ? '✍️ Ta légende personnelle pour ton site web (Obligatoire pour PYP 3–4) :'
+                : '✍️ Your personal caption for your website (Required for PYP 3–4):';
+
+            document.getElementById('s2-heading').textContent = isFr
+                ? "Étape 2 : Architecture Client-Serveur & Voyage d'une Page Web"
+                : "Stage 2: Client-Server Architecture & Journey of a Web Page";
+            document.getElementById('sim-btn-text').textContent = isFr ? 'Simuler une requête HTTP' : 'Simulate HTTP Request';
+            document.getElementById('s2-next').textContent = isFr ? 'Étape 3 👉' : 'Stage 3 👉';
+            document.getElementById('arch-quiz-title').textContent = isFr
+                ? '🧩 Associe chaque composant réseau à sa définition précise (5 points) :'
+                : '🧩 Match each network component to its exact definition (5 points):';
+            document.getElementById('arch-essay-title').textContent = isFr
+                ? "✍️ Synthèse de l'élève : Comment fonctionne un serveur ?"
+                : "✍️ Student Synthesis: How does a server work?";
+
+            document.getElementById('s3-heading').textContent = isFr
+                ? 'Étape 3 : Web 1.0 (1991–2004) vs Web Moderne (Web 2.0 / 3.0)'
+                : 'Stage 3: Web 1.0 (1991–2004) vs Modern Web (Web 2.0 / 3.0)';
+            document.getElementById('th-feature').textContent = isFr ? 'Caractéristique du Web' : 'Web Characteristic';
+            document.getElementById('th-era').textContent = isFr ? 'Époque correspondante' : 'Matching Era';
+            document.getElementById('s3-reflect-lbl').textContent = isFr
+                ? "💭 Réflexion de Chercheur IB : Quelle est la plus grande différence entre un élève qui utilisait Internet en 1995 et un élève d'aujourd'hui ?"
+                : "💭 IB Inquirer Reflection: What is the biggest difference between a student using the Internet in 1995 and a student today?";
+            document.getElementById('s3-next').textContent = isFr ? 'Étape 4 : Mon Site & PYP 👉' : 'Stage 4: My Site & PYP 👉';
+
+            document.getElementById('s4-heading').textContent = isFr
+                ? '🌐 Aperçu en Direct de Ton Site Web Chronologique'
+                : '🌐 Live Preview of Your Chronological Website';
+            document.getElementById('theme-lbl').textContent = isFr ? 'Thème :' : 'Theme:';
+            document.getElementById('export-btn-txt').textContent = isFr ? 'Télécharger mon site (.html)' : 'Download my site (.html)';
+            document.getElementById('pitch-title').textContent = isFr ? '🎤 Guide de Présentation Orale (3 min)' : '🎤 Oral Presentation Guide (3 min)';
+            document.getElementById('rubric-title').textContent = isFr
+                ? '📊 Grille Sommative : Indicateur PYP Évolution & Réseaux (0–4)'
+                : '📊 Summative Rubric: PYP Indicator Evolution & Networks (0–4)';
+            document.getElementById('recalc-btn').textContent = isFr ? 'Actualiser le score PYP' : 'Refresh PYP Score';
+
+            selectEra(activeEraIndex);
+            renderArchMatching();
+            renderWebCompareTable();
+            recalculatePYP();
+            updateLiveWebsite();
+        }
+
+        // ==========================================
+        // 11. INITIALIZE ON WINDOW LOAD
+        // ==========================================
+        window.onload = function() {
+            selectEra(0);
+            renderArchMatching();
+            renderWebCompareTable();
+            recalculatePYP();
+            updateLiveWebsite();
+        };
+    </script>
+</body>
+</html>

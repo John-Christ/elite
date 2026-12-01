@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Sommative P3 : Page Web « Charte de Sécurité en Ligne » (HTML/CSS) — Kiddy Planet</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (friendly headers), Nunito (readable body), Fira Code (HTML/CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 50%, #FEFCE8 100%);
+            min-height: 100vh;
+            color: #0F172A;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shakeSoft {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-shake {
+            animation: shakeSoft 0.35s ease-in-out;
+        }
+
+        .btn-3d {
+            transition: all 0.14s ease;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+        }
+
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
+        }
+
+        /* Print Styles for Clean Certificate & Rubric Output */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #phase-1, #phase-2, #phase-3 {
+                display: none !important;
+            }
+            #phase-4 {
+                display: block !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 2px solid #CBD5E1 !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased pb-16">
+
+    <!-- =========================================================================
+         TOP STICKY CONTROL BAR: TIMER, LIVE PYP BADGES, FR/EN, SOUND & RESET
+         ========================================================================= -->
+    <div class="no-print sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            
+            <!-- 60-Minute Classroom Countdown Timer -->
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl">
+                <span class="text-amber-400">⏱️</span>
+                <span id="timer-display" class="font-mono font-bold text-base sm:text-lg text-emerald-400">60:00</span>
+                <button id="timer-btn" onclick="toggleTimer()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+                    Démarrer
+                </button>
+                <button onclick="resetTimer()" title="60:00" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                    ↺
+                </button>
+            </div>
+
+            <!-- Live Dual PYP Indicator Summary -->
+            <div class="hidden md:flex items-center gap-2 text-xs font-bold">
+                <span class="bg-slate-900 border border-sky-500/40 px-3 py-1.5 rounded-xl text-sky-200">
+                    <span data-i18n="topPyp1">Structuration & Intégrité</span> : <strong id="top-pyp1-val" class="text-amber-300 font-mono text-sm">0/4</strong>
+                </span>
+                <span class="bg-slate-900 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-emerald-200">
+                    <span data-i18n="topPyp2">Évolution & Réseaux</span> : <strong id="top-pyp2-val" class="text-amber-300 font-mono text-sm">0/4</strong>
+                </span>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+                    <span>🇫🇷 / 🇬🇧</span>
+                    <span id="lang-badge">FR</span>
+                </button>
+                <button id="sound-btn" onclick="toggleSound()" title="Son / Sound" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm transition cursor-pointer">
+                    🔊
+                </button>
+                <button onclick="openResetModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer" data-i18n="btnReset">
+                    ↺ Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MAIN WORKSPACE CONTAINER
+         ========================================================================= -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+        <!-- =====================================================================
+             OFFICIAL SCHOOL HEADER: KIDDY PLANET – ELITE INTERNATIONAL SCHOOL GROUP
+             ===================================================================== -->
+        <header class="bg-gradient-to-br from-slate-950 via-indigo-950 to-sky-950 text-white rounded-3xl p-5 sm:p-7 shadow-2xl border-b-4 border-amber-400">
+            <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-5">
+                
+                <!-- TOP-LEFT CORNER: DEDICATED CLICKABLE LOGO SLOT -->
+                <div class="shrink-0 flex flex-col items-center">
+                    <label for="logoUpload" title="Cliquer pour importer le logo de l'école" class="group w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white/10 hover:bg-white/15 border-2 border-dashed border-amber-400 flex flex-col items-center justify-center p-2 cursor-pointer transition overflow-hidden shadow-inner">
+                        <img id="headerLogoImg" src="" alt="Logo Kiddy Planet" class="hidden w-full h-full object-contain rounded-xl bg-white p-1.5" />
+                        <div id="headerLogoPlaceholder" class="flex flex-col items-center justify-center text-center">
+                            <svg class="w-9 h-9 text-amber-400 mb-1 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                            </svg>
+                            <span class="font-display font-bold text-xs uppercase tracking-wider text-amber-300" data-i18n="logoTitle">Espace Logo</span>
+                            <span class="no-print text-[10px] text-slate-300 mt-0.5 leading-tight" data-i18n="logoSub">Cliquer pour ajouter</span>
+                        </div>
+                    </label>
+                    <input type="file" id="logoUpload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </div>
+
+                <!-- CENTER: SCHOOL NAME, TITLE, P3 CLASS & DUAL PYP / IB BADGES -->
+                <div class="flex-1 text-center lg:text-left space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+                        <span>★</span>
+                        <span>Kiddy Planet – Elite International School Group</span>
+                        <span>★</span>
+                    </div>
+
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug" data-i18n="mainTitle">
+                        Évaluation Sommative — Page Web « Charte de Sécurité en Ligne » (HTML/CSS)
+                    </h1>
+
+                    <p class="text-xs sm:text-sm text-sky-200 font-semibold" data-i18n="mainSubtitle">
+                        Classe : P3 (CE2) • Durée : 1 Heure • Création d'une page web complète avec titres stylisés, profil sécurisé sans données sensibles, liste de règles et conteneur &lt;div&gt; encadré.
+                    </p>
+
+                    <!-- Dual PYP Indicators & IB Profiles -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1.5 text-left">
+                        <div class="rounded-xl bg-sky-500/20 border border-sky-400/40 px-3 py-2 text-xs">
+                            <div class="font-extrabold text-amber-300" data-i18n="pyp1Banner">📊 Indicateur PYP : Structuration & Intégrité (0–4)</div>
+                            <div class="text-sky-100 font-semibold" data-i18n="ib1Banner">🛡️ Profil IB : Intègres & Réfléchis</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3 py-2 text-xs">
+                            <div class="font-extrabold text-emerald-300" data-i18n="pyp2Banner">🌐 Indicateur PYP : Évolution & Réseaux (0–4)</div>
+                            <div class="text-emerald-100 font-semibold" data-i18n="ib2Banner">🔎 Profil IB : Informés & Chercheurs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENT METADATA BAR -->
+            <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div class="bg-white/10 rounded-xl px-3.5 py-2 border border-white/15">
+                    <label for="studentName" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-0.5" data-i18n="lblStudent">Nom & Prénom de l'élève</label>
+                    <input type="text" id="studentName" oninput="syncCertificate()" placeholder="Ex : Maya Mba" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 font-bold">
+                </div>
+                <div class="bg-white/10 rounded-xl px-3.5 py-2 border border-white/15">
+                    <label for="studentClass" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-0.5" data-i18n="lblClass">Classe</label>
+                    <input type="text" id="studentClass" value="P3 / CE2" oninput="syncCertificate()" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white focus:outline-none focus:border-amber-400 font-bold">
+                </div>
+                <div class="bg-white/10 rounded-xl px-3.5 py-2 border border-white/15">
+                    <label for="assessmentDate" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-0.5" data-i18n="lblDate">Date</label>
+                    <input type="text" id="assessmentDate" oninput="syncCertificate()" class="w-full bg-transparent border-b border-dashed border-slate-400 text-white focus:outline-none focus:border-amber-400 font-bold">
+                </div>
+            </div>
+        </header>
+
+        <!-- =====================================================================
+             4-STEP INTERACTIVE PHASE NAVIGATION BAR (60 MINUTES TOTAL)
+             ===================================================================== -->
+        <nav class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button id="nav-p1" onclick="switchPhase(1)" class="phase-nav-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-600 text-white shadow-md text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-[11px] font-extrabold uppercase opacity-90">
+                    <span>Phase 1 • 15 min</span>
+                    <span id="badge-p1" class="px-2 py-0.5 rounded-full bg-white/20">0/10</span>
+                </div>
+                <div class="font-display font-bold text-sm sm:text-base mt-0.5" data-i18n="navP1">🌐 Réseaux & Données</div>
+                <div class="text-[11px] opacity-90" data-i18n="navP1Sub">Informés & Chercheurs</div>
+            </button>
+
+            <button id="nav-p2" onclick="switchPhase(2)" class="phase-nav-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-[11px] font-extrabold uppercase text-sky-700">
+                    <span>Phase 2 • 15 min</span>
+                    <span id="badge-p2" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0/9</span>
+                </div>
+                <div class="font-display font-bold text-sm sm:text-base mt-0.5" data-i18n="navP2">🧩 Labo HTML & CSS</div>
+                <div class="text-[11px] text-slate-500" data-i18n="navP2Sub">Structuration & Intégrité</div>
+            </button>
+
+            <button id="nav-p3" onclick="switchPhase(3)" class="phase-nav-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-emerald-400 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-[11px] font-extrabold uppercase text-emerald-700">
+                    <span>Phase 3 • 20 min</span>
+                    <span id="badge-p3" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0/4</span>
+                </div>
+                <div class="font-display font-bold text-sm sm:text-base mt-0.5" data-i18n="navP3">💻 Studio Web : Ma Charte</div>
+                <div class="text-[11px] text-slate-500" data-i18n="navP3Sub">Création HTML / CSS</div>
+            </button>
+
+            <button id="nav-p4" onclick="switchPhase(4)" class="phase-nav-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-amber-500 text-slate-800 shadow-sm text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-[11px] font-extrabold uppercase text-amber-700">
+                    <span>Phase 4 • 10 min</span>
+                    <span id="badge-p4" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">PYP 0–4</span>
+                </div>
+                <div class="font-display font-bold text-sm sm:text-base mt-0.5" data-i18n="navP4">🏆 Bilan PYP & Certificat</div>
+                <div class="text-[11px] text-slate-500" data-i18n="navP4Sub">Réflexion & Diplôme</div>
+            </button>
+        </nav>
+
+        <!-- =====================================================================
+             PHASE 1 (15 MIN): 🌐 ENQUÊTE RÉSEAUX & DONNÉES SENSIBLES
+             ===================================================================== -->
+        <section id="phase-1" class="animate-pop space-y-6">
+            
+            <!-- Part 1A: Interactive Network Mini-Explorer (3 Clickable Cards) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-sky-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase" data-i18n="p1Tag">Évolution & Réseaux • Informés & Chercheurs</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1" data-i18n="p1ExplorerTitle">
+                            1A. Comment voyage mon profil sur le réseau ?
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600" data-i18n="p1ExplorerSub">
+                            Clique sur les 3 étapes ci-dessous pour découvrir comment une page web circule dans le monde entier !
+                        </p>
+                    </div>
+                    <span id="explorer-count" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-900 font-bold text-xs">0 / 3 explorées</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="network-cards-grid">
+                    <!-- Injected via JS -->
+                </div>
+
+                <div id="network-detail-box" class="rounded-2xl bg-sky-50 border-2 border-sky-300 p-4 text-sm text-sky-950 font-semibold">
+                    👆 <span data-i18n="p1ExplorerPrompt">Clique sur l'une des 3 cartes ci-dessus pour lire l'explication du chercheur !</span>
+                </div>
+            </div>
+
+            <!-- Part 1B: Interactive Privacy Sorting Challenge (10 Items) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-emerald-200 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="p1SortTitle">
+                            1B. Mission Tri : Profil Sécurisé ou Donnée Sensible ? (10 éléments)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600" data-i18n="p1SortSub">
+                            Avant de coder ta page web, trie chaque information : peut-on la publier sur un profil public ou doit-elle rester secrète ?
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-sm">
+                            ⭐ <span id="p1-score">0</span> / 10
+                        </span>
+                        <button onclick="switchPhase(2)" class="btn-3d px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm cursor-pointer" data-i18n="goPhase2">
+                            Phase 2 👉
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Sorting Card & Buttons -->
+                <div id="p1-sort-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div id="p1-card" class="w-full max-w-sm bg-gradient-to-br from-slate-50 to-sky-50 rounded-3xl p-6 border-4 border-sky-400 shadow-md text-center space-y-2">
+                            <span class="inline-block bg-sky-200 text-sky-950 text-xs font-extrabold px-3 py-0.5 rounded-full">
+                                #<span id="p1-item-num">1</span> / 10
+                            </span>
+                            <div id="p1-item-emoji" class="text-6xl my-2">🐯</div>
+                            <h3 id="p1-item-text" class="text-lg sm:text-xl font-bold text-slate-900">Pseudo créatif (« CyberTigre24 »)</h3>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-3">
+                        <div id="p1-feedback" class="min-h-[70px] rounded-2xl bg-slate-50 border-2 border-slate-200 p-3.5 flex items-center justify-center text-center text-sm sm:text-base font-bold text-slate-700">
+                            🛡️ <span data-i18n="p1SortPrompt">Choisis si cette information est sécurisée ou sensible !</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="checkPrivacyItem('safe')" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 border-4 border-emerald-600 rounded-2xl p-4 flex flex-col items-center gap-1 cursor-pointer">
+                                <span class="text-3xl">✅</span>
+                                <span class="font-display font-bold text-lg" data-i18n="btnSafe">Profil Sécurisé (Public)</span>
+                                <span class="text-xs font-bold bg-emerald-200/80 px-2.5 py-0.5 rounded-full" data-i18n="btnSafeSub">Sans danger en ligne</span>
+                            </button>
+                            <button onclick="checkPrivacyItem('sensitive')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white border-4 border-rose-700 rounded-2xl p-4 flex flex-col items-center gap-1 cursor-pointer">
+                                <span class="text-3xl">🔒</span>
+                                <span class="font-display font-bold text-lg" data-i18n="btnSensitive">Donnée Sensible (Secret)</span>
+                                <span class="text-xs font-bold bg-rose-700/80 px-2.5 py-0.5 rounded-full" data-i18n="btnSensitiveSub">Ne jamais publier !</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 1 Complete Banner -->
+                <div id="p1-complete" class="hidden rounded-2xl bg-emerald-100 border-2 border-emerald-500 p-5 text-center space-y-2">
+                    <div class="text-4xl">🎉🛡️🌐</div>
+                    <h3 class="text-xl font-bold text-emerald-950" data-i18n="p1DoneTitle">Bravo ! Tu sais protéger ta vie privée sur le réseau !</h3>
+                    <button onclick="switchPhase(2)" class="btn-3d mt-2 px-5 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-sm cursor-pointer" data-i18n="goPhase2Full">
+                        Passer à la Phase 2 : Labo HTML & CSS 👉
+                    </button>
+                </div>
+
+                <!-- Sorted Visual Bins -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-300 min-h-[100px]">
+                        <h4 class="font-display font-bold text-emerald-900 text-sm mb-2" data-i18n="binSafeTitle">✅ Profil Sécurisé (Public)</h4>
+                        <div id="bin-safe" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="bg-rose-50 rounded-2xl p-4 border-2 border-rose-300 min-h-[100px]">
+                        <h4 class="font-display font-bold text-rose-900 text-sm mb-2" data-i18n="binSensitiveTitle">🔒 Données Sensibles (Secrets)</h4>
+                        <div id="bin-sensitive" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 2 (15 MIN): 🧩 LABO HTML & CSS — STRUCTURE ET STYLE
+             ===================================================================== -->
+        <section id="phase-2" class="hidden animate-pop space-y-6">
+            
+            <!-- Activity 2A: HTML/CSS Tag Matcher (6 Items) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-indigo-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase" data-i18n="p2Tag">Structuration & Intégrité • Intègres & Réfléchis</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1" data-i18n="p2MatchTitle">
+                            2A. Associe chaque balise HTML ou règle CSS à son rôle (6 points)
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-indigo-100 border border-indigo-300 text-indigo-900 font-extrabold text-sm">
+                            🧩 <span id="p2-score">0</span> / 9
+                        </span>
+                        <button onclick="switchPhase(3)" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer" data-i18n="goPhase3">
+                            Phase 3 : Studio Web 👉
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tag-matcher-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Activity 2B: Chasse aux Bugs (3 Mini Code Inspections) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-amber-300 space-y-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="p2BugTitle">
+                        2B. Chasse aux Bugs : Inspecte ces 3 extraits de code (3 points)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600" data-i18n="p2BugSub">
+                        Clique sur la bonne correction pour réparer chaque bug avant de créer ta propre page web !
+                    </p>
+                </div>
+
+                <div id="bug-hunt-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 3 (20 MIN): 💻 STUDIO CRÉATEUR — MA PAGE WEB « CHARTE DE SÉCURITÉ »
+             ===================================================================== -->
+        <section id="phase-3" class="hidden animate-pop space-y-4">
+            
+            <!-- Live 4-Criteria Summative Checklist Pill Bar -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-md border-2 border-emerald-300 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    <span id="chk-titles" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-300 transition">⬜ 1. Titres stylisés (&lt;h1&gt;/&lt;h2&gt;)</span>
+                    <span id="chk-profile" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-300 transition">⬜ 2. Profil sécurisé (0 fuite)</span>
+                    <span id="chk-rules" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-300 transition">⬜ 3. Liste &lt;ul&gt;/&lt;li&gt; (4+ règles)</span>
+                    <span id="chk-div" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-300 transition">⬜ 4. Conteneur &lt;div&gt; encadré</span>
+                </div>
+                <button onclick="switchPhase(4)" class="btn-3d px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer" data-i18n="goPhase4">
+                    Phase 4 : Bilan PYP 👉
+                </button>
+            </div>
+
+            <!-- Split-Screen Studio Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                
+                <!-- LEFT PANEL (6 cols): Guided Builder & Raw HTML/CSS Editor -->
+                <div class="lg:col-span-6 bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden">
+                    <!-- Mode Tabs -->
+                    <div class="bg-slate-900 p-2 flex gap-2">
+                        <button id="studio-tab-guided" onclick="switchStudioTab('guided')" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-white shadow transition cursor-pointer" data-i18n="tabGuided">
+                            🎨 Assistant Guidé (Blocs)
+                        </button>
+                        <button id="studio-tab-code" onclick="switchStudioTab('code')" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer" data-i18n="tabCode">
+                            ⌨️ Éditeur HTML/CSS (Code Réel)
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: GUIDED BUILDER -->
+                    <div id="studio-panel-guided" class="p-4 sm:p-5 space-y-5 max-h-[680px] overflow-y-auto">
+                        
+                        <!-- Section 1: Titres Stylisés -->
+                        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 space-y-3">
+                            <h3 class="font-display font-bold text-sky-950 text-base flex items-center gap-2">
+                                <span>1️⃣</span> <span data-i18n="sec1Title">Titres Stylisés (&lt;h1&gt; &amp; &lt;h2&gt; + CSS)</span>
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblH1">Titre principal (&lt;h1&gt;)</label>
+                                    <input type="text" id="b-h1" value="Ma Charte de Sécurité en Ligne" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblH2">Sous-titre (&lt;h2&gt;)</label>
+                                    <input type="text" id="b-h2" value="Mes règles de Cyber-Gardien P3" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span data-i18n="lblTextColor">Couleur texte</span>
+                                    <input type="color" id="b-title-color" value="#1E3A8A" oninput="syncFromBuilder()" class="w-full h-8 rounded-lg cursor-pointer mt-1">
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span data-i18n="lblBgAccent">Fond en-tête</span>
+                                    <input type="color" id="b-header-bg" value="#DBEAFE" oninput="syncFromBuilder()" class="w-full h-8 rounded-lg cursor-pointer mt-1">
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span data-i18n="lblAlign">Alignement</span>
+                                    <select id="b-title-align" onchange="syncFromBuilder()" class="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                                        <option value="center">Centré</option>
+                                        <option value="left">Gauche</option>
+                                    </select>
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span data-i18n="lblFont">Police</span>
+                                    <select id="b-font" onchange="syncFromBuilder()" class="mt-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                                        <option value="'Fredoka', 'Trebuchet MS', sans-serif">Ludique</option>
+                                        <option value="system-ui, sans-serif">Moderne</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Profil Sécurisé (sans données sensibles) -->
+                        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-3">
+                            <h3 class="font-display font-bold text-emerald-950 text-base flex items-center gap-2">
+                                <span>2️⃣</span> <span data-i18n="sec2Title">Profil Sécurisé (sans données sensibles)</span>
+                            </h3>
+                            <!-- Avatar Picker -->
+                            <div>
+                                <span class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="lblAvatar">Choisis ton avatar :</span>
+                                <div id="avatar-picker" class="flex flex-wrap gap-2">
+                                    <!-- Injected via JS -->
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblPseudo">Pseudo créatif</label>
+                                    <input type="text" id="b-pseudo" value="CyberLion_P3" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-bold bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblHobby">Passion préférée</label>
+                                    <input type="text" id="b-hobby" value="Robotique & Dessin" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblMotto">Devise numérique</label>
+                                    <input type="text" id="b-motto" value="Prudent et respectueux !" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                                </div>
+                            </div>
+
+                            <!-- Live Anti-Leak Privacy Detector Warning -->
+                            <div id="privacy-leak-alert" class="hidden rounded-xl bg-rose-100 border-2 border-rose-500 p-3 text-xs font-extrabold text-rose-900 flex items-start gap-2">
+                                <span class="text-lg">🚨</span>
+                                <span id="privacy-leak-msg">Alerte Intégrité ! Une donnée sensible a été détectée dans ton profil. Remplace-la par une information sécurisée !</span>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Liste de Règles (<ul> & <li>) -->
+                        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-bold text-amber-950 text-base flex items-center gap-2">
+                                    <span>3️⃣</span> <span data-i18n="sec3Title">Liste de Règles (&lt;ul&gt; &amp; &lt;li&gt; — min. 4)</span>
+                                </h3>
+                                <span id="rule-count-pill" class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold">4 règles</span>
+                            </div>
+
+                            <!-- Quick-Add Chips -->
+                            <div id="quick-rules-chips" class="flex flex-wrap gap-1.5">
+                                <!-- Injected via JS -->
+                            </div>
+
+                            <!-- Custom Rule Input -->
+                            <div class="flex gap-2">
+                                <input type="text" id="custom-rule-input" placeholder="Écris ta propre règle de sécurité..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm bg-white">
+                                <button onclick="addCustomRule()" class="btn-3d px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer" data-i18n="btnAddRule">
+                                    + Ajouter
+                                </button>
+                            </div>
+
+                            <!-- Active Rules List -->
+                            <ul id="active-rules-list" class="space-y-1.5 text-xs sm:text-sm">
+                                <!-- Injected via JS -->
+                            </ul>
+                        </div>
+
+                        <!-- Section 4: Conteneur <div> Encadré -->
+                        <div class="rounded-2xl bg-purple-50/70 border border-purple-200 p-4 space-y-3">
+                            <h3 class="font-display font-bold text-purple-950 text-base flex items-center gap-2">
+                                <span>4️⃣</span> <span data-i18n="sec4Title">Conteneur &lt;div&gt; Encadré (CSS)</span>
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span>Épaisseur (<span id="lbl-bw">4</span>px)</span>
+                                    <input type="range" id="b-div-bw" min="2" max="8" value="4" oninput="syncFromBuilder()" class="mt-2 accent-purple-600">
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span>Style</span>
+                                    <select id="b-div-style" onchange="syncFromBuilder()" class="mt-1 rounded-lg border border-slate-300 bg-white px-1.5 py-1 font-bold">
+                                        <option value="solid">solid</option>
+                                        <option value="dashed">dashed</option>
+                                        <option value="double">double</option>
+                                    </select>
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span>Bordure</span>
+                                    <input type="color" id="b-div-border-color" value="#2563EB" oninput="syncFromBuilder()" class="w-full h-7 rounded-lg cursor-pointer mt-1">
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span>Fond &lt;div&gt;</span>
+                                    <input type="color" id="b-div-bg" value="#F0FDF4" oninput="syncFromBuilder()" class="w-full h-7 rounded-lg cursor-pointer mt-1">
+                                </label>
+                                <label class="flex flex-col font-bold text-slate-600">
+                                    <span>Arrondi (<span id="lbl-br">16</span>px)</span>
+                                    <input type="range" id="b-div-br" min="0" max="28" value="16" oninput="syncFromBuilder()" class="mt-2 accent-purple-600">
+                                </label>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblPledge">Mon engagement de Cyber-Gardien dans le &lt;div&gt; :</label>
+                                <input type="text" id="b-pledge" value="Je promets de rester intègre, réfléchi et prudent sur Internet !" oninput="syncFromBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: REAL HTML/CSS CODE EDITOR -->
+                    <div id="studio-panel-code" class="hidden p-4 space-y-3 bg-slate-950 text-white">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-mono text-xs text-amber-300 font-bold">charte-securite-p3.html</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="applyRawCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer" data-i18n="btnApplyCode">
+                                    🔄 Appliquer mon code
+                                </button>
+                                <button onclick="resyncCodeFromBuilder()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs cursor-pointer" data-i18n="btnResync">
+                                    ↺ Resynchroniser
+                                </button>
+                                <button onclick="validateHtmlCssCode(false)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer" data-i18n="btnValidateCode">
+                                    🔍 Valider mon code HTML/CSS
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea id="raw-code-editor" rows="20" spellcheck="false" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 font-mono text-xs text-emerald-300 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
+
+                        <!-- Code Validation Diagnostic Box -->
+                        <div id="code-validator-box" class="hidden rounded-xl p-3 text-xs space-y-1.5 border"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL (6 cols): LIVE BROWSER PREVIEW -->
+                <div class="lg:col-span-6 bg-white rounded-3xl shadow-xl border-2 border-slate-300 overflow-hidden flex flex-col">
+                    <!-- Fake Browser Bar -->
+                    <div class="bg-slate-800 text-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="flex-1 max-w-sm bg-slate-900 rounded-lg px-3 py-1 font-mono text-[11px] text-sky-300 truncate text-center">
+                            https://kiddyplanet.school/p3-charte-securite
+                        </div>
+                        <button onclick="openFullscreenPreview()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-[11px] cursor-pointer" data-i18n="btnFullscreen">
+                            🔍 Plein écran
+                        </button>
+                    </div>
+
+                    <!-- Sandboxed Live Iframe -->
+                    <iframe id="live-preview-iframe" title="Aperçu de ma Charte de Sécurité" sandbox="allow-same-origin" class="w-full h-[560px] bg-white border-0"></iframe>
+
+                    <!-- Bottom Export Bar -->
+                    <div class="bg-slate-100 border-t border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="validateHtmlCssCode(false); switchStudioTab('code');" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs cursor-pointer" data-i18n="btnQuickCheck">
+                            🔍 Vérifier mon HTML/CSS
+                        </button>
+                        <button onclick="downloadStudentPage()" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer" data-i18n="btnDownloadHtml">
+                            📥 Télécharger ma page (.html)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             PHASE 4 (10 MIN): 🏆 BILAN IB PYP (0–4), RÉFLEXION & CERTIFICAT
+             ===================================================================== -->
+        <section id="phase-4" class="hidden animate-pop space-y-6">
+            
+            <!-- 4A: Student IB Reflection Questions -->
+            <div class="print-card bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-sky-200 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="p4ReflectTitle">
+                    💭 Réflexion de l'Apprenant IB (P3)
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2">
+                        <label for="reflect-network" class="block text-xs sm:text-sm font-extrabold text-emerald-950" data-i18n="qReflect1">
+                            1. Informés & Chercheurs (Réseaux) : Pourquoi doit-on créer un profil sans données sensibles quand on publie une page sur un réseau ?
+                        </label>
+                        <textarea id="reflect-network" rows="3" oninput="recalculatePYP()" placeholder="Écris ta réponse en 1 ou 2 phrases..." class="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                    </div>
+                    <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 space-y-2">
+                        <label for="reflect-div" class="block text-xs sm:text-sm font-extrabold text-sky-950" data-i18n="qReflect2">
+                            2. Intègres & Réfléchis (HTML/CSS) : À quoi sert le conteneur &lt;div&gt; encadré dans ta Charte de Sécurité ?
+                        </label>
+                        <textarea id="reflect-div" rows="3" oninput="recalculatePYP()" placeholder="Écris ta réponse en 1 ou 2 phrases..." class="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs sm:text-sm focus:outline-none focus:border-sky-500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4B: Official Dual PYP Rubric (0–4) + PIN-Free Teacher Mode -->
+            <div class="print-card bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-amber-300 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="rubricHeading">
+                            📊 Grille d'Évaluation Sommative IB PYP (0–4)
+                        </h2>
+                        <p class="text-xs text-slate-600" data-i18n="rubricSub">
+                            Calcul automatique basé sur tes activités + ajustement possible en Mode Enseignant.
+                        </p>
+                    </div>
+                    <label class="no-print inline-flex items-center gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-extrabold text-slate-800 cursor-pointer">
+                        <input type="checkbox" id="teacher-mode-toggle" onchange="toggleTeacherMode()" class="accent-sky-600 w-4 h-4">
+                        <span data-i18n="teacherModeLbl">👩‍🏫 Mode Enseignant (Ajuster 0–4)</span>
+                    </label>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-900 text-white">
+                                <th class="p-3 rounded-tl-xl">Indicateur PYP & Profil IB</th>
+                                <th class="p-3 text-center">0<br><span class="text-[10px] font-normal">Non atteint</span></th>
+                                <th class="p-3 text-center">1<br><span class="text-[10px] font-normal">Débutant</span></th>
+                                <th class="p-3 text-center">2<br><span class="text-[10px] font-normal">En dév.</span></th>
+                                <th class="p-3 text-center">3<br><span class="text-[10px] font-normal">Acquis</span></th>
+                                <th class="p-3 text-center rounded-tr-xl">4<br><span class="text-[10px] font-normal">Avancé</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <!-- Indicator 1 -->
+                            <tr class="bg-sky-50/40">
+                                <td class="p-3">
+                                    <div class="font-extrabold text-sky-950">Indicateur PYP 1 : Structuration & Intégrité (0–4)</div>
+                                    <div class="text-xs text-sky-700 font-bold">Profil IB : Intègres & Réfléchis</div>
+                                    <div class="text-[11px] text-slate-600 mt-0.5">Titres stylisés, profil 100% sécurisé, 4+ règles &lt;ul&gt;/&lt;li&gt;, &lt;div&gt; encadré et code valide.</div>
+                                </td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp1" value="0" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-sky-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp1" value="1" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-sky-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp1" value="2" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-sky-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp1" value="3" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-sky-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp1" value="4" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-sky-600"></td>
+                            </tr>
+                            <!-- Indicator 2 -->
+                            <tr class="bg-emerald-50/40">
+                                <td class="p-3">
+                                    <div class="font-extrabold text-emerald-950">Indicateur PYP 2 : Évolution & Réseaux (0–4)</div>
+                                    <div class="text-xs text-emerald-700 font-bold">Profil IB : Informés & Chercheurs</div>
+                                    <div class="text-[11px] text-slate-600 mt-0.5">Compréhension du réseau/serveurs, tri précis des données sensibles, réflexion pertinente.</div>
+                                </td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp2" value="0" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-emerald-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp2" value="1" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-emerald-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp2" value="2" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-emerald-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp2" value="3" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-emerald-600"></td>
+                                <td class="p-2 text-center"><input type="radio" name="pyp2" value="4" disabled onchange="manualPYPChange()" class="pyp-radio w-4 h-4 accent-emerald-600"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4C: SCREENSHOT-READY & PRINTABLE SUMMATIVE CERTIFICATE -->
+            <div class="print-card bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl p-5 sm:p-8 shadow-2xl border-4 border-amber-400">
+                <div class="border-4 border-double border-sky-300 rounded-2xl p-5 sm:p-7 bg-white/90 space-y-5">
+                    
+                    <!-- Certificate Header with Synced Logo -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-16 h-16 rounded-2xl border-2 border-dashed border-amber-400 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="certLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1">
+                                <span id="certLogoPlaceholder" class="text-2xl">🛡️</span>
+                            </div>
+                            <div class="text-left">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Kiddy Planet – Elite International School Group</div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-900" data-i18n="certTitle">Certificat de Réussite Sommative — P3</h2>
+                                <div class="text-xs font-bold text-sky-700">Page Web « Charte de Sécurité en Ligne » (HTML/CSS)</div>
+                            </div>
+                        </div>
+                        <div class="text-center sm:text-right text-xs font-bold text-slate-600">
+                            <div>Élève : <strong id="cert-student-name" class="text-slate-950 text-sm">____________________</strong></div>
+                            <div>Classe : <strong id="cert-student-class" class="text-slate-950">P3 / CE2</strong> • Date : <strong id="cert-date" class="text-slate-950">--/--/----</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Dual PYP Score Boxes & IB Learner Profile Badges -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="rounded-2xl bg-sky-50 border-2 border-sky-300 p-4">
+                            <div class="text-[11px] font-extrabold uppercase text-sky-800">Structuration & Intégrité</div>
+                            <div class="text-3xl font-display font-bold text-sky-700 my-1"><span id="cert-pyp1">0</span> / 4</div>
+                            <div class="text-xs font-bold text-sky-900">🛡️ Intègres & Réfléchis</div>
+                        </div>
+                        <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4">
+                            <div class="text-[11px] font-extrabold uppercase text-emerald-800">Évolution & Réseaux</div>
+                            <div class="text-3xl font-display font-bold text-emerald-700 my-1"><span id="cert-pyp2">0</span> / 4</div>
+                            <div class="text-xs font-bold text-emerald-900">🔎 Informés & Chercheurs</div>
+                        </div>
+                        <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 flex flex-col justify-center">
+                            <div class="text-[11px] font-extrabold uppercase text-amber-800">Ma Page Web Créée</div>
+                            <div class="text-lg font-bold text-slate-900 mt-1"><span id="cert-avatar">🦁</span> <span id="cert-pseudo">CyberLion_P3</span></div>
+                            <div class="text-xs font-bold text-slate-600 mt-0.5"><span id="cert-rules-count">4</span> règles • <span id="cert-code-status">HTML/CSS Prêt</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Comment Box -->
+                    <div>
+                        <label for="teacher-comment" class="block text-xs font-extrabold uppercase text-slate-600 mb-1" data-i18n="lblTeacherComment">Commentaire de l'enseignant(e) :</label>
+                        <textarea id="teacher-comment" rows="2" placeholder="Observations et encouragements..." class="w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2.5 text-xs sm:text-sm focus:outline-none focus:border-sky-500"></textarea>
+                    </div>
+
+                    <!-- Action Buttons (Print & Download) -->
+                    <div class="no-print flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <button onclick="window.print()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center gap-2 cursor-pointer" data-i18n="btnPrintCert">
+                            🖨️ Imprimer / Sauvegarder en PDF
+                        </button>
+                        <button onclick="downloadStudentPage()" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center gap-2 cursor-pointer" data-i18n="btnDownloadCert">
+                            📥 Télécharger ma Page Web (.html)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- =========================================================================
+         FULLSCREEN PREVIEW MODAL
+         ========================================================================= -->
+    <div id="fullscreen-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl border-4 border-sky-400">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                <span class="font-display font-bold text-sm sm:text-base">🌐 Aperçu Plein Écran — Ma Charte de Sécurité en Ligne</span>
+                <button onclick="closeFullscreenPreview()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer">✕ Fermer</button>
+            </div>
+            <iframe id="fullscreen-iframe" title="Aperçu plein écran" sandbox="allow-same-origin" class="w-full flex-1 bg-white border-0"></iframe>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         CUSTOM RESET CONFIRMATION MODAL (NO NATIVE confirm())
+         ========================================================================= -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-rose-400 text-center space-y-4 animate-pop">
+            <div class="text-4xl">🔄</div>
+            <h3 class="font-display text-xl font-bold text-slate-900" data-i18n="resetTitle">Réinitialiser l'évaluation ?</h3>
+            <p class="text-sm text-slate-600" data-i18n="resetDesc">Toutes tes réponses et ton code personnalisé seront remis à zéro.</p>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm cursor-pointer">Annuler</button>
+                <button onclick="confirmResetAll()" class="btn-3d px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">Oui, réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT APPLICATION ENGINE
+         ========================================================================= -->
+    <script>
+        // ==========================================
+        // 1. GLOBAL STATE & DATA
+        // ==========================================
+        let lang = 'fr';
+        let soundEnabled = true;
+        let selectedAvatar = '🦁';
+        let customCodeMode = false;
+        let lastCodeValidationPassed = false;
+        let teacherManualOverride = false;
+
+        // Pure Web Audio API Chimes (100% offline, zero external URLs)
+        function playChime(type) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                const notes = type === 'ok' ? [523.25, 659.25, 783.99] : type === 'err' ? [329.63, 261.63] : [659.25];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                    gain.gain.setValueAtTime(0.08, now + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.25);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playChime('pop');
+        }
+
+        // ==========================================
+        // 2. 60-MINUTE CLASSROOM TIMER
+        // ==========================================
+        let secondsLeft = 3600;
+        let timerInterval = null;
+
+        function updateTimerText() {
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            const el = document.getElementById('timer-display');
+            el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            el.className = secondsLeft <= 300
+                ? 'font-mono font-bold text-base sm:text-lg text-rose-400'
+                : 'font-mono font-bold text-base sm:text-lg text-emerald-400';
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = lang === 'fr' ? 'Reprendre' : 'Resume';
+            } else {
+                btn.textContent = 'Pause';
+                timerInterval = setInterval(() => {
+                    if (secondsLeft > 0) {
+                        secondsLeft--;
+                        updateTimerText();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            secondsLeft = 3600;
+            updateTimerText();
+            document.getElementById('timer-btn').textContent = lang === 'fr' ? 'Démarrer' : 'Start';
+        }
+
+        // ==========================================
+        // 3. LOGO UPLOAD (SYNC HEADER + CERTIFICATE)
+        // ==========================================
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const src = e.target.result;
+                document.getElementById('headerLogoImg').src = src;
+                document.getElementById('headerLogoImg').classList.remove('hidden');
+                document.getElementById('headerLogoPlaceholder').classList.add('hidden');
+                document.getElementById('certLogoImg').src = src;
+                document.getElementById('certLogoImg').classList.remove('hidden');
+                document.getElementById('certLogoPlaceholder').classList.add('hidden');
+                playChime('ok');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // 4. PHASE 1: NETWORK EXPLORER & PRIVACY SORT
+        // ==========================================
+        const NETWORK_CARDS = [
+            {
+                id: 0,
+                emoji: '💻',
+                title: { fr: '1. Mon Ordinateur & Navigateur', en: '1. My Computer & Browser' },
+                desc: {
+                    fr: "Quand tu écris du code HTML et CSS, ton navigateur (Chrome, Safari, Firefox) transforme ces balises en une vraie page web colorée !",
+                    en: "When you write HTML and CSS code, your browser (Chrome, Safari, Firefox) turns those tags into a real colorful webpage!"
+                }
+            },
+            {
+                id: 1,
+                emoji: '🌐',
+                title: { fr: '2. Le Réseau Internet & Serveurs', en: '2. The Internet & Servers' },
+                desc: {
+                    fr: "Les pages web voyagent sous forme de petits paquets à travers des câbles et des serveurs connectés dans le monde entier.",
+                    en: "Webpages travel as tiny data packets through cables and connected servers all around the world."
+                }
+            },
+            {
+                id: 2,
+                emoji: '👣',
+                title: { fr: "3. L'Empreinte Numérique", en: '3. Digital Footprint' },
+                desc: {
+                    fr: "Une information publiée sur le réseau peut être vue et copiée par d'autres personnes. C'est pourquoi on crée toujours un profil sécurisé sans données sensibles !",
+                    en: "Information published online can be seen and copied by others. That is why we always build a safe profile with zero sensitive data!"
+                }
+            }
+        ];
+        const exploredNetwork = new Set();
+
+        function renderNetworkCards() {
+            const grid = document.getElementById('network-cards-grid');
+            grid.innerHTML = '';
+            NETWORK_CARDS.forEach(c => {
+                const done = exploredNetwork.has(c.id);
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    exploredNetwork.add(c.id);
+                    document.getElementById('network-detail-box').innerHTML = `<strong class="text-sky-800">${c.emoji} ${c.title[lang]} :</strong> ${c.desc[lang]}`;
+                    document.getElementById('explorer-count').textContent = `${exploredNetwork.size} / 3 ${lang === 'fr' ? 'explorées' : 'explored'}`;
+                    playChime('ok');
+                    renderNetworkCards();
+                    recalculatePYP();
+                };
+                btn.className = `btn-3d p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                    done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 hover:bg-sky-50 border-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-3xl">${c.emoji}</span>
+                        <span class="text-xs font-extrabold ${done ? 'text-emerald-700' : 'text-slate-400'}">${done ? '✅ Lu' : '👆 Cliquer'}</span>
+                    </div>
+                    <div class="font-display font-bold text-sm sm:text-base text-slate-900 mt-2">${c.title[lang]}</div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        const PRIVACY_ITEMS = [
+            { emoji: '🐯', type: 'safe', text: { fr: 'Pseudo créatif (« CyberTigre24 »)', en: 'Creative nickname ("CyberTiger24")' }, why: { fr: 'Un pseudo inventé protège ton vrai nom !', en: 'A made-up nickname protects your real name!' } },
+            { emoji: '🏠', type: 'sensitive', text: { fr: 'Adresse exacte de ma maison', en: 'Exact home address' }, why: { fr: 'Ton adresse est un secret privé : ne la publie jamais !', en: 'Your home address is private: never publish it!' } },
+            { emoji: '🦊', type: 'safe', text: { fr: 'Mon avatar dessin animé', en: 'My cartoon avatar' }, why: { fr: 'Un avatar rigolo est parfait pour un profil sécurisé.', en: 'A fun avatar is great for a safe profile.' } },
+            { emoji: '📱', type: 'sensitive', text: { fr: 'Numéro de téléphone de mes parents', en: "My parents' phone number" }, why: { fr: 'Un numéro de téléphone est une donnée personnelle sensible.', en: 'A phone number is sensitive personal data.' } },
+            { emoji: '⚽', type: 'safe', text: { fr: 'Ma couleur et mon sport préférés', en: 'My favorite color and sport' }, why: { fr: 'Partager ses goûts est sans danger !', en: 'Sharing your hobbies is completely safe!' } },
+            { emoji: '🔑', type: 'sensitive', text: { fr: 'Mon mot de passe secret (« Chien2026! »)', en: 'My secret password ("Dog2026!")' }, why: { fr: 'Un mot de passe reste toujours secret !', en: 'A password must always stay secret!' } },
+            { emoji: '🛡️', type: 'safe', text: { fr: 'Mon super-pouvoir numérique (« Respectueux »)', en: 'My digital superpower ("Respectful")' }, why: { fr: 'Montrer ses qualités citoyennes est positif et sûr.', en: 'Sharing positive values is safe and great.' } },
+            { emoji: '🏫', type: 'sensitive', text: { fr: 'Photo devant mon école avec mon nom complet', en: 'Photo in front of my school with full name' }, why: { fr: 'Cela révèle où tu te trouves et qui tu es !', en: 'That reveals where you are and who you are!' } },
+            { emoji: '🐼', type: 'safe', text: { fr: 'Mon animal préféré', en: 'My favorite animal' }, why: { fr: 'Sans danger : tout le monde peut aimer les pandas !', en: 'Safe: anyone can love pandas!' } },
+            { emoji: '🎂', type: 'sensitive', text: { fr: 'Ma date de naissance complète + nom de famille', en: 'Full birth date + last name' }, why: { fr: 'Ces informations permettent de t’identifier précisément : secret !', en: 'These details identify you personally: keep them secret!' } }
+        ];
+
+        let p1Index = 0;
+        let p1Score = 0;
+        let p1Lock = false;
+        let p1Sorted = [];
+
+        function renderP1Card() {
+            if (p1Index >= PRIVACY_ITEMS.length) {
+                document.getElementById('p1-sort-stage').classList.add('hidden');
+                document.getElementById('p1-complete').classList.remove('hidden');
+                return;
+            }
+            const item = PRIVACY_ITEMS[p1Index];
+            document.getElementById('p1-item-num').textContent = p1Index + 1;
+            document.getElementById('p1-item-emoji').textContent = item.emoji;
+            document.getElementById('p1-item-text').textContent = item.text[lang];
+        }
+
+        function checkPrivacyItem(choice) {
+            if (p1Lock || p1Index >= PRIVACY_ITEMS.length) return;
+            const item = PRIVACY_ITEMS[p1Index];
+            const fb = document.getElementById('p1-feedback');
+
+            if (item.type === choice) {
+                p1Lock = true;
+                p1Score++;
+                document.getElementById('p1-score').textContent = p1Score;
+                document.getElementById('badge-p1').textContent = `${p1Score}/10`;
+                playChime('ok');
+                fb.className = 'min-h-[70px] rounded-2xl bg-emerald-100 border-2 border-emerald-500 p-3.5 flex items-center justify-center text-center text-sm font-extrabold text-emerald-950';
+                fb.textContent = `🌟 ${item.why[lang]}`;
+
+                p1Sorted.push(item);
+                renderP1Bins();
+                recalculatePYP();
+
+                setTimeout(() => {
+                    p1Index++;
+                    p1Lock = false;
+                    fb.className = 'min-h-[70px] rounded-2xl bg-slate-50 border-2 border-slate-200 p-3.5 flex items-center justify-center text-center text-sm font-bold text-slate-700';
+                    fb.textContent = lang === 'fr' ? '🛡️ Élément suivant : Sécurisé ou Sensible ?' : '🛡️ Next item: Safe or Sensitive?';
+                    renderP1Card();
+                }, 1150);
+            } else {
+                playChime('err');
+                const card = document.getElementById('p1-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+                fb.className = 'min-h-[70px] rounded-2xl bg-rose-100 border-2 border-rose-400 p-3.5 flex items-center justify-center text-center text-sm font-extrabold text-rose-950';
+                fb.textContent = `💡 ${item.why[lang]}`;
+            }
+        }
+
+        function renderP1Bins() {
+            const safeBin = document.getElementById('bin-safe');
+            const sensBin = document.getElementById('bin-sensitive');
+            safeBin.innerHTML = '';
+            sensBin.innerHTML = '';
+            p1Sorted.forEach(item => {
+                const pill = document.createElement('span');
+                pill.className = 'bg-white px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 shadow-sm';
+                pill.textContent = `${item.emoji} ${item.text[lang]}`;
+                if (item.type === 'safe') safeBin.appendChild(pill);
+                else sensBin.appendChild(pill);
+            });
+        }
+
+        // ==========================================
+        // 5. PHASE 2: LABO HTML & CSS
+        // ==========================================
+        const TAG_MATCHES = [
+            { code: '<h1> & <h2>', ans: 'titles' },
+            { code: '<div class="cadre">', ans: 'div' },
+            { code: '<ul> & <li>', ans: 'list' },
+            { code: 'color & background-color', ans: 'colors' },
+            { code: 'border & border-radius', ans: 'border' },
+            { code: 'Profil sans données sensibles', ans: 'privacy' }
+        ];
+
+        const TAG_OPTIONS = {
+            fr: [
+                { val: '', label: '-- Choisir le rôle --' },
+                { val: 'titles', label: 'Afficher le grand titre et le sous-titre de la charte' },
+                { val: 'div', label: 'Créer une boîte (conteneur) pour encadrer un bloc' },
+                { val: 'list', label: 'Créer une liste à puces avec les règles de sécurité' },
+                { val: 'colors', label: 'Changer la couleur du texte et la couleur de fond' },
+                { val: 'border', label: 'Tracer un cadre autour du <div> avec des coins arrondis' },
+                { val: 'privacy', label: 'Utiliser un pseudo et un avatar pour protéger sa vie privée' }
+            ],
+            en: [
+                { val: '', label: '-- Choose its role --' },
+                { val: 'titles', label: 'Display the main title and subtitle of the charter' },
+                { val: 'div', label: 'Create a container box to wrap and frame a section' },
+                { val: 'list', label: 'Build a bulleted list of online safety rules' },
+                { val: 'colors', label: 'Change text color and background color in CSS' },
+                { val: 'border', label: 'Draw a border around the <div> with rounded corners' },
+                { val: 'privacy', label: 'Use a nickname and avatar to protect personal privacy' }
+            ]
+        };
+
+        const BUG_CARDS = [
+            {
+                id: 0,
+                title: { fr: 'Bug #1 : Conteneur cassé', en: 'Bug #1: Broken Container' },
+                snippet: '<div class="cadre">\n  <p>Je reste prudent !</p>\n<!-- Oups ! Il manque quelque chose -->',
+                options: {
+                    fr: ['Ajouter </div> à la fin', 'Supprimer <p>', 'Ajouter <br>'],
+                    en: ['Add </div> at the end', 'Delete <p>', 'Add <br>']
+                },
+                correct: 0,
+                solved: false
+            },
+            {
+                id: 1,
+                title: { fr: 'Bug #2 : Fuite de donnée sensible', en: 'Bug #2: Sensitive Data Leak' },
+                snippet: '<p>Mon profil : Léo</p>\n<p>J’habite 12 rue des Palmiers</p>',
+                options: {
+                    fr: ['Remplacer l’adresse par un loisir sécurisé', 'Mettre l’adresse en gras', 'Ajouter son numéro de téléphone'],
+                    en: ['Replace the address with a safe hobby', 'Make the address bold', 'Add a phone number']
+                },
+                correct: 0,
+                solved: false
+            },
+            {
+                id: 2,
+                title: { fr: 'Bug #3 : Titre sans couleur CSS', en: 'Bug #3: Unstyled Heading' },
+                snippet: '/* Comment colorer <h1> en bleu ? */\nh1 { ??? }',
+                options: {
+                    fr: ['h1 { color: #1d4ed8; }', 'h1 { bleu: oui; }', '<h1>color: blue</h1>'],
+                    en: ['h1 { color: #1d4ed8; }', 'h1 { blue: yes; }', '<h1>color: blue</h1>']
+                },
+                correct: 0,
+                solved: false
+            }
+        ];
+
+        function renderPhase2() {
+            // 2A Matcher
+            const list = document.getElementById('tag-matcher-list');
+            const prevVals = Array.from(list.querySelectorAll('select')).map(s => s.value);
+            list.innerHTML = '';
+            const optsHtml = TAG_OPTIONS[lang].map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+
+            TAG_MATCHES.forEach((m, idx) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-2';
+                div.innerHTML = `
+                    <code class="font-mono text-xs sm:text-sm font-bold text-indigo-900 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 self-start">${escapeHtml(m.code)}</code>
+                    <select data-ans="${m.ans}" onchange="updateP2Score(this)" class="p2-match-select w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800">
+                        ${optsHtml}
+                    </select>
+                `;
+                list.appendChild(div);
+                if (prevVals[idx]) {
+                    const sel = div.querySelector('select');
+                    sel.value = prevVals[idx];
+                    updateP2Score(sel, true);
+                }
+            });
+
+            // 2B Bug Hunt
+            const bugGrid = document.getElementById('bug-hunt-grid');
+            bugGrid.innerHTML = '';
+            BUG_CARDS.forEach((b, bIdx) => {
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border-2 flex flex-col justify-between space-y-3 ${
+                    b.solved ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'
+                }`;
+                const btns = b.options[lang].map((opt, oIdx) => `
+                    <button onclick="checkBug(${bIdx}, ${oIdx})" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                        b.solved && oIdx === b.correct
+                            ? 'bg-emerald-500 text-white border-emerald-700'
+                            : 'bg-white hover:bg-sky-50 border-slate-300 text-slate-800'
+                    }">${opt}</button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-bold text-sm text-slate-900">${b.title[lang]}</span>
+                            <span>${b.solved ? '✅' : '🐛'}</span>
+                        </div>
+                        <pre class="bg-slate-900 text-amber-300 p-2.5 rounded-xl font-mono text-[11px] overflow-x-auto">${escapeHtml(b.snippet)}</pre>
+                    </div>
+                    <div class="space-y-1.5">${btns}</div>
+                `;
+                bugGrid.appendChild(card);
+            });
+        }
+
+        function updateP2Score(sel, silent = false) {
+            if (sel) {
+                sel.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+                if (sel.value) {
+                    if (sel.value === sel.dataset.ans) {
+                        sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                        if (!silent) playChime('ok');
+                    } else {
+                        sel.classList.add('border-rose-400', 'bg-rose-50');
+                        if (!silent) playChime('err');
+                    }
+                }
+            }
+            let total = 0;
+            document.querySelectorAll('.p2-match-select').forEach(s => {
+                if (s.value && s.value === s.dataset.ans) total++;
+            });
+            total += BUG_CARDS.filter(b => b.solved).length;
+            document.getElementById('p2-score').textContent = total;
+            document.getElementById('badge-p2').textContent = `${total}/9`;
+            recalculatePYP();
+        }
+
+        function checkBug(bugIdx, optIdx) {
+            const b = BUG_CARDS[bugIdx];
+            if (optIdx === b.correct) {
+                b.solved = true;
+                playChime('ok');
+                renderPhase2();
+                updateP2Score(null, true);
+            } else {
+                playChime('err');
+            }
+        }
+
+        // ==========================================
+        // 6. PHASE 3: LIVE HTML/CSS STUDIO & ANTI-LEAK
+        // ==========================================
+        const AVATARS = ['🦁', '🦊', '🤖', '🦉', '🚀', '🛡️', '🐼', '🦄'];
+        const QUICK_RULES = [
+            "Je ne partage jamais mon mot de passe.",
+            "Je demande l'autorisation à un adulte avant de cliquer.",
+            "Je reste poli et bienveillant en ligne.",
+            "J'utilise un pseudo et un avatar au lieu de ma photo.",
+            "Je ne parle pas aux inconnus sur Internet.",
+            "Je protège mon adresse et le nom de mon école."
+        ];
+
+        let studentRules = [
+            "Je ne partage jamais mon mot de passe.",
+            "Je demande l'autorisation à un adulte avant de cliquer.",
+            "Je reste poli et bienveillant en ligne.",
+            "J'utilise un pseudo et un avatar au lieu de ma photo."
+        ];
+
+        function renderAvatarPicker() {
+            const box = document.getElementById('avatar-picker');
+            box.innerHTML = '';
+            AVATARS.forEach(av => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => { selectedAvatar = av; renderAvatarPicker(); syncFromBuilder(); playChime('pop'); };
+                btn.className = `w-10 h-10 rounded-xl text-2xl flex items-center justify-center border-2 transition cursor-pointer ${
+                    selectedAvatar === av ? 'bg-emerald-200 border-emerald-600 scale-110 shadow' : 'bg-white border-slate-200 hover:bg-slate-50'
+                }`;
+                btn.textContent = av;
+                box.appendChild(btn);
+            });
+        }
+
+        function renderQuickRules() {
+            const box = document.getElementById('quick-rules-chips');
+            box.innerHTML = '';
+            QUICK_RULES.forEach(rule => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    if (!studentRules.includes(rule)) {
+                        studentRules.push(rule);
+                        renderActiveRules();
+                        syncFromBuilder();
+                        playChime('ok');
+                    }
+                };
+                btn.className = 'px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 transition cursor-pointer';
+                btn.textContent = `+ ${rule.slice(0, 34)}...`;
+                box.appendChild(btn);
+            });
+        }
+
+        function renderActiveRules() {
+            const ul = document.getElementById('active-rules-list');
+            ul.innerHTML = '';
+            studentRules.forEach((r, idx) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200';
+                li.innerHTML = `
+                    <span class="font-semibold text-slate-800">✅ ${escapeHtml(r)}</span>
+                    <button type="button" onclick="removeRule(${idx})" class="text-rose-500 hover:text-rose-700 font-extrabold text-xs px-1.5 cursor-pointer">✕</button>
+                `;
+                ul.appendChild(li);
+            });
+            document.getElementById('rule-count-pill').textContent = `${studentRules.length} ${lang === 'fr' ? 'règles' : 'rules'}`;
+        }
+
+        function addCustomRule() {
+            const input = document.getElementById('custom-rule-input');
+            const val = input.value.trim();
+            if (!val) return;
+            studentRules.push(val);
+            input.value = '';
+            renderActiveRules();
+            syncFromBuilder();
+            playChime('ok');
+        }
+
+        function removeRule(idx) {
+            studentRules.splice(idx, 1);
+            renderActiveRules();
+            syncFromBuilder();
+        }
+
+        // Anti-Leak Sensitive Data Detector
+        function detectSensitiveData(text) {
+            const patterns = [
+                { regex: /@/, reason: 'Adresse e-mail (@)' },
+                { regex: /\b\d{6,}\b|\b\d{2}[\s.-]\d{2}[\s.-]\d{2}/, reason: 'Numéro de téléphone' },
+                { regex: /\b(rue|avenue|quartier|adresse|address|mot de passe|password|téléphone|telephone|phone)\b/i, reason: 'Mot sensible (adresse / téléphone / mot de passe)' }
+            ];
+            for (const p of patterns) {
+                if (p.regex.test(text)) return p.reason;
+            }
+            return null;
+        }
+
+        function generateHtmlFromBuilder() {
+            const h1 = document.getElementById('b-h1').value.trim() || 'Ma Charte de Sécurité en Ligne';
+            const h2 = document.getElementById('b-h2').value.trim() || 'Mes règles de Cyber-Gardien P3';
+            const titleColor = document.getElementById('b-title-color').value;
+            const headerBg = document.getElementById('b-header-bg').value;
+            const align = document.getElementById('b-title-align').value;
+            const font = document.getElementById('b-font').value;
+
+            const pseudo = document.getElementById('b-pseudo').value.trim() || 'CyberLion_P3';
+            const hobby = document.getElementById('b-hobby').value.trim() || 'Robotique';
+            const motto = document.getElementById('b-motto').value.trim() || 'Prudent et respectueux !';
+
+            const bw = document.getElementById('b-div-bw').value;
+            const bStyle = document.getElementById('b-div-style').value;
+            const bColor = document.getElementById('b-div-border-color').value;
+            const divBg = document.getElementById('b-div-bg').value;
+            const br = document.getElementById('b-div-br').value;
+            const pledge = document.getElementById('b-pledge').value.trim() || 'Je promets de rester prudent sur Internet !';
+
+            document.getElementById('lbl-bw').textContent = bw;
+            document.getElementById('lbl-br').textContent = br;
+
+            // Check sensitive data leak in profile fields
+            const leak = detectSensitiveData(`${pseudo} ${hobby} ${motto}`);
+            const alertBox = document.getElementById('privacy-leak-alert');
+            if (leak) {
+                alertBox.classList.remove('hidden');
+                document.getElementById('privacy-leak-msg').textContent = `Alerte Intégrité ! Donnée sensible détectée (${leak}). Remplace-la par une information sécurisée !`;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            const rulesMarkup = studentRules.map(r => `      <li>${escapeHtml(r)}</li>`).join('\n');
+
+            return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(h1)} — Kiddy Planet P3</title>
+  <style>
+    body {
+      font-family: ${font};
+      background-color: #F8FAFC;
+      color: #0F172A;
+      margin: 0;
+      padding: 24px;
+    }
+    header {
+      background-color: ${headerBg};
+      text-align: ${align};
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: ${titleColor};
+      margin: 0 0 6px 0;
+      font-size: 26px;
+    }
+    h2 {
+      color: #334155;
+      margin: 0;
+      font-size: 16px;
+    }
+    .profil-securise {
+      background-color: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .cadre-charte {
+      background-color: ${divBg};
+      border: ${bw}px ${bStyle} ${bColor};
+      border-radius: ${br}px;
+      padding: 20px;
+    }
+    ul {
+      line-height: 1.8;
+      padding-left: 22px;
+    }
+    .engagement {
+      margin-top: 14px;
+      font-weight: bold;
+      color: ${titleColor};
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>${escapeHtml(h1)}</h1>
+    <h2>${escapeHtml(h2)}</h2>
+  </header>
+
+  <section class="profil-securise">
+    <h3>${selectedAvatar} Profil Sécurisé (0 donnée sensible)</h3>
+    <p><strong>Pseudo :</strong> ${escapeHtml(pseudo)}</p>
+    <p><strong>Passion :</strong> ${escapeHtml(hobby)}</p>
+    <p><strong>Devise :</strong> ${escapeHtml(motto)}</p>
+  </section>
+
+  <div class="cadre-charte">
+    <h3>🛡️ Mes Règles d'Or sur Internet</h3>
+    <ul>
+${rulesMarkup}
+    </ul>
+    <p class="engagement">✍️ ${escapeHtml(pledge)}</p>
+  </div>
+</body>
+</html>`;
+        }
+
+        function syncFromBuilder() {
+            if (customCodeMode) return;
+            const html = generateHtmlFromBuilder();
+            document.getElementById('raw-code-editor').value = html;
+            renderIframe(html);
+            validateHtmlCssCode(true);
+            syncCertificate();
+            recalculatePYP();
+        }
+
+        function applyRawCode() {
+            customCodeMode = true;
+            const html = document.getElementById('raw-code-editor').value;
+            renderIframe(html);
+            validateHtmlCssCode(false);
+            recalculatePYP();
+            playChime('ok');
+        }
+
+        function resyncCodeFromBuilder() {
+            customCodeMode = false;
+            syncFromBuilder();
+            playChime('pop');
+        }
+
+        function renderIframe(html) {
+            document.getElementById('live-preview-iframe').srcdoc = html;
+            document.getElementById('fullscreen-iframe').srcdoc = html;
+        }
+
+        function validateHtmlCssCode(silent = false) {
+            const code = document.getElementById('raw-code-editor').value;
+            const liMatches = code.match(/<li[\s>]/gi) || [];
+            const leak = detectSensitiveData(code.replace(/<style[\s\S]*?<\/style>/gi, ''));
+
+            const checks = {
+                doctype: /<!doctype\s+html>/i.test(code),
+                titles: /<h1[\s>][\s\S]*?<\/h1>/i.test(code) && /color\s*:/i.test(code),
+                profile: !leak && (/<p[\s>]/i.test(code)),
+                rules: /<ul[\s>][\s\S]*?<\/ul>/i.test(code) && liMatches.length >= 4,
+                divFramed: /<div[\s>][\s\S]*?<\/div>/i.test(code) && /border\s*:/i.test(code)
+            };
+
+            const passedCount = [checks.titles, checks.profile, checks.rules, checks.divFramed].filter(Boolean).length;
+            lastCodeValidationPassed = checks.doctype && passedCount === 4;
+
+            // Update Top 4 Checklist Pills
+            updatePill('chk-titles', checks.titles, '1. Titres stylisés (<h1>/<h2>)');
+            updatePill('chk-profile', checks.profile, '2. Profil sécurisé (0 fuite)');
+            updatePill('chk-rules', checks.rules, `3. Liste <ul>/<li> (${liMatches.length} règles)`);
+            updatePill('chk-div', checks.divFramed, '4. Conteneur <div> encadré');
+            document.getElementById('badge-p3').textContent = `${passedCount}/4`;
+
+            if (!silent) {
+                const box = document.getElementById('code-validator-box');
+                box.classList.remove('hidden');
+                box.className = lastCodeValidationPassed
+                    ? 'rounded-xl p-3 text-xs space-y-1 border-2 border-emerald-500 bg-emerald-950/80 text-emerald-200'
+                    : 'rounded-xl p-3 text-xs space-y-1 border-2 border-amber-400 bg-slate-900 text-amber-200';
+                box.innerHTML = `
+                    <div class="font-bold text-sm">${lastCodeValidationPassed ? '🎉 Code HTML5/CSS 100 % Valide !' : '🔎 Diagnostic HTML/CSS :'}</div>
+                    <div>${checks.doctype ? '✅' : '❌'} Déclaration &lt;!DOCTYPE html&gt;</div>
+                    <div>${checks.titles ? '✅' : '❌'} Titres stylisés (&lt;h1&gt; + CSS color)</div>
+                    <div>${checks.profile ? '✅' : '❌'} Profil sécurisé sans donnée sensible ${leak ? `(${leak})` : ''}</div>
+                    <div>${checks.rules ? '✅' : '❌'} Liste &lt;ul&gt;/&lt;li&gt; avec au moins 4 règles (${liMatches.length})</div>
+                    <div>${checks.divFramed ? '✅' : '❌'} Conteneur &lt;div&gt; encadré avec CSS border</div>
+                `;
+            }
+            return passedCount;
+        }
+
+        function updatePill(id, ok, text) {
+            const el = document.getElementById(id);
+            el.textContent = `${ok ? '✅' : '⬜'} ${text}`;
+            el.className = ok
+                ? 'px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-400 transition'
+                : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-300 transition';
+        }
+
+        function switchStudioTab(tab) {
+            const isGuided = tab === 'guided';
+            document.getElementById('studio-panel-guided').classList.toggle('hidden', !isGuided);
+            document.getElementById('studio-panel-code').classList.toggle('hidden', isGuided);
+            document.getElementById('studio-tab-guided').className = isGuided
+                ? 'flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-white shadow transition cursor-pointer'
+                : 'flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer';
+            document.getElementById('studio-tab-code').className = !isGuided
+                ? 'flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-white shadow transition cursor-pointer'
+                : 'flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer';
+        }
+
+        function downloadStudentPage() {
+            const code = document.getElementById('raw-code-editor').value;
+            const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'charte-securite-p3.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playChime('ok');
+        }
+
+        function openFullscreenPreview() {
+            document.getElementById('fullscreen-modal').classList.remove('hidden');
+        }
+        function closeFullscreenPreview() {
+            document.getElementById('fullscreen-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 7. PHASE 4: PYP (0–4) RUBRIC & CERTIFICATE
+        // ==========================================
+        function toggleTeacherMode() {
+            teacherManualOverride = document.getElementById('teacher-mode-toggle').checked;
+            document.querySelectorAll('.pyp-radio').forEach(r => r.disabled = !teacherManualOverride);
+        }
+
+        function manualPYPChange() {
+            const p1 = document.querySelector('input[name="pyp1"]:checked')?.value || '0';
+            const p2 = document.querySelector('input[name="pyp2"]:checked')?.value || '0';
+            applyPYPScores(Number(p1), Number(p2));
+        }
+
+        function recalculatePYP() {
+            if (teacherManualOverride) return;
+
+            // Indicator 1: Structuration & Intégrité (Phase 2 score /9 + Phase 3 criteria /4 + Reflection 2)
+            let p2Score = 0;
+            document.querySelectorAll('.p2-match-select').forEach(s => { if (s.value && s.value === s.dataset.ans) p2Score++; });
+            p2Score += BUG_CARDS.filter(b => b.solved).length;
+            const p3Passed = validateHtmlCssCode(true);
+            const hasRef2 = document.getElementById('reflect-div').value.trim().length > 10;
+
+            let pyp1 = 0;
+            if (p3Passed === 4 && p2Score >= 7 && hasRef2) pyp1 = 4;
+            else if (p3Passed >= 3 && p2Score >= 5) pyp1 = 3;
+            else if (p3Passed >= 2 || p2Score >= 3) pyp1 = 2;
+            else if (p3Passed >= 1 || p2Score >= 1) pyp1 = 1;
+
+            // Indicator 2: Évolution & Réseaux (Explorer /3 + Privacy Sort /10 + Reflection 1)
+            const hasRef1 = document.getElementById('reflect-network').value.trim().length > 10;
+            let pyp2 = 0;
+            if (exploredNetwork.size === 3 && p1Score >= 9 && hasRef1) pyp2 = 4;
+            else if (exploredNetwork.size >= 2 && p1Score >= 7) pyp2 = 3;
+            else if (p1Score >= 4 || exploredNetwork.size >= 1) pyp2 = 2;
+            else if (p1Score >= 1) pyp2 = 1;
+
+            applyPYPScores(pyp1, pyp2);
+        }
+
+        function applyPYPScores(pyp1, pyp2) {
+            document.getElementById('top-pyp1-val').textContent = `${pyp1}/4`;
+            document.getElementById('top-pyp2-val').textContent = `${pyp2}/4`;
+            document.getElementById('cert-pyp1').textContent = pyp1;
+            document.getElementById('cert-pyp2').textContent = pyp2;
+
+            const r1 = document.querySelector(`input[name="pyp1"][value="${pyp1}"]`);
+            const r2 = document.querySelector(`input[name="pyp2"][value="${pyp2}"]`);
+            if (r1) r1.checked = true;
+            if (r2) r2.checked = true;
+        }
+
+        function syncCertificate() {
+            const name = document.getElementById('studentName').value.trim() || '____________________';
+            const cls = document.getElementById('studentClass').value.trim() || 'P3 / CE2';
+            const date = document.getElementById('assessmentDate').value.trim() || '--/--/----';
+            const pseudo = document.getElementById('b-pseudo').value.trim() || 'CyberLion_P3';
+
+            document.getElementById('cert-student-name').textContent = name;
+            document.getElementById('cert-student-class').textContent = cls;
+            document.getElementById('cert-date').textContent = date;
+            document.getElementById('cert-avatar').textContent = selectedAvatar;
+            document.getElementById('cert-pseudo').textContent = pseudo;
+            document.getElementById('cert-rules-count').textContent = studentRules.length;
+            document.getElementById('cert-code-status').textContent = lastCodeValidationPassed ? 'HTML/CSS Validé ✅' : 'HTML/CSS en cours';
+        }
+
+        // ==========================================
+        // 8. NAVIGATION, BILINGUAL TOGGLE & RESET
+        // ==========================================
+        function switchPhase(num) {
+            playChime('pop');
+            [1, 2, 3, 4].forEach(i => {
+                document.getElementById(`phase-${i}`).classList.toggle('hidden', i !== num);
+                const btn = document.getElementById(`nav-p${i}`);
+                if (i === num) {
+                    btn.className = 'phase-nav-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-600 text-white shadow-md text-left transition cursor-pointer';
+                } else {
+                    btn.className = 'phase-nav-btn p-3.5 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 text-slate-800 shadow-sm text-left transition cursor-pointer';
+                }
+            });
+            if (num === 4) {
+                recalculatePYP();
+                syncCertificate();
+            }
+        }
+
+        const I18N = {
+            fr: {
+                topPyp1: "Structuration & Intégrité",
+                topPyp2: "Évolution & Réseaux",
+                btnReset: "↺ Réinitialiser",
+                logoTitle: "Espace Logo",
+                logoSub: "Cliquer pour ajouter",
+                mainTitle: "Évaluation Sommative — Page Web « Charte de Sécurité en Ligne » (HTML/CSS)",
+                mainSubtitle: "Classe : P3 (CE2) • Durée : 1 Heure • Création d'une page web complète avec titres stylisés, profil sécurisé sans données sensibles, liste de règles et conteneur <div> encadré.",
+                navP1: "🌐 Réseaux & Données",
+                navP2: "🧩 Labo HTML & CSS",
+                navP3: "💻 Studio Web : Ma Charte",
+                navP4: "🏆 Bilan PYP & Certificat",
+                p1ExplorerTitle: "1A. Comment voyage mon profil sur le réseau ?",
+                p1SortTitle: "1B. Mission Tri : Profil Sécurisé ou Donnée Sensible ? (10 éléments)",
+                btnSafe: "Profil Sécurisé (Public)",
+                btnSensitive: "Donnée Sensible (Secret)",
+                p2MatchTitle: "2A. Associe chaque balise HTML ou règle CSS à son rôle (6 points)",
+                p2BugTitle: "2B. Chasse aux Bugs : Inspecte ces 3 extraits de code (3 points)",
+                tabGuided: "🎨 Assistant Guidé (Blocs)",
+                tabCode: "⌨️ Éditeur HTML/CSS (Code Réel)",
+                btnDownloadHtml: "📥 Télécharger ma page (.html)",
+                p4ReflectTitle: "💭 Réflexion de l'Apprenant IB (P3)",
+                rubricHeading: "📊 Grille d'Évaluation Sommative IB PYP (0–4)",
+                certTitle: "Certificat de Réussite Sommative — P3"
+            },
+            en: {
+                topPyp1: "Structure & Integrity",
+                topPyp2: "Evolution & Networks",
+                btnReset: "↺ Reset",
+                logoTitle: "Logo Space",
+                logoSub: "Click to upload",
+                mainTitle: "Summative Assessment — Webpage 'Online Safety Charter' (HTML/CSS)",
+                mainSubtitle: "Grade: P3 (Grade 3) • 1 Hour • Build a complete webpage with styled headings, a safe profile with zero sensitive data, a rules list, and a framed <div> container.",
+                navP1: "🌐 Networks & Privacy",
+                navP2: "🧩 HTML & CSS Lab",
+                navP3: "💻 Web Studio: My Charter",
+                navP4: "🏆 PYP Rubric & Certificate",
+                p1ExplorerTitle: "1A. How does my profile travel on the network?",
+                p1SortTitle: "1B. Sorting Mission: Safe Profile or Sensitive Data? (10 items)",
+                btnSafe: "Safe Profile (Public)",
+                btnSensitive: "Sensitive Data (Secret)",
+                p2MatchTitle: "2A. Match each HTML tag or CSS rule to its role (6 points)",
+                p2BugTitle: "2B. Bug Hunt: Inspect these 3 code snippets (3 points)",
+                tabGuided: "🎨 Guided Builder (Blocks)",
+                tabCode: "⌨️ HTML/CSS Editor (Real Code)",
+                btnDownloadHtml: "📥 Download my page (.html)",
+                p4ReflectTitle: "💭 IB Learner Reflection (P3)",
+                rubricHeading: "📊 IB PYP Summative Assessment Rubric (0–4)",
+                certTitle: "Summative Achievement Certificate — P3"
+            }
+        };
+
+        function toggleLanguage() {
+            lang = lang === 'fr' ? 'en' : 'fr';
+            document.getElementById('lang-badge').textContent = lang.toUpperCase();
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (I18N[lang][key]) el.textContent = I18N[lang][key];
+            });
+            renderNetworkCards();
+            renderP1Card();
+            renderP1Bins();
+            renderPhase2();
+            renderActiveRules();
+            playChime('pop');
+        }
+
+        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+        function confirmResetAll() {
+            window.location.reload();
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // ==========================================
+        // 9. INITIALIZE ON WINDOW LOAD
+        // ==========================================
+        window.onload = function() {
+            // Auto-fill today's date
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('assessmentDate').value = `${dd} / ${mm} / ${now.getFullYear()}`;
+
+            renderNetworkCards();
+            renderP1Card();
+            renderPhase2();
+            renderAvatarPicker();
+            renderQuickRules();
+            renderActiveRules();
+            syncFromBuilder();
+            syncCertificate();
+            recalculatePYP();
+        };
+    </script>
+</body>
+</html>

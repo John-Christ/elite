@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Web Explorers — P4 & P5 Formative Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #4F46E5;
+            --secondary: #0EA5E9;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 50%, #FEF3C7 100%);
+            min-height: 100vh;
+            color: #1E293B;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        code, pre, textarea.code-editor, .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Custom subtle animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom button tactile feel */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* Print styles for Teacher Summary Sheet */
+        @media print {
+            body {
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #results-screen {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Top Persistent Navigation Bar -->
+    <header class="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white font-display font-bold text-xl shadow-md">
+                    &lt;/&gt;
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">HTML Web Explorers</h1>
+                    <p class="text-xs text-slate-500 font-medium">P4 &amp; P5 Formative Assessment</p>
+                </div>
+            </div>
+
+            <!-- Live Student Info & Controls -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div id="header-student-badge" class="hidden sm:flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-full text-xs font-semibold text-indigo-800">
+                    <span>🧑‍💻</span>
+                    <span id="badge-name">Student</span>
+                    <span class="bg-indigo-600 text-white px-2 py-0.5 rounded-full text-[11px]" id="badge-class">P4</span>
+                </div>
+
+                <!-- Timer Display -->
+                <div id="header-timer" class="hidden items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-xs font-bold text-amber-800">
+                    <span>⏱️</span>
+                    <span id="timer-text">00:00</span>
+                </div>
+
+                <!-- Sound Effects Toggle -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-xs font-semibold" title="Toggle Sound Effects">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden md:inline" id="sound-label">Sound ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Overall Progress Bar (Visible during assessment) -->
+        <div id="global-progress-wrapper" class="hidden bg-slate-100 h-2.5 w-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- 1. STUDENT REGISTRATION / LOGIN SCREEN                    -->
+        <!-- ========================================================= -->
+        <section id="login-screen" class="animate-pop max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-indigo-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-6 sm:p-8 text-white text-center relative overflow-hidden">
+                <div class="inline-block bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-3">
+                    Primary Computing &amp; Digital Literacy
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-2">Welcome, Junior Web Builder! 🚀</h2>
+                <p class="text-indigo-100 text-sm sm:text-base max-w-lg mx-auto">
+                    Show off your HTML superpowers across 5 fun missions—from anatomy of tags to fixing bugs and building your own live webpage!
+                </p>
+            </div>
+
+            <form id="registration-form" onsubmit="startAssessment(event)" class="p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Student Full Name -->
+                    <div class="sm:col-span-2">
+                        <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            1. Your Full Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="student-name" required placeholder="e.g., Maya Lin or Leo Mensah"
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none text-base font-medium transition">
+                    </div>
+
+                    <!-- Class / Level -->
+                    <div>
+                        <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            2. Your Class / Level <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="student-class" required
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none text-base font-semibold bg-white transition">
+                            <option value="" disabled selected>Choose P4 or P5...</option>
+                            <option value="P4">Primary 4 (P4 / Grade 4)</option>
+                            <option value="P5">Primary 5 (P5 / Grade 5)</option>
+                        </select>
+                    </div>
+
+                    <!-- Date (Auto-filled) -->
+                    <div>
+                        <label for="assessment-date" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            3. Today's Date
+                        </label>
+                        <input type="date" id="assessment-date" required
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-medium outline-none">
+                    </div>
+                </div>
+
+                <!-- Mission Overview Cards -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <span>🗺️</span> Your 5 Assessment Missions (100 Points Total)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5">
+                            <span class="text-xl">🏷️</span>
+                            <div>
+                                <div class="font-bold text-slate-800">1. HTML Basics</div>
+                                <div class="text-slate-500">6 Questions (24 pts)</div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5">
+                            <span class="text-xl">🏗️</span>
+                            <div>
+                                <div class="font-bold text-slate-800">2. Page Structure</div>
+                                <div class="text-slate-500">Boilerplate &amp; H1-H6 (20 pts)</div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5">
+                            <span class="text-xl">🔗</span>
+                            <div>
+                                <div class="font-bold text-slate-800">3. Tags &amp; Attributes</div>
+                                <div class="text-slate-500">Lists, Links &amp; Images (20 pts)</div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5">
+                            <span class="text-xl">🐞</span>
+                            <div>
+                                <div class="font-bold text-slate-800">4. Spot the Bug!</div>
+                                <div class="text-slate-500">4 Code Repairs (16 pts)</div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2.5 sm:col-span-2 lg:col-span-2">
+                            <span class="text-xl">💻</span>
+                            <div>
+                                <div class="font-bold text-slate-800">5. Live Webpage Builder</div>
+                                <div class="text-slate-500">Hands-on Coding Sandbox (20 pts)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white font-display font-bold text-xl tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+                    <span>Start My HTML Challenge</span>
+                    <span>➔</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. MULTI-SECTION FORMATIVE ASSESSMENT WORKSPACE           -->
+        <!-- ========================================================= -->
+        <section id="assessment-workspace" class="hidden space-y-6">
+
+            <!-- Section Stepper Navigation -->
+            <nav aria-label="Assessment Sections" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-x-auto">
+                <div class="flex items-center justify-between min-w-[600px] gap-2" id="section-stepper">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </nav>
+
+            <!-- Active Section Container -->
+            <div id="section-container" class="animate-pop">
+                <!-- Dynamic section content rendered here -->
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2 pb-8">
+                <button id="prev-section-btn" onclick="changeSection(-1)"
+                    class="btn-3d px-6 py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:pointer-events-none">
+                    <span>←</span>
+                    <span>Previous Section</span>
+                </button>
+
+                <div class="text-center text-xs sm:text-sm font-semibold text-slate-500" id="section-completion-hint">
+                    Complete all questions in this section before moving on!
+                </div>
+
+                <button id="next-section-btn" onclick="changeSection(1)"
+                    class="btn-3d px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 cursor-pointer">
+                    <span id="next-btn-label">Next Section</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. ASSESSMENT RESULTS, ANSWER KEY & TEACHER DASHBOARD     -->
+        <!-- ========================================================= -->
+        <section id="results-screen" class="hidden animate-pop space-y-8">
+            <!-- Populated dynamically upon completion -->
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+    <!-- ========================================================= -->
+    <script>
+        /* -----------------------------------------------------------
+         * 1. WEB AUDIO API SOUND SYNTHESIZER (No external audio files)
+         * ----------------------------------------------------------- */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);       // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'fanfare') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + i * 0.11);
+                        g.gain.setValueAtTime(0.15, now + i * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.4);
+                        o.start(now + i * 0.11);
+                        o.stop(now + i * 0.11 + 0.4);
+                    });
+                }
+            } catch (e) {
+                // Fail silently if browser blocks audio
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Sound ON' : 'Sound OFF';
+            if (soundEnabled) playTone('click');
+        }
+
+        /* -----------------------------------------------------------
+         * 2. TOAST NOTIFICATION SYSTEM (Replaces alert())
+         * ----------------------------------------------------------- */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-white border-amber-400',
+                error: 'bg-rose-600 text-white border-rose-500'
+            };
+            const icons = { info: '💡', success: '🎉', warning: '⚠️', error: '❌' };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold animate-pop ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="text-lg">${icons[type]}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        /* -----------------------------------------------------------
+         * 3. ASSESSMENT DATA & CURRICULUM BANK (P4 & P5)
+         * ----------------------------------------------------------- */
+        const SECTIONS_META = [
+            { id: 0, title: 'HTML Basics', short: '1. Basics', icon: '🏷️', maxPoints: 24 },
+            { id: 1, title: 'Page Structure', short: '2. Structure', icon: '🏗️', maxPoints: 20 },
+            { id: 2, title: 'Tags & Attributes', short: '3. Tags & Links', icon: '🔗', maxPoints: 20 },
+            { id: 3, title: 'Spot the Bug!', short: '4. Debug', icon: '🐞', maxPoints: 16 },
+            { id: 4, title: 'Live Webpage Builder', short: '5. Live Code', icon: '💻', maxPoints: 20 }
+        ];
+
+        // Section 1 Data: 6 Questions (4 pts each = 24 pts)
+        const S1_QUESTIONS = [
+            {
+                id: 's1_q1',
+                type: 'mcq',
+                points: 4,
+                question: 'What does the acronym HTML stand for?',
+                options: [
+                    'HyperText Markup Language',
+                    'High-Tech Modern Links',
+                    'Hyper Tool Making Layout',
+                    'Home Text Machine Language'
+                ],
+                correct: 0,
+                explanation: 'HTML stands for HyperText Markup Language—the standard language used to create and structure webpages!'
+            },
+            {
+                id: 's1_q2',
+                type: 'mcq',
+                points: 4,
+                question: 'If a webpage were a human body, what role does HTML play?',
+                options: [
+                    'The stylish clothes and colors (that is CSS!)',
+                    'The skeleton and structure that holds everything together',
+                    'The brain that does math calculations (that is JavaScript!)',
+                    'The internet Wi-Fi cable'
+                ],
+                correct: 1,
+                explanation: 'HTML acts like the skeleton of a webpage! It defines headings, paragraphs, images, and links.'
+            },
+            {
+                id: 's1_q3',
+                type: 'anatomy',
+                points: 4,
+                question: 'Tag Anatomy Lab: Click each part of the HTML element below to identify its correct name!',
+                parts: [
+                    { code: '<p>', expected: 'Opening Tag' },
+                    { code: 'Hello World!', expected: 'Content' },
+                    { code: '</p>', expected: 'Closing Tag' }
+                ],
+                choices: ['Opening Tag', 'Content', 'Closing Tag'],
+                explanation: '<p> is the Opening Tag, "Hello World!" is the Content inside, and </p> (with a forward slash) is the Closing Tag.'
+            },
+            {
+                id: 's1_q4',
+                type: 'mcq',
+                points: 4,
+                question: 'Which special symbols wrap around every HTML tag name (for example, around h1 or p)?',
+                options: [
+                    'Curly braces { }',
+                    'Square brackets [ ]',
+                    'Angle brackets < >',
+                    'Parentheses ( )'
+                ],
+                correct: 2,
+                explanation: 'HTML tags are always enclosed inside angle brackets < and >, like <h1> or <p>.'
+            },
+            {
+                id: 's1_q5',
+                type: 'mcq',
+                points: 4,
+                question: 'Which character inside a closing tag tells the browser that an element is ending?',
+                options: [
+                    'A forward slash / (like </body>)',
+                    'A question mark ? (like <?body>)',
+                    'An exclamation mark ! (like <!body>)',
+                    'A star * (like <*body>)'
+                ],
+                correct: 0,
+                explanation: 'Closing tags always include a forward slash / right after the first angle bracket, like </p> or </h1>.'
+            },
+            {
+                id: 's1_q6',
+                type: 'mcq',
+                points: 4,
+                question: 'Which of these is a "self-closing" (empty/void) tag that does NOT need a closing tag?',
+                options: [
+                    '<p> (Paragraph)',
+                    '<h1> (Main Heading)',
+                    '<img> (Image)',
+                    '<title> (Page Title)'
+                ],
+                correct: 2,
+                explanation: '<img> (and <br> or <hr>) are void/empty tags—they have no text content inside, so they do not need </img>!'
+            }
+        ];
+
+        // Section 2 Data: Boilerplate Order (12 pts) + Heading Size Matching (8 pts) = 20 pts
+        const S2_BOILERPLATE_CORRECT = [
+            '<!DOCTYPE html>',
+            '<html>',
+            '<head>',
+            '<title>My Webpage</title>',
+            '</head>',
+            '<body>',
+            '<h1>Welcome!</h1>',
+            '</body>',
+            '</html>'
+        ];
+
+        // Shuffled starter order for boilerplate
+        const S2_BOILERPLATE_SHUFFLED = [
+            '<body>',
+            '</html>',
+            '<!DOCTYPE html>',
+            '<title>My Webpage</title>',
+            '<html>',
+            '<h1>Welcome!</h1>',
+            '</head>',
+            '<head>',
+            '</body>'
+        ];
+
+        const S2_HEADINGS = [
+            { id: 'h_q1', prompt: 'Largest, most important main title on a page', correct: '<h1>', previewSize: 'text-2xl font-bold' },
+            { id: 'h_q2', prompt: 'Major section heading (2nd largest)', correct: '<h2>', previewSize: 'text-xl font-bold' },
+            { id: 'h_q3', prompt: 'Medium sub-heading (4th level)', correct: '<h4>', previewSize: 'text-base font-bold' },
+            { id: 'h_q4', prompt: 'Smallest heading tag available in HTML', correct: '<h6>', previewSize: 'text-xs font-bold' }
+        ];
+
+        // Section 3 Data: 5 Questions (4 pts each = 20 pts)
+        const S3_QUESTIONS = [
+            {
+                id: 's3_q1',
+                type: 'fill',
+                points: 4,
+                title: 'Making Text Bold',
+                prompt: 'Choose the right tag to make the word "Important" stand out in bold:',
+                codeBefore: '<p>This is an ',
+                codeAfter: 'Important</p>',
+                options: ['<strong>', '<italic>', '<big>', '<head>'],
+                correct: '<strong>',
+                closingHint: '</strong>',
+                explanation: '<strong> (or <b>) makes text bold and signals strong importance!'
+            },
+            {
+                id: 's3_q2',
+                type: 'fill',
+                points: 4,
+                title: 'Creating a Bulleted List',
+                prompt: 'Which tag creates an Unordered (bulleted) list around <li> items?',
+                codeBefore: '',
+                codeAfter: '\n  <li>Apples</li>\n  <li>Bananas</li>\n</ul>',
+                options: ['<ul>', '<ol>', '<list>', '<bl>'],
+                correct: '<ul>',
+                explanation: '<ul> stands for Unordered List (bullets), while <ol> stands for Ordered List (numbers 1, 2, 3).'
+            },
+            {
+                id: 's3_q3',
+                type: 'fill',
+                points: 4,
+                title: 'List Items Inside a Numbered List',
+                prompt: 'Inside an <ol> numbered list, what tag wraps each individual item?',
+                codeBefore: '<ol>\n  ',
+                codeAfter: 'Wake up</li>\n  <li>Brush teeth</li>\n</ol>',
+                options: ['<li>', '<item>', '<ol>', '<p>'],
+                correct: '<li>',
+                explanation: '<li> stands for List Item. Every item inside <ul> or <ol> must be wrapped in <li>...</li>.'
+            },
+            {
+                id: 's3_q4',
+                type: 'attr',
+                points: 4,
+                title: 'Hyperlink Destination Attribute',
+                prompt: 'Which attribute tells the <a> anchor tag WHICH website address (URL) to visit?',
+                codeSnippet: '<a _____="https://www.nasa.gov">Explore Space!</a>',
+                options: ['href', 'src', 'alt', 'link'],
+                correct: 'href',
+                explanation: 'href stands for "Hypertext Reference"—it holds the web address a link points to!'
+            },
+            {
+                id: 's3_q5',
+                type: 'attr',
+                points: 4,
+                title: 'Image Source & Description Attributes',
+                prompt: 'In an <img> tag, which attribute gives the image file name, and which gives backup text if the image fails to load?',
+                codeSnippet: '<img ___="lion.png" ___="A roaring lion">',
+                options: [
+                    'src  and  alt',
+                    'href  and  text',
+                    'pic  and  name',
+                    'url  and  title'
+                ],
+                correct: 'src  and  alt',
+                explanation: 'src (source) tells the browser where to find the image file, and alt (alternative text) describes the image for screen readers or slow connections.'
+            }
+        ];
+
+        // Section 4 Data: 4 Debugging Challenges (4 pts each = 16 pts)
+        const S4_BUGS = [
+            {
+                id: 's4_b1',
+                points: 4,
+                title: 'Bug #1: The Never-Ending Heading',
+                scenario: 'Maya wanted a big heading that says "My Pet Turtle", followed by a normal paragraph. Why is the paragraph ALSO huge?',
+                buggyCode: '<h1>My Pet Turtle<h1>\n<p>His name is Speedy.</p>',
+                options: [
+                    {
+                        label: 'Change the second <h1> to a closing tag </h1>',
+                        fixedCode: '<h1>My Pet Turtle</h1>\n<p>His name is Speedy.</p>',
+                        isCorrect: true
+                    },
+                    {
+                        label: 'Delete the <p> and </p> tags',
+                        fixedCode: '<h1>My Pet Turtle<h1>\nHis name is Speedy.',
+                        isCorrect: false
+                    },
+                    {
+                        label: 'Change <h1> to <h6> at the start',
+                        fixedCode: '<h6>My Pet Turtle<h1>\n<p>His name is Speedy.</p>',
+                        isCorrect: false
+                    }
+                ],
+                explanation: 'The closing tag was missing its forward slash! Writing <h1> instead of </h1> kept the heading open.'
+            },
+            {
+                id: 's4_b2',
+                points: 4,
+                title: 'Bug #2: Crossed Tag Nesting',
+                scenario: 'Leo wants the word "awesome" to be bold inside his paragraph, but his tags are tangled up!',
+                buggyCode: '<p>Coding is <b>awesome</p></b>',
+                options: [
+                    {
+                        label: 'Close </b> BEFORE closing </p>: <p>Coding is <b>awesome</b></p>',
+                        fixedCode: '<p>Coding is <b>awesome</b></p>',
+                        isCorrect: true
+                    },
+                    {
+                        label: 'Remove the opening <p> tag',
+                        fixedCode: 'Coding is <b>awesome</p></b>',
+                        isCorrect: false
+                    },
+                    {
+                        label: 'Change <b> to <bold>',
+                        fixedCode: '<p>Coding is <bold>awesome</p></bold>',
+                        isCorrect: false
+                    }
+                ],
+                explanation: 'HTML tags work like nested boxes: "First Opened, Last Closed." Since <b> opened inside <p>, </b> must close first!'
+            },
+            {
+                id: 's4_b3',
+                points: 4,
+                title: 'Bug #3: Broken Link Tag',
+                scenario: 'Amara tried to create a clickable link to a science website, but nothing happens when you click it!',
+                buggyCode: '<p href="https://spaceplace.nasa.gov">Visit NASA Kids</p>',
+                options: [
+                    {
+                        label: 'Use the anchor tag <a>...</a> instead of <p>...</p>',
+                        fixedCode: '<a href="https://spaceplace.nasa.gov">Visit NASA Kids</a>',
+                        isCorrect: true
+                    },
+                    {
+                        label: 'Change href to src',
+                        fixedCode: '<p src="https://spaceplace.nasa.gov">Visit NASA Kids</p>',
+                        isCorrect: false
+                    },
+                    {
+                        label: 'Wrap the URL inside <h1> tags',
+                        fixedCode: '<h1 href="https://spaceplace.nasa.gov">Visit NASA Kids</h1>',
+                        isCorrect: false
+                    }
+                ],
+                explanation: 'A paragraph tag (<p>) cannot be a hyperlink! Links always require the anchor tag: <a href="...">...</a>.'
+            },
+            {
+                id: 's4_b4',
+                points: 4,
+                title: 'Bug #4: Missing Attribute Quotes & Tag',
+                scenario: 'Samir tried to display a picture of a soccer ball, but the code has broken syntax!',
+                buggyCode: '<image src=soccer_ball.png alt="Soccer Ball">',
+                options: [
+                    {
+                        label: 'Use <img> instead of <image> and put quotes around "soccer_ball.png"',
+                        fixedCode: '<img src="soccer_ball.png" alt="Soccer Ball">',
+                        isCorrect: true
+                    },
+                    {
+                        label: 'Add a closing </image> tag at the end',
+                        fixedCode: '<image src=soccer_ball.png alt="Soccer Ball"></image>',
+                        isCorrect: false
+                    },
+                    {
+                        label: 'Change src to href',
+                        fixedCode: '<image href=soccer_ball.png alt="Soccer Ball">',
+                        isCorrect: false
+                    }
+                ],
+                explanation: 'The HTML image tag is <img> (not <image>), and attribute values like "soccer_ball.png" should be wrapped in quotation marks!'
+            }
+        ];
+
+        // Starter template for Section 5 Live Coding Sandbox
+        const STARTER_HTML_CODE = `<!DOCTYPE html>
+<html>
+<head>
+  <title>My Explorer Card</title>
+</head>
+<body>
+
+  <!-- 1. Change this heading to your own title! -->
+  <h1></h1>
+
+  <!-- 2. Write a short paragraph about your favorite hobby or animal -->
+  <p></p>
+
+  <!-- 3. Add a list (<ul> or <ol>) with at least 2 <li> items below -->
+  <ul>
+    <li></li>
+  </ul>
+
+  <!-- 4. Add a <strong> bold word or an <a href="..."> link below! -->
+  
+
+</body>
+</html>`;
+
+        /* -----------------------------------------------------------
+         * 4. APPLICATION STATE
+         * ----------------------------------------------------------- */
+        const state = {
+            studentName: '',
+            studentClass: '',
+            assessmentDate: '',
+            startTime: null,
+            endTime: null,
+            timerInterval: null,
+            currentSection: 0,
+            isSubmitted: false,
+
+            // Student Answers
+            s1Answers: {}, // { s1_q1: 0, s1_q3: { 0: 'Opening Tag', 1: 'Content', 2: 'Closing Tag' } }
+            s2Boilerplate: [...S2_BOILERPLATE_SHUFFLED],
+            selectedLineIdx: null, // For tap-to-swap on mobile/desktop
+            s2Headings: {}, // { h_q1: '<h1>', ... }
+            s3Answers: {}, // { s3_q1: '<strong>', ... }
+            s4Answers: {}, // { s4_b1: 0, ... }
+            s5Code: STARTER_HTML_CODE,
+            s5Checks: {
+                hasH1: false,
+                hasP: false,
+                hasListWithTwoItems: false,
+                hasEmphasisOrLink: false,
+                hasValidStructure: false
+            }
+        };
+
+        /* -----------------------------------------------------------
+         * 5. INITIALIZATION & REGISTRATION
+         * ----------------------------------------------------------- */
+        window.onload = function () {
+            // Auto-fill today's date
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('assessment-date').value = `${yyyy}-${mm}-${dd}`;
+        };
+
+        function startAssessment(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classInput = document.getElementById('student-class').value;
+            const dateInput = document.getElementById('assessment-date').value;
+
+            if (!nameInput || !classInput) {
+                showToast('Please enter your name and select P4 or P5!', 'warning');
+                return;
+            }
+
+            state.studentName = nameInput;
+            state.studentClass = classInput;
+            state.assessmentDate = dateInput;
+            state.startTime = Date.now();
+
+            // Update Header UI
+            document.getElementById('badge-name').textContent = state.studentName;
+            document.getElementById('badge-class').textContent = state.studentClass;
+            document.getElementById('header-student-badge').classList.remove('hidden');
+            document.getElementById('header-student-badge').classList.add('flex');
+            document.getElementById('header-timer').classList.remove('hidden');
+            document.getElementById('header-timer').classList.add('flex');
+            document.getElementById('global-progress-wrapper').classList.remove('hidden');
+
+            // Switch views
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('assessment-workspace').classList.remove('hidden');
+
+            // Start Timer
+            state.timerInterval = setInterval(updateTimer, 1000);
+
+            playTone('success');
+            showToast(`Good luck, ${state.studentName}! Mission 1 unlocked.`, 'success');
+
+            renderStepper();
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        function updateTimer() {
+            if (!state.startTime || state.isSubmitted) return;
+            const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+            const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+            const secs = String(elapsedSec % 60).padStart(2, '0');
+            document.getElementById('timer-text').textContent = `${mins}:${secs}`;
+        }
+
+        function formatDuration(ms) {
+            const totalSec = Math.max(1, Math.floor(ms / 1000));
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return mins > 0 ? `${mins}m ${secs}s` : `${secs} seconds`;
+        }
+
+        /* -----------------------------------------------------------
+         * 6. STEPPER & NAVIGATION LOGIC
+         * ----------------------------------------------------------- */
+        function renderStepper() {
+            const stepper = document.getElementById('section-stepper');
+            stepper.innerHTML = SECTIONS_META.map((sec, idx) => {
+                const isActive = idx === state.currentSection;
+                const isDone = isSectionComplete(idx);
+
+                let btnClass = 'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ';
+                if (isActive) {
+                    btnClass += 'bg-indigo-600 text-white shadow-md';
+                } else if (isDone) {
+                    btnClass += 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100';
+                } else {
+                    btnClass += 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200';
+                }
+
+                return `
+                    <button onclick="jumpToSection(${idx})" class="${btnClass}">
+                        <span>${isDone && !isActive ? '✅' : sec.icon}</span>
+                        <span>${sec.short}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function jumpToSection(idx) {
+            playTone('click');
+            state.currentSection = idx;
+            renderStepper();
+            renderCurrentSection();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changeSection(delta) {
+            const target = state.currentSection + delta;
+            if (target < 0) return;
+
+            if (target >= SECTIONS_META.length) {
+                // Final Submission check
+                finishAssessment();
+                return;
+            }
+
+            playTone('click');
+            state.currentSection = target;
+            renderStepper();
+            renderCurrentSection();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-section-btn');
+            const nextBtn = document.getElementById('next-section-btn');
+            const nextLabel = document.getElementById('next-btn-label');
+            const hint = document.getElementById('section-completion-hint');
+
+            prevBtn.disabled = state.currentSection === 0;
+
+            if (state.currentSection === SECTIONS_META.length - 1) {
+                nextLabel.textContent = 'Finish & Submit Assessment';
+                nextBtn.className = 'btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold flex items-center gap-2 cursor-pointer';
+            } else {
+                nextLabel.textContent = 'Next Section';
+                nextBtn.className = 'btn-3d px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-2 cursor-pointer';
+            }
+
+            const complete = isSectionComplete(state.currentSection);
+            if (complete) {
+                hint.innerHTML = '<span class="text-emerald-600 font-bold">✨ Section complete! Ready for the next step.</span>';
+            } else {
+                hint.innerHTML = 'Answer every item in this mission to earn full points!';
+            }
+        }
+
+        function isSectionComplete(secIdx) {
+            if (secIdx === 0) {
+                return S1_QUESTIONS.every(q => {
+                    if (q.type === 'anatomy') {
+                        const ans = state.s1Answers[q.id] || {};
+                        return ans[0] && ans[1] && ans[2];
+                    }
+                    return state.s1Answers[q.id] !== undefined;
+                });
+            }
+            if (secIdx === 1) {
+                return S2_HEADINGS.every(h => state.s2Headings[h.id] !== undefined);
+            }
+            if (secIdx === 2) {
+                return S3_QUESTIONS.every(q => state.s3Answers[q.id] !== undefined);
+            }
+            if (secIdx === 3) {
+                return S4_BUGS.every(b => state.s4Answers[b.id] !== undefined);
+            }
+            if (secIdx === 4) {
+                const c = state.s5Checks;
+                return c.hasH1 && c.hasP && c.hasListWithTwoItems && c.hasEmphasisOrLink;
+            }
+            return false;
+        }
+
+        function updateGlobalProgress() {
+            let completedTasks = 0;
+            const totalTasks = 6 + 5 + 5 + 4 + 4; // 24 measurable milestones
+
+            // Section 1 (6)
+            S1_QUESTIONS.forEach(q => {
+                if (q.type === 'anatomy') {
+                    const ans = state.s1Answers[q.id] || {};
+                    if (ans[0] && ans[1] && ans[2]) completedTasks++;
+                } else if (state.s1Answers[q.id] !== undefined) {
+                    completedTasks++;
+                }
+            });
+
+            // Section 2 (1 for boilerplate interaction + 4 headings = 5)
+            if (JSON.stringify(state.s2Boilerplate) !== JSON.stringify(S2_BOILERPLATE_SHUFFLED)) {
+                completedTasks++;
+            }
+            S2_HEADINGS.forEach(h => {
+                if (state.s2Headings[h.id] !== undefined) completedTasks++;
+            });
+
+            // Section 3 (5)
+            S3_QUESTIONS.forEach(q => {
+                if (state.s3Answers[q.id] !== undefined) completedTasks++;
+            });
+
+            // Section 4 (4)
+            S4_BUGS.forEach(b => {
+                if (state.s4Answers[b.id] !== undefined) completedTasks++;
+            });
+
+            // Section 5 (4 checklist items)
+            if (state.s5Checks.hasH1) completedTasks++;
+            if (state.s5Checks.hasP) completedTasks++;
+            if (state.s5Checks.hasListWithTwoItems) completedTasks++;
+            if (state.s5Checks.hasEmphasisOrLink) completedTasks++;
+
+            const pct = Math.min(100, Math.round((completedTasks / totalTasks) * 100));
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+            renderStepper();
+            updateNavButtons();
+        }
+
+        /* -----------------------------------------------------------
+         * 7. RENDER SECTION CONTROLLERS
+         * ----------------------------------------------------------- */
+        function renderCurrentSection() {
+            const container = document.getElementById('section-container');
+            container.classList.remove('animate-pop');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('animate-pop');
+
+            if (state.currentSection === 0) renderSection1(container);
+            else if (state.currentSection === 1) renderSection2(container);
+            else if (state.currentSection === 2) renderSection3(container);
+            else if (state.currentSection === 3) renderSection4(container);
+            else if (state.currentSection === 4) renderSection5(container);
+
+            updateNavButtons();
+        }
+
+        /* ---------------- SECTION 1: HTML BASICS & TAG ANATOMY ---------------- */
+        function renderSection1(container) {
+            let html = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-indigo-100 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider">Mission 1 of 5 • 24 Points</span>
+                        <span class="text-xs font-semibold text-slate-500">6 Questions</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🏷️ HTML Basics &amp; Tag Anatomy</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Let's check what you know about how HTML builds webpages and how tags are structured.</p>
+                </div>
+                <div class="space-y-6">
+            `;
+
+            S1_QUESTIONS.forEach((q, qIdx) => {
+                if (q.type === 'mcq') {
+                    const selected = state.s1Answers[q.id];
+                    html += `
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border-2 ${selected !== undefined ? 'border-indigo-200' : 'border-slate-100'}">
+                            <div class="flex items-start gap-3 mb-4">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">${qIdx + 1}</span>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">${escapeHTML(q.question)}</h3>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-0 sm:pl-11">
+                                ${q.options.map((opt, oIdx) => {
+                                    const isChosen = selected === oIdx;
+                                    return `
+                                        <button type="button" onclick="selectS1Mcq('${q.id}', ${oIdx})"
+                                            class="text-left p-4 rounded-2xl border-2 transition font-medium text-sm sm:text-base flex items-center gap-3 cursor-pointer ${
+                                                isChosen
+                                                    ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold shadow-sm'
+                                                    : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700'
+                                            }">
+                                            <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${
+                                                isChosen ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 text-slate-500'
+                                            }">${String.fromCharCode(65 + oIdx)}</span>
+                                            <span>${escapeHTML(opt)}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'anatomy') {
+                    const ans = state.s1Answers[q.id] || {};
+                    html += `
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border-2 ${ans[0] && ans[1] && ans[2] ? 'border-indigo-200' : 'border-slate-100'}">
+                            <div class="flex items-start gap-3 mb-4">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">${qIdx + 1}</span>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">${escapeHTML(q.question)}</h3>
+                                    <p class="text-xs text-slate-500 mt-1">Select the matching label from each dropdown box below the code:</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-center overflow-x-auto">
+                                <div class="inline-flex flex-col sm:flex-row items-center justify-center gap-4">
+                                    ${q.parts.map((part, pIdx) => `
+                                        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 flex flex-col items-center gap-3 min-w-[165px]">
+                                            <code class="text-xl sm:text-2xl font-bold ${
+                                                pIdx === 1 ? 'text-amber-300' : 'text-sky-400'
+                                            }">${escapeHTML(part.code)}</code>
+                                            <select onchange="selectS1Anatomy('${q.id}', ${pIdx}, this.value)"
+                                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 border-2 border-indigo-400 outline-none cursor-pointer">
+                                                <option value="">-- Label Part ${pIdx + 1} --</option>
+                                                ${q.choices.map(c => `
+                                                    <option value="${c}" ${ans[pIdx] === c ? 'selected' : ''}>${c}</option>
+                                                `).join('')}
+                                            </select>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function selectS1Mcq(qId, optIdx) {
+            playTone('click');
+            state.s1Answers[qId] = optIdx;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        function selectS1Anatomy(qId, partIdx, val) {
+            playTone('click');
+            if (!state.s1Answers[qId]) state.s1Answers[qId] = {};
+            state.s1Answers[qId][partIdx] = val || undefined;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        /* ---------------- SECTION 2: STRUCTURE & HEADINGS ---------------- */
+        function renderSection2(container) {
+            let html = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-sky-100 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold uppercase tracking-wider">Mission 2 of 5 • 20 Points</span>
+                        <span class="text-xs font-semibold text-slate-500">Boilerplate &amp; Headings</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🏗️ Document Structure &amp; Heading Sizes</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Every valid webpage follows a specific skeleton order, and uses headings from <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">&lt;h1&gt;</code> to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">&lt;h6&gt;</code>.</p>
+                </div>
+
+                <!-- Part A: Boilerplate Ordering (12 Points) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800">Part A: Put the HTML Page Skeleton in Order (12 pts)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Use the <strong>▲ Up</strong> and <strong>▼ Down</strong> buttons (or click two lines to swap them) so the HTML document is in the right order from top (1) to bottom (9).</p>
+                        </div>
+                        <button type="button" onclick="resetBoilerplate()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                            🔄 Reset Order
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 space-y-2">
+                        ${state.s2Boilerplate.map((line, idx) => {
+                            const isSelected = state.selectedLineIdx === idx;
+                            // Visual indentation helper for nested structure feel
+                            let indent = '';
+                            if (['<head>', '</head>', '<body>', '</body>'].includes(line)) indent = 'sm:ml-6';
+                            if (['<title>My Webpage</title>', '<h1>Welcome!</h1>'].includes(line)) indent = 'sm:ml-12';
+
+                            return `
+                                <div class="flex items-center justify-between gap-2 bg-slate-800/90 hover:bg-slate-800 border ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-700'} rounded-xl px-3 py-2.5 transition">
+                                    <button type="button" onclick="handleLineTap(${idx})" class="flex items-center gap-3 text-left flex-1 cursor-pointer">
+                                        <span class="w-6 h-6 rounded-lg bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                                        <code class="text-sm sm:text-base font-semibold text-sky-300 ${indent}">${escapeHTML(line)}</code>
+                                    </button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="moveBoilerplateLine(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold disabled:opacity-30 cursor-pointer" title="Move Up">▲</button>
+                                        <button type="button" onclick="moveBoilerplateLine(${idx}, 1)" ${idx === state.s2Boilerplate.length - 1 ? 'disabled' : ''}
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold disabled:opacity-30 cursor-pointer" title="Move Down">▼</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
+                        <span>💡</span>
+                        <span><strong>Tip:</strong> Start with <code>&lt;!DOCTYPE html&gt;</code>, then open <code>&lt;html&gt;</code>, put <code>&lt;head&gt;</code> before <code>&lt;body&gt;</code>, and close <code>&lt;/html&gt;</code> last!</span>
+                    </p>
+                </div>
+
+                <!-- Part B: Heading Sizes (8 Points) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-1">Part B: Match Heading Tags to Their Size (8 pts)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mb-4">In HTML, smaller numbers mean BIGGER headings! Pick the right tag for each description:</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${S2_HEADINGS.map((h) => {
+                            const chosen = state.s2Headings[h.id] || '';
+                            return `
+                                <div class="p-4 rounded-2xl border-2 ${chosen ? 'border-sky-300 bg-sky-50/40' : 'border-slate-200 bg-slate-50'} flex flex-col justify-between gap-3">
+                                    <div>
+                                        <div class="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">Visual Preview</div>
+                                        <div class="${h.previewSize} text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                                            Sample Heading
+                                        </div>
+                                        <p class="text-sm font-semibold text-slate-700 mt-2.5">${escapeHTML(h.prompt)}</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        ${['<h1>', '<h2>', '<h4>', '<h6>'].map(tag => `
+                                            <button type="button" onclick="selectHeadingTag('${h.id}', '${tag}')"
+                                                class="flex-1 py-2 rounded-xl font-code text-xs sm:text-sm font-bold border-2 transition cursor-pointer ${
+                                                    chosen === tag
+                                                        ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                                                        : 'bg-white text-slate-700 border-slate-200 hover:border-sky-400'
+                                                }">
+                                                ${escapeHTML(tag)}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function moveBoilerplateLine(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= state.s2Boilerplate.length) return;
+            playTone('click');
+            const temp = state.s2Boilerplate[idx];
+            state.s2Boilerplate[idx] = state.s2Boilerplate[target];
+            state.s2Boilerplate[target] = temp;
+            state.selectedLineIdx = null;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        function handleLineTap(idx) {
+            playTone('click');
+            if (state.selectedLineIdx === null) {
+                state.selectedLineIdx = idx;
+            } else if (state.selectedLineIdx === idx) {
+                state.selectedLineIdx = null;
+            } else {
+                const temp = state.s2Boilerplate[state.selectedLineIdx];
+                state.s2Boilerplate[state.selectedLineIdx] = state.s2Boilerplate[idx];
+                state.s2Boilerplate[idx] = temp;
+                state.selectedLineIdx = null;
+            }
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        function resetBoilerplate() {
+            playTone('click');
+            state.s2Boilerplate = [...S2_BOILERPLATE_SHUFFLED];
+            state.selectedLineIdx = null;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        function selectHeadingTag(hId, tag) {
+            playTone('click');
+            state.s2Headings[hId] = tag;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        /* ---------------- SECTION 3: TEXT, LINKS & IMAGES ---------------- */
+        function renderSection3(container) {
+            let html = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-100 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">Mission 3 of 5 • 20 Points</span>
+                        <span class="text-xs font-semibold text-slate-500">5 Code Completions</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🔗 Text Formatting, Lists, Links &amp; Images</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Complete each HTML code snippet by clicking the missing tag or attribute!</p>
+                </div>
+                <div class="space-y-6">
+            `;
+
+            S3_QUESTIONS.forEach((q, idx) => {
+                const chosen = state.s3Answers[q.id];
+                html += `
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border-2 ${chosen ? 'border-amber-300' : 'border-slate-100'}">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center shrink-0 text-sm">${idx + 1}</span>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-800">${escapeHTML(q.title)}</h3>
+                                <p class="text-sm text-slate-600">${escapeHTML(q.prompt)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Code Preview Box -->
+                        <div class="bg-slate-900 text-sky-300 rounded-2xl p-4 font-code text-xs sm:text-sm overflow-x-auto mb-4 border border-slate-700">
+                            ${q.type === 'fill' ? `
+                                <pre class="whitespace-pre-wrap leading-relaxed">${escapeHTML(q.codeBefore)}<span class="px-2.5 py-0.5 rounded-lg font-bold ${chosen ? 'bg-amber-400 text-slate-900' : 'bg-slate-700 text-amber-300 border border-dashed border-amber-400'}">${chosen ? escapeHTML(chosen) : ' [ ? ] '}</span>${escapeHTML(q.codeAfter)}</pre>
+                            ` : `
+                                <pre class="whitespace-pre-wrap leading-relaxed">${escapeHTML(q.codeSnippet)}</pre>
+                            `}
+                        </div>
+
+                        <!-- Option Buttons -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${q.options.map(opt => {
+                                const isSelected = chosen === opt;
+                                return `
+                                    <button type="button" onclick="selectS3Option('${q.id}', '${opt.replace(/'/g, "\\'")}')"
+                                        class="py-3 px-3 rounded-xl font-code text-xs sm:text-sm font-bold border-2 transition cursor-pointer ${
+                                            isSelected
+                                                ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                                                : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-amber-400 hover:bg-amber-50/50'
+                                        }">
+                                        ${escapeHTML(opt)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function selectS3Option(qId, opt) {
+            playTone('click');
+            state.s3Answers[qId] = opt;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        /* ---------------- SECTION 4: SPOT THE BUG! (DEBUGGER) ---------------- */
+        function renderSection4(container) {
+            let html = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-rose-100 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider">Mission 4 of 5 • 16 Points</span>
+                        <span class="text-xs font-semibold text-slate-500">4 Debugging Missions</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">🐞 Spot the Bug &amp; Repair the Code!</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Oh no! Four students wrote broken HTML code. Pick the right fix and watch the live preview update!</p>
+                </div>
+                <div class="space-y-6">
+            `;
+
+            S4_BUGS.forEach((bug, idx) => {
+                const chosenIdx = state.s4Answers[bug.id];
+                const activeCode = chosenIdx !== undefined ? bug.options[chosenIdx].fixedCode : bug.buggyCode;
+
+                html += `
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border-2 ${chosenIdx !== undefined ? 'border-rose-300' : 'border-slate-100'}">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">${idx + 1}</span>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-800">${escapeHTML(bug.title)}</h3>
+                                <p class="text-sm text-slate-600">${escapeHTML(bug.scenario)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Split Code vs Visual Preview -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                            <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700">
+                                <div class="text-[11px] font-bold uppercase tracking-wider ${chosenIdx !== undefined ? 'text-emerald-400' : 'text-rose-400'} mb-2 flex items-center justify-between">
+                                    <span>${chosenIdx !== undefined ? '🛠️ Patched Code' : '🚨 Broken Code'}</span>
+                                </div>
+                                <pre class="text-xs sm:text-sm text-sky-300 whitespace-pre-wrap font-code leading-relaxed">${escapeHTML(activeCode)}</pre>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-2xl p-4 border-2 border-dashed border-slate-300">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">🖥️ Browser Preview</div>
+                                <div class="bg-white rounded-xl p-3 border border-slate-200 min-h-[76px] text-slate-800">
+                                    ${renderSafeBugPreview(activeCode)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fix Options -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Choose the repair patch:</div>
+                            ${bug.options.map((opt, oIdx) => {
+                                const isChosen = chosenIdx === oIdx;
+                                return `
+                                    <button type="button" onclick="selectS4Fix('${bug.id}', ${oIdx})"
+                                        class="w-full text-left p-3.5 rounded-2xl border-2 transition text-xs sm:text-sm font-semibold flex items-center gap-3 cursor-pointer ${
+                                            isChosen
+                                                ? 'border-rose-600 bg-rose-50 text-rose-900 shadow-sm'
+                                                : 'border-slate-200 hover:border-rose-300 hover:bg-slate-50 text-slate-700'
+                                        }">
+                                        <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${
+                                            isChosen ? 'border-rose-600 bg-rose-600 text-white' : 'border-slate-300 text-slate-500'
+                                        }">🔧</span>
+                                        <span class="font-code">${escapeHTML(opt.label)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderSafeBugPreview(code) {
+            // Visual simulation of how a browser renders the buggy vs fixed snippet
+            if (code.includes('<h1>My Pet Turtle<h1>')) {
+                return `<div class="text-2xl font-bold">My Pet Turtle</div><div class="text-2xl font-bold">His name is Speedy.</div>`;
+            }
+            if (code.includes('<h1>My Pet Turtle</h1>')) {
+                return `<div class="text-2xl font-bold">My Pet Turtle</div><p class="text-sm mt-1">His name is Speedy.</p>`;
+            }
+            if (code.includes('<h6>My Pet Turtle<h1>')) {
+                return `<div class="text-xs font-bold">My Pet Turtle</div><div class="text-2xl font-bold">His name is Speedy.</div>`;
+            }
+            if (code.includes('<b>awesome')) {
+                return `<p class="text-sm">Coding is <strong>awesome</strong></p>`;
+            }
+            if (code.includes('<bold>awesome')) {
+                return `<p class="text-sm">Coding is awesome</p>`;
+            }
+            if (code.includes('<a href=')) {
+                return `<span class="text-blue-600 underline font-semibold text-sm cursor-pointer">🔗 Visit NASA Kids (Clickable Link!)</span>`;
+            }
+            if (code.includes('Visit NASA Kids')) {
+                return `<span class="text-slate-700 text-sm">Visit NASA Kids (Plain text—not clickable!)</span>`;
+            }
+            if (code.includes('<img src="soccer_ball.png"')) {
+                return `<div class="flex items-center gap-2 text-emerald-700 font-bold text-sm"><span class="text-2xl">⚽</span><span>Image loaded: Soccer Ball!</span></div>`;
+            }
+            return `<div class="flex items-center gap-2 text-rose-600 font-semibold text-xs"><span>🖼️❌ Broken Image Icon (Invalid tag/quotes)</span></div>`;
+        }
+
+        function selectS4Fix(bugId, optIdx) {
+            playTone('click');
+            state.s4Answers[bugId] = optIdx;
+            renderCurrentSection();
+            updateGlobalProgress();
+        }
+
+        /* ---------------- SECTION 5: LIVE WEBPAGE BUILDER SANDBOX ---------------- */
+        function renderSection5(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">Mission 5 of 5 • 20 Points</span>
+                        <span class="text-xs font-semibold text-emerald-700" id="s5-live-points">0 / 20 Points Earned</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">💻 Live Mini-Webpage Builder Challenge</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">
+                        Write real HTML code in the editor below to build your own mini webpage! Watch your webpage appear live on the right and turn all 4 mission badges green.
+                    </p>
+                </div>
+
+                <!-- Automated Live Checklist -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">🎯 Live Grading Checklist (5 pts each)</h3>
+                        <button type="button" onclick="resetSandboxCode()" class="text-xs font-bold text-slate-500 hover:text-rose-600 cursor-pointer">
+                            ↺ Reset Starter Code
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="s5-checklist-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Split-Screen Coding Sandbox -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- HTML Code Editor -->
+                    <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-700 flex flex-col">
+                        <div class="bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-slate-700">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="text-xs font-code font-semibold text-slate-300 ml-2">index.html</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-sky-400">Type your HTML below</span>
+                        </div>
+                        <textarea id="live-html-editor" oninput="handleLiveCodeInput(this.value)" spellcheck="false"
+                            class="code-editor w-full h-80 sm:h-96 p-4 bg-slate-900 text-emerald-300 text-xs sm:text-sm leading-relaxed outline-none resize-none">${escapeHTML(state.s5Code)}</textarea>
+                    </div>
+
+                    <!-- Live Browser Preview Iframe -->
+                    <div class="bg-white rounded-3xl overflow-hidden shadow-lg border-2 border-slate-200 flex flex-col">
+                        <div class="bg-slate-100 px-4 py-3 flex items-center justify-between border-b border-slate-200">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">🌐</span>
+                                <span class="text-xs font-bold text-slate-700">Live Browser Preview</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Auto-Updating</span>
+                        </div>
+                        <iframe id="live-preview-frame" title="Student Live Webpage Preview" sandbox="allow-same-origin"
+                            class="w-full h-80 sm:h-96 bg-white border-0"></iframe>
+                    </div>
+                </div>
+            `;
+
+            evaluateLiveCode(state.s5Code, false);
+        }
+
+        function handleLiveCodeInput(val) {
+            state.s5Code = val;
+            evaluateLiveCode(val, true);
+        }
+
+        function resetSandboxCode() {
+            playTone('click');
+            state.s5Code = STARTER_HTML_CODE;
+            const editor = document.getElementById('live-html-editor');
+            if (editor) editor.value = STARTER_HTML_CODE;
+            evaluateLiveCode(STARTER_HTML_CODE, false);
+        }
+
+        function evaluateLiveCode(htmlStr, playSounds) {
+            // Update iframe preview
+            const frame = document.getElementById('live-preview-frame');
+            if (frame) {
+                const styledDoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>
+                            body { font-family: system-ui, -apple-system, sans-serif; padding: 18px; color: #1e293b; line-height: 1.5; }
+                            h1 { color: #4f46e5; border-bottom: 2px solid #e0e7ff; padding-bottom: 6px; }
+                            a { color: #0284c7; font-weight: 600; }
+                            ul, ol { background: #f8fafc; padding: 12px 12px 12px 32px; border-radius: 12px; border: 1px solid #e2e8f0; }
+                        </style>
+                    </head>
+                    <body>${htmlStr}</body>
+                    </html>
+                `;
+                frame.srcdoc = styledDoc;
+            }
+
+            // Parse DOM safely to grade requirements
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlStr, 'text/html');
+
+            const h1El = doc.querySelector('h1');
+            const hasH1 = Boolean(h1El && h1El.textContent.trim().length >= 2);
+
+            const pEl = doc.querySelector('p');
+            const hasP = Boolean(pEl && pEl.textContent.trim().length >= 4);
+
+            const listItems = doc.querySelectorAll('ul li, ol li');
+            const validItems = Array.from(listItems).filter(li => li.textContent.trim().length >= 1);
+            const hasListWithTwoItems = validItems.length >= 2;
+
+            const emphasisOrLink = doc.querySelector('strong, b, em, i, a[href]');
+            const hasEmphasisOrLink = Boolean(emphasisOrLink && emphasisOrLink.textContent.trim().length >= 1);
+
+            const prevChecks = { ...state.s5Checks };
+            state.s5Checks = {
+                hasH1,
+                hasP,
+                hasListWithTwoItems,
+                hasEmphasisOrLink
+            };
+
+            // Play celebratory chime when a new requirement is unlocked!
+            if (playSounds) {
+                if ((!prevChecks.hasH1 && hasH1) ||
+                    (!prevChecks.hasP && hasP) ||
+                    (!prevChecks.hasListWithTwoItems && hasListWithTwoItems) ||
+                    (!prevChecks.hasEmphasisOrLink && hasEmphasisOrLink)) {
+                    playTone('success');
+                }
+            }
+
+            // Update Checklist UI
+            const checklistGrid = document.getElementById('s5-checklist-grid');
+            if (checklistGrid) {
+                const items = [
+                    { ok: hasH1, title: 'Main Heading', desc: 'Add text inside <h1>...</h1>' },
+                    { ok: hasP, title: 'Paragraph', desc: 'Write a sentence in <p>...</p>' },
+                    { ok: hasListWithTwoItems, title: 'List (2+ Items)', desc: 'Use <ul> or <ol> with 2+ <li>' },
+                    { ok: hasEmphasisOrLink, title: 'Bold, Italic or Link', desc: 'Use <strong>, <em>, or <a href>' }
+                ];
+
+                checklistGrid.innerHTML = items.map(item => `
+                    <div class="p-3 rounded-2xl border-2 transition flex items-start gap-2.5 ${
+                        item.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'
+                    }">
+                        <span class="text-lg shrink-0">${item.ok ? '✅' : '⬜'}</span>
+                        <div>
+                            <div class="text-xs font-bold">${item.title}</div>
+                            <div class="text-[11px] opacity-80">${item.desc}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const pts = (hasH1 ? 5 : 0) + (hasP ? 5 : 0) + (hasListWithTwoItems ? 5 : 0) + (hasEmphasisOrLink ? 5 : 0);
+            const ptsLabel = document.getElementById('s5-live-points');
+            if (ptsLabel) ptsLabel.textContent = `${pts} / 20 Points Earned`;
+
+            updateGlobalProgress();
+        }
+
+        /* -----------------------------------------------------------
+         * 8. GRADING ENGINE & FINAL RESULTS DASHBOARD
+         * ----------------------------------------------------------- */
+        function calculateScores() {
+            // Section 1: 24 pts
+            let s1Score = 0;
+            const s1Details = S1_QUESTIONS.map(q => {
+                if (q.type === 'mcq') {
+                    const userAns = state.s1Answers[q.id];
+                    const isCorrect = userAns === q.correct;
+                    if (isCorrect) s1Score += q.points;
+                    return {
+                        question: q.question,
+                        userAnswer: userAns !== undefined ? q.options[userAns] : 'No answer selected',
+                        correctAnswer: q.options[q.correct],
+                        isCorrect,
+                        pointsEarned: isCorrect ? q.points : 0,
+                        maxPoints: q.points,
+                        explanation: q.explanation
+                    };
+                } else {
+                    const ans = state.s1Answers[q.id] || {};
+                    let partHits = 0;
+                    q.parts.forEach((p, idx) => {
+                        if (ans[idx] === p.expected) partHits++;
+                    });
+                    const pts = partHits === 3 ? 4 : (partHits === 2 ? 2 : (partHits === 1 ? 1 : 0));
+                    s1Score += pts;
+                    return {
+                        question: q.question,
+                        userAnswer: `${ans[0] || '?'} | ${ans[1] || '?'} | ${ans[2] || '?'}`,
+                        correctAnswer: 'Opening Tag | Content | Closing Tag',
+                        isCorrect: partHits === 3,
+                        pointsEarned: pts,
+                        maxPoints: q.points,
+                        explanation: q.explanation
+                    };
+                }
+            });
+
+            // Section 2: 20 pts (12 pts boilerplate + 8 pts headings)
+            let boilerMatches = 0;
+            S2_BOILERPLATE_CORRECT.forEach((line, idx) => {
+                if (state.s2Boilerplate[idx] === line) boilerMatches++;
+            });
+            const boilerPts = Math.round((boilerMatches / S2_BOILERPLATE_CORRECT.length) * 12);
+
+            let headingPts = 0;
+            const s2HeadingDetails = S2_HEADINGS.map(h => {
+                const userAns = state.s2Headings[h.id];
+                const isCorrect = userAns === h.correct;
+                if (isCorrect) headingPts += 2;
+                return {
+                    question: `Heading Size: ${h.prompt}`,
+                    userAnswer: userAns || 'Not answered',
+                    correctAnswer: h.correct,
+                    isCorrect,
+                    pointsEarned: isCorrect ? 2 : 0,
+                    maxPoints: 2,
+                    explanation: `${h.correct} represents "${h.prompt}".`
+                };
+            });
+            const s2Score = boilerPts + headingPts;
+
+            // Section 3: 20 pts
+            let s3Score = 0;
+            const s3Details = S3_QUESTIONS.map(q => {
+                const userAns = state.s3Answers[q.id];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) s3Score += q.points;
+                return {
+                    question: `${q.title}: ${q.prompt}`,
+                    userAnswer: userAns || 'Not answered',
+                    correctAnswer: q.correct,
+                    isCorrect,
+                    pointsEarned: isCorrect ? q.points : 0,
+                    maxPoints: q.points,
+                    explanation: q.explanation
+                };
+            });
+
+            // Section 4: 16 pts
+            let s4Score = 0;
+            const s4Details = S4_BUGS.map(b => {
+                const chosenIdx = state.s4Answers[b.id];
+                const isCorrect = chosenIdx !== undefined && b.options[chosenIdx].isCorrect;
+                if (isCorrect) s4Score += b.points;
+                const correctOpt = b.options.find(o => o.isCorrect);
+                return {
+                    question: b.title,
+                    userAnswer: chosenIdx !== undefined ? b.options[chosenIdx].label : 'No patch applied',
+                    correctAnswer: correctOpt.label,
+                    isCorrect,
+                    pointsEarned: isCorrect ? b.points : 0,
+                    maxPoints: b.points,
+                    explanation: b.explanation
+                };
+            });
+
+            // Section 5: 20 pts
+            evaluateLiveCode(state.s5Code, false);
+            const c = state.s5Checks;
+            const s5Score = (c.hasH1 ? 5 : 0) + (c.hasP ? 5 : 0) + (c.hasListWithTwoItems ? 5 : 0) + (c.hasEmphasisOrLink ? 5 : 0);
+
+            const totalScore = s1Score + s2Score + s3Score + s4Score + s5Score;
+            const percentage = Math.round((totalScore / 100) * 100);
+
+            let mastery = { title: 'HTML Explorer', badge: '🌱', color: 'text-amber-700 bg-amber-100 border-amber-300', msg: 'Great start! Review the Answer Key below to level up your HTML tags.' };
+            if (percentage >= 85) {
+                mastery = { title: 'Master Web Architect', badge: '🏆', color: 'text-emerald-800 bg-emerald-100 border-emerald-300', msg: 'Outstanding! You have mastered P4/P5 HTML fundamentals and live coding!' };
+            } else if (percentage >= 65) {
+                mastery = { title: 'Junior Web Builder', badge: '🚀', color: 'text-indigo-800 bg-indigo-100 border-indigo-300', msg: 'Awesome job! You understand how webpages are structured and built.' };
+            }
+
+            return {
+                s1Score, s2Score, s3Score, s4Score, s5Score,
+                boilerMatches, boilerPts,
+                s1Details, s2HeadingDetails, s3Details, s4Details,
+                totalScore, percentage, mastery
+            };
+        }
+
+        function finishAssessment() {
+            state.isSubmitted = true;
+            state.endTime = Date.now();
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            const timeTaken = formatDuration(state.endTime - state.startTime);
+            const res = calculateScores();
+
+            playTone('fanfare');
+
+            document.getElementById('assessment-workspace').classList.add('hidden');
+            document.getElementById('global-progress-bar').style.width = '100%';
+            const resultsEl = document.getElementById('results-screen');
+            resultsEl.classList.remove('hidden');
+
+            resultsEl.innerHTML = `
+                <!-- Student Certificate & Teacher Summary Card -->
+                <div class="bg-white rounded-3xl shadow-xl border-2 border-indigo-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 p-6 sm:p-8 text-white text-center">
+                        <div class="text-5xl mb-2 animate-float">${res.mastery.badge}</div>
+                        <div class="inline-block px-4 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-2">
+                            Formative Assessment Complete!
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-bold">${escapeHTML(state.studentName)}</h2>
+                        <p class="text-indigo-100 font-semibold mt-1">Class: ${escapeHTML(state.studentClass)} • Date: ${escapeHTML(state.assessmentDate)} • Time Taken: ${timeTaken}</p>
+                    </div>
+
+                    <div class="p-6 sm:p-8">
+                        <!-- Top KPI Score Row -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Score</div>
+                                <div class="text-4xl font-display font-bold text-indigo-600 mt-1">${res.totalScore} <span class="text-lg text-slate-400">/ 100</span></div>
+                            </div>
+                            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Accuracy</div>
+                                <div class="text-4xl font-display font-bold text-sky-600 mt-1">${res.percentage}%</div>
+                            </div>
+                            <div class="rounded-2xl p-5 border-2 ${res.mastery.color} text-center flex flex-col justify-center">
+                                <div class="text-xs font-bold uppercase tracking-wider opacity-80">Mastery Level</div>
+                                <div class="text-xl font-display font-bold mt-1">${res.mastery.badge} ${res.mastery.title}</div>
+                            </div>
+                        </div>
+
+                        <p class="text-center text-slate-700 font-medium bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 mb-8">
+                            ${res.mastery.msg}
+                        </p>
+
+                        <!-- Section-by-Section Breakdown -->
+                        <h3 class="text-lg font-bold text-slate-800 mb-3">📊 Section-by-Section Breakdown</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-8">
+                            ${[
+                                { label: '1. Basics', score: res.s1Score, max: 24, icon: '🏷️' },
+                                { label: '2. Structure', score: res.s2Score, max: 20, icon: '🏗️' },
+                                { label: '3. Tags & Links', score: res.s3Score, max: 20, icon: '🔗' },
+                                { label: '4. Debug', score: res.s4Score, max: 16, icon: '🐞' },
+                                { label: '5. Live Code', score: res.s5Score, max: 20, icon: '💻' }
+                            ].map(item => {
+                                const pct = Math.round((item.score / item.max) * 100);
+                                return `
+                                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1">
+                                            <span>${item.icon} ${item.label}</span>
+                                            <span>${pct}%</span>
+                                        </div>
+                                        <div class="text-xl font-display font-bold text-slate-800 mb-2">${item.score} / ${item.max}</div>
+                                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Teacher Export & Print Controls -->
+                        <div class="no-print bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <div class="text-sm font-bold flex items-center gap-2"><span>👩‍🏫</span> Teacher Gradebook &amp; Export Tools</div>
+                                <div class="text-xs text-slate-400">Copy results for your gradebook, download CSV, or print this certificate.</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" onclick="copyTeacherSummary()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition">
+                                    📋 Copy Summary
+                                </button>
+                                <button type="button" onclick="downloadCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition">
+                                    📥 Download CSV
+                                </button>
+                                <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold cursor-pointer transition">
+                                    🖨️ Print Sheet
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Answer Key & Feedback Review -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+                    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-800">🔍 Answer Key &amp; Learning Feedback</h3>
+                            <p class="text-sm text-slate-500">Review every question below to see what you nailed and why!</p>
+                        </div>
+                    </div>
+
+                    ${renderReviewGroup('Mission 1: HTML Basics & Tag Anatomy', res.s1Details)}
+
+                    <!-- Boilerplate Review Card -->
+                    <div class="p-4 rounded-2xl border-2 ${res.boilerMatches === 9 ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-800 text-sm sm:text-base">Mission 2A: HTML Boilerplate Order (${res.boilerMatches}/9 lines in exact position)</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${res.boilerMatches === 9 ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">${res.boilerPts} / 12 pts</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-code mt-2">
+                            <div class="bg-white p-3 rounded-xl border border-slate-200">
+                                <div class="font-sans font-bold text-slate-500 mb-1">Your Order:</div>
+                                ${state.s2Boilerplate.map((l, i) => `<div class="${l === S2_BOILERPLATE_CORRECT[i] ? 'text-emerald-700' : 'text-rose-600'}">${i + 1}. ${escapeHTML(l)}</div>`).join('')}
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200">
+                                <div class="font-sans font-bold text-slate-500 mb-1">Correct Standard Order:</div>
+                                ${S2_BOILERPLATE_CORRECT.map((l, i) => `<div class="text-slate-700">${i + 1}. ${escapeHTML(l)}</div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderReviewGroup('Mission 2B: Heading Sizes', res.s2HeadingDetails)}
+                    ${renderReviewGroup('Mission 3: Text, Lists, Links & Images', res.s3Details)}
+                    ${renderReviewGroup('Mission 4: Spot the Bug!', res.s4Details)}
+
+                    <!-- Mission 5 Live Sandbox Summary -->
+                    <div class="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/30">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-bold text-slate-800 text-base">Mission 5: Live Webpage Builder Submission</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">${res.s5Score} / 20 pts</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-3">
+                            <div class="p-2 rounded-xl bg-white border ${state.s5Checks.hasH1 ? 'border-emerald-400 text-emerald-700' : 'border-rose-300 text-rose-600'} font-bold">
+                                ${state.s5Checks.hasH1 ? '✅' : '❌'} &lt;h1&gt; Heading
+                            </div>
+                            <div class="p-2 rounded-xl bg-white border ${state.s5Checks.hasP ? 'border-emerald-400 text-emerald-700' : 'border-rose-300 text-rose-600'} font-bold">
+                                ${state.s5Checks.hasP ? '✅' : '❌'} &lt;p&gt; Paragraph
+                            </div>
+                            <div class="p-2 rounded-xl bg-white border ${state.s5Checks.hasListWithTwoItems ? 'border-emerald-400 text-emerald-700' : 'border-rose-300 text-rose-600'} font-bold">
+                                ${state.s5Checks.hasListWithTwoItems ? '✅' : '❌'} List (2+ items)
+                            </div>
+                            <div class="p-2 rounded-xl bg-white border ${state.s5Checks.hasEmphasisOrLink ? 'border-emerald-400 text-emerald-700' : 'border-rose-300 text-rose-600'} font-bold">
+                                ${state.s5Checks.hasEmphasisOrLink ? '✅' : '❌'} Bold/Italic/Link
+                            </div>
+                        </div>
+                        <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-code overflow-x-auto">${escapeHTML(state.s5Code)}</pre>
+                    </div>
+                </div>
+            `;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderReviewGroup(title, items) {
+            return `
+                <div class="space-y-3">
+                    <h4 class="text-base font-bold text-indigo-900 bg-indigo-50 px-4 py-2 rounded-xl">${escapeHTML(title)}</h4>
+                    ${items.map(item => `
+                        <div class="p-4 rounded-2xl border-2 ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="font-bold text-slate-800 text-sm">${item.isCorrect ? '✅' : '❌'} ${escapeHTML(item.question)}</div>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${item.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                    ${item.pointsEarned}/${item.maxPoints} pts
+                                </span>
+                            </div>
+                            <div class="mt-2 text-xs sm:text-sm space-y-1">
+                                <div><span class="font-semibold text-slate-500">Your Answer:</span> <span class="font-code font-semibold ${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${escapeHTML(item.userAnswer)}</span></div>
+                                ${!item.isCorrect ? `<div><span class="font-semibold text-slate-500">Correct Answer:</span> <span class="font-code font-bold text-emerald-700">${escapeHTML(item.correctAnswer)}</span></div>` : ''}
+                                <div class="text-slate-600 italic pt-1">💡 ${escapeHTML(item.explanation)}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        /* -----------------------------------------------------------
+         * 9. TEACHER CLIPBOARD & CSV EXPORT UTILITIES
+         * ----------------------------------------------------------- */
+        function copyTeacherSummary() {
+            const res = calculateScores();
+            const timeTaken = formatDuration((state.endTime || Date.now()) - state.startTime);
+            const summaryText = [
+                `HTML FORMATIVE ASSESSMENT REPORT (P4/P5)`,
+                `Student: ${state.studentName} | Class: ${state.studentClass} | Date: ${state.assessmentDate}`,
+                `Total Score: ${res.totalScore}/100 (${res.percentage}%) - ${res.mastery.title}`,
+                `Time Taken: ${timeTaken}`,
+                `Breakdown -> Basics: ${res.s1Score}/24 | Structure: ${res.s2Score}/20 | Tags/Links: ${res.s3Score}/20 | Debug: ${res.s4Score}/16 | Live Code: ${res.s5Score}/20`
+            ].join('\n');
+
+            // Reliable iFrame-safe copy using document.execCommand('copy')
+            const tempArea = document.createElement('textarea');
+            tempArea.value = summaryText;
+            tempArea.style.position = 'fixed';
+            tempArea.style.left = '-9999px';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                playTone('success');
+                showToast('Teacher summary copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Unable to copy automatically. Please use Print Sheet.', 'warning');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        function downloadCSV() {
+            const res = calculateScores();
+            const timeTaken = formatDuration((state.endTime || Date.now()) - state.startTime);
+            const headers = ['Student Name', 'Class', 'Date', 'Time Taken', 'Basics (24)', 'Structure (20)', 'Tags & Links (20)', 'Debug (16)', 'Live Code (20)', 'Total Score (100)', 'Mastery Level'];
+            const row = [
+                `"${state.studentName.replace(/"/g, '""')}"`,
+                state.studentClass,
+                state.assessmentDate,
+                `"${timeTaken}"`,
+                res.s1Score,
+                res.s2Score,
+                res.s3Score,
+                res.s4Score,
+                res.s5Score,
+                res.totalScore,
+                `"${res.mastery.title}"`
+            ];
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + headers.join(',') + '\n' + row.join(',');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `HTML_Assessment_${state.studentClass}_${state.studentName.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            playTone('success');
+            showToast('CSV gradebook file downloaded!', 'success');
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>

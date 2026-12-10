@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évaluation Sommative PEI 1 (6ème) | Kiddy Planet – Elite International School Group</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0f294a',
+              light: '#1e3a5f',
+              dark: '#09192e',
+            },
+            gold: {
+              DEFAULT: '#c59b27',
+              light: '#e0b846',
+              pale: '#fdf8e8',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .code-editor {
+      font-family: 'JetBrains Mono', monospace;
+      tab-size: 2;
+      line-height: 1.5;
+    }
+    .blank-input {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #1e293b;
+      color: #fde047;
+      border: 1.5px solid #64748b;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .blank-input:focus {
+      outline: none;
+      border-color: #c59b27;
+      box-shadow: 0 0 0 2px rgba(197, 155, 39, 0.35);
+    }
+    .blank-input.correct {
+      border-color: #22c55e;
+      background-color: #052e16;
+      color: #86efac;
+    }
+    .blank-input.incorrect {
+      border-color: #ef4444;
+      background-color: #450a0a;
+      color: #fca5a5;
+    }
+    /* Custom scrollbar for code panes */
+    textarea::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    /* Print Stylesheet for clean PDF / Paper Collection */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-show-all {
+        display: block !important;
+      }
+      .shadow-lg, .shadow-md, .shadow-sm, .shadow {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #cbd5e1 !important;
+      }
+      section.exam-part {
+        display: block !important;
+        page-break-inside: avoid;
+        margin-bottom: 24px !important;
+      }
+      iframe {
+        height: 220px !important;
+        border: 1px solid #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 no-print">
+    <div id="toast-content" class="bg-navy text-white border-l-4 border-gold px-5 py-3 rounded-lg shadow-xl flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon">ℹ️</span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- OFFICIAL BILINGUAL SCHOOL HEADER -->
+  <header class="bg-white border-b-4 border-navy shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <!-- Left Emblem & School Identity -->
+        <div class="flex items-center gap-4 text-center md:text-left">
+          <div class="w-16 h-16 rounded-full bg-navy border-2 border-gold flex flex-col items-center justify-center text-white shrink-0 shadow">
+            <span class="text-xs font-extrabold tracking-widest text-gold">KP-E</span>
+            <span class="text-[10px] font-semibold">IB MYP</span>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-navy tracking-tight uppercase">
+              Kiddy Planet – Elite International School Group
+            </h1>
+            <p class="text-sm font-bold text-gold tracking-wide uppercase">
+              Montessori Bilingual School • Programme d'Éducation Intermédiaire (IB MYP / PEI)
+            </p>
+            <p class="text-xs text-slate-600 mt-1">
+              BP 3490 - Tel: +241.16.70.41.66 / +241.11.73.39.89 - admin@eliteschoolgabon.com / kiddymontessori@gmail.com
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Exam Metadata Badge -->
+        <div class="bg-slate-50 border-2 border-navy rounded-xl px-4 py-3 text-center md:text-right shrink-0">
+          <div class="inline-block bg-navy text-gold text-xs font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider mb-1">
+            Évaluation Sommative • Summative Assessment
+          </div>
+          <p class="text-sm font-bold text-navy">Digital Design / Technologie Numérique</p>
+          <p class="text-xs text-slate-700 font-medium">Niveau : <strong>PEI 1 / 6ème (MYP Year 1)</strong></p>
+          <p class="text-xs text-slate-700 font-medium">Enseignant : <strong>John Christ Bouma</strong> • Durée : <strong>2 Heures (120 min)</strong></p>
+        </div>
+      </div>
+
+      <!-- STUDENT IDENTIFICATION & LIVE 2-HOUR TIMER BAR -->
+      <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <!-- Student Fields -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="student-name" class="block text-xs font-bold text-navy uppercase mb-1">Nom & Prénom de l'Élève *</label>
+            <input type="text" id="student-name" placeholder="Ex: Mba Nguema Samuel" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy font-medium">
+          </div>
+          <div>
+            <label for="student-class" class="block text-xs font-bold text-navy uppercase mb-1">Classe / Section</label>
+            <select id="student-class" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy font-medium">
+              <option value="PEI 1 / 6ème A">PEI 1 / 6ème A</option>
+              <option value="PEI 1 / 6ème B">PEI 1 / 6ème B</option>
+              <option value="PEI 1 / 6ème Elite">PEI 1 / 6ème Elite</option>
+            </select>
+          </div>
+          <div>
+            <label for="exam-date" class="block text-xs font-bold text-navy uppercase mb-1">Date de l'Épreuve</label>
+            <input type="date" id="exam-date" value="2026-12-10" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy font-medium">
+          </div>
+        </div>
+
+        <!-- Live Countdown Timer -->
+        <div class="lg:col-span-5 flex flex-wrap items-center justify-between sm:justify-end gap-3 bg-navy text-white px-4 py-2.5 rounded-xl shadow-inner no-print">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs uppercase font-bold text-gold tracking-wider">Chrono (2H) :</span>
+            <span id="timer-display" class="font-mono text-2xl font-extrabold tracking-widest text-white">120:00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-timer-start" onclick="toggleTimer()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition">
+              ▶ Démarrer
+            </button>
+            <button type="button" onclick="resetTimer()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg transition" title="Réinitialiser à 120:00">
+              ↺
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- IB MYP SUMMATIVE ASSESSMENT FRAMEWORK BANNER -->
+      <div class="mt-4 bg-gold-pale border-l-4 border-gold rounded-r-xl p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
+          <h2 class="text-sm font-extrabold text-navy uppercase tracking-wide">
+            Cadre d'Évaluation IB MYP Design • Summative Framework (Échelle 0–8)
+          </h2>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="bg-navy text-white px-2.5 py-0.5 rounded">Concepts Clés : Systèmes & Communication</span>
+            <span class="bg-white text-navy border border-navy px-2.5 py-0.5 rounded">Contexte Mondial : Innovation Scientifique & Technique</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-800 mb-3">
+          <strong>Énoncé de Recherche (Statement of Inquiry) :</strong> La maîtrise des architectures web structurées (HTML5/CSS3), de l'interactivité programmée (DOM JavaScript) et des protocoles de cybersécurité permet de concevoir des systèmes numériques fiables, accessibles et responsables.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200">
+            <span class="font-extrabold text-navy block">Critère A (0–8) : Recherche & Analyse</span>
+            <span class="text-slate-600">Analyser les menaces numériques, la protection des données et les bonnes pratiques de sécurité.</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200">
+            <span class="font-extrabold text-navy block">Critère B (0–8) : Développement des Idées</span>
+            <span class="text-slate-600">Structurer l'architecture sémantique HTML5 et planifier l'esthétique CSS3 (modèle de boîte).</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200">
+            <span class="font-extrabold text-navy block">Critère C (0–8) : Création de la Solution</span>
+            <span class="text-slate-600">Écrire, compléter et exécuter du code HTML, CSS et JavaScript (<code>document.getElementById</code>).</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-amber-200">
+            <span class="font-extrabold text-navy block">Critère D (0–8) : Évaluation</span>
+            <span class="text-slate-600">Déboguer des erreurs de syntaxe, expliquer le fonctionnement du code et évaluer les risques.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION & PROGRESS BAR -->
+  <nav class="sticky top-0 z-40 bg-navy text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+        <!-- Section Tabs -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button type="button" onclick="switchTab('all')" id="tab-all" class="tab-btn bg-gold text-navy font-extrabold px-3 py-1.5 rounded-lg text-xs transition">
+            Vue Complète (4 Parties)
+          </button>
+          <button type="button" onclick="switchTab('part1')" id="tab-part1" class="tab-btn bg-navy-light hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+            1. Cybersécurité (30m)
+          </button>
+          <button type="button" onclick="switchTab('part2')" id="tab-part2" class="tab-btn bg-navy-light hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+            2. HTML5 (35m)
+          </button>
+          <button type="button" onclick="switchTab('part3')" id="tab-part3" class="tab-btn bg-navy-light hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+            3. CSS3 (30m)
+          </button>
+          <button type="button" onclick="switchTab('part4')" id="tab-part4" class="tab-btn bg-navy-light hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+            4. JS & DOM (25m)
+          </button>
+          <button type="button" onclick="switchTab('summary')" id="tab-summary" class="tab-btn bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">
+            📊 Bilan & Notation
+          </button>
+        </div>
+
+        <!-- Live Completion Progress -->
+        <div class="flex items-center gap-3 w-full md:w-auto justify-center">
+          <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">Progression : <strong id="progress-text" class="text-gold">0%</strong></span>
+          <div class="w-36 bg-slate-700 rounded-full h-2.5 overflow-hidden">
+            <div id="progress-bar" class="bg-gold h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN EXAM CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- =====================================================================
+         PARTIE 1 : SÉCURITÉ SUR INTERNET & CITOYENNETÉ NUMÉRIQUE (30 MIN)
+         ===================================================================== -->
+    <section id="part1" class="exam-part bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-4 border-gold">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gold">Partie 1 • Durée conseillée : 30 minutes</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Sécurité sur Internet, Protection des Données & Citoyenneté Numérique</h2>
+        </div>
+        <span class="bg-navy-light border border-gold text-gold text-xs font-bold px-3 py-1 rounded-full self-start sm:self-center">
+          Critères PEI A & D • 24 Points
+        </span>
+      </div>
+
+      <div class="p-6 space-y-8">
+        <!-- Sub-section 1A: MCQs -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-4">
+            1A. Questions à Choix Multiples — Protocoles, Mots de Passe & Cybermenaces (12 pts)
+          </h3>
+          <div id="sec-mcqs-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated cleanly via JS -->
+          </div>
+        </div>
+
+        <!-- Sub-section 1B: Scenario Analysis & Dropdown Matching -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-4">
+            1B. Diagnostic de Menaces & Bonnes Pratiques (Associer chaque situation à la menace ou protection correspondante) (6 pts)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-navy font-bold uppercase text-xs">
+                <tr>
+                  <th class="p-3 border-b">Situation / Scénario Numérique</th>
+                  <th class="p-3 border-b w-64">Concept / Réaction Appropriée</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3"><strong>1.</strong> Tu reçois un e-mail alarmant disant : <em>« Votre compte bancaire sera bloqué dans 2 heures, cliquez ici pour entrer votre mot de passe »</em> avec une adresse suspecte.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-1" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="phishing">Hameçonnage (Phishing) — Ne pas cliquer & signaler</option>
+                      <option value="2fa">Authentification à deux facteurs (2FA)</option>
+                      <option value="ransomware">Rançongiciel (Ransomware)</option>
+                      <option value="https">Chiffrement HTTPS / Certificat SSL</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-3"><strong>2.</strong> Même si un pirate devine ton mot de passe, il ne peut pas entrer sur ton compte car un code unique est envoyé sur ton téléphone.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-2" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="phishing">Hameçonnage (Phishing)</option>
+                      <option value="2fa">Authentification à deux facteurs (2FA)</option>
+                      <option value="footprint">Empreinte numérique (Digital Footprint)</option>
+                      <option value="vpn">Réseau Privé Virtuel (VPN)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-3"><strong>3.</strong> Avant de saisir une information sur un site web, tu vérifies la présence du petit cadenas et du préfixe sécurisé dans la barre d'adresse.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-3" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="ransomware">Rançongiciel (Ransomware)</option>
+                      <option value="https">Protocole HTTPS (Communications chiffrées)</option>
+                      <option value="spam">Pourriel publicitaire (Spam)</option>
+                      <option value="cookies">Cookies publicitaires tiers</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-3"><strong>4.</strong> Tu télécharges un jeu piraté gratuit sur un site inconnu ; soudain, tous tes fichiers personnels sont bloqués et un message réclame de l'argent.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-4" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="2fa">Authentification à deux facteurs (2FA)</option>
+                      <option value="https">Certificat de sécurité SSL</option>
+                      <option value="ransomware">Logiciel malveillant de type Rançongiciel (Ransomware)</option>
+                      <option value="firewall">Pare-feu matériel (Firewall)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-3"><strong>5.</strong> Tout ce que tu publies, commentes ou partages sur les réseaux sociaux laisse une trace durable visible par les écoles ou futurs employeurs.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-5" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="footprint">Empreinte numérique (Digital Footprint)</option>
+                      <option value="phishing">Ingénierie sociale par SMS</option>
+                      <option value="update">Mise à jour système critique</option>
+                      <option value="antivirus">Analyse antivirus heuristique</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-3"><strong>6.</strong> Ton ordinateur te propose d'installer une mise à jour de sécurité du système d'exploitation pour corriger une faille découverte récemment.</td>
+                  <td class="p-3">
+                    <select data-track="true" id="match-sec-6" class="w-full p-2 border border-slate-300 rounded-lg bg-white text-sm font-medium">
+                      <option value="">-- Choisir --</option>
+                      <option value="footprint">Effacement d'historique local</option>
+                      <option value="update">Correctif de sécurité (Patch) — Installer rapidement</option>
+                      <option value="ransomware">Attaque par déni de service</option>
+                      <option value="phishing">Usurpation d'identité</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-section 1C: Case Study & Justification -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-3">
+            1C. Étude de Cas & Justification (Critère D — Évaluation des risques) (6 pts)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <label for="sec-open-1" class="block text-sm font-bold text-navy mb-2">
+                Question 1 (Mots de passe & Vie privée) :
+              </label>
+              <p class="text-xs text-slate-700 mb-2">
+                Ton camarade utilise le mot de passe <code class="bg-slate-200 px-1.5 py-0.5 rounded font-mono text-red-700">samuel2014</code> pour tous ses comptes (école, jeux, messagerie). Explique <strong>deux dangers précis</strong> de cette pratique et propose une règle pour créer un mot de passe robuste.
+              </p>
+              <textarea data-track="true" id="sec-open-1" rows="4" placeholder="Rédige ta réponse complète ici..." class="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <label for="sec-open-2" class="block text-sm font-bold text-navy mb-2">
+                Question 2 (Cyberharcèlement & Nétiquette) :
+              </label>
+              <p class="text-xs text-slate-700 mb-2">
+                Dans un groupe de discussion de classe, un élève partage une photo gênante d'un autre camarade sans sa permission et ajoute des commentaires moqueurs. Quelles sont les <strong>3 actions responsables</strong> à adopter immédiatement ?
+              </p>
+              <textarea data-track="true" id="sec-open-2" rows="4" placeholder="1. Ne pas partager... 2. Capturer les preuves... 3. Prévenir..." class="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PARTIE 2 : MAÎTRISE DU HTML5 — STRUCTURE, COMPLÉTION & CRÉATION (35 MIN)
+         ===================================================================== -->
+    <section id="part2" class="exam-part bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-4 border-gold">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gold">Partie 2 • Durée conseillée : 35 minutes</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Maîtrise du HTML5 : Structure Sémantique, Complétion, Débogage & Création</h2>
+        </div>
+        <span class="bg-navy-light border border-gold text-gold text-xs font-bold px-3 py-1 rounded-full self-start sm:self-center">
+          Critères PEI B & C • 28 Points
+        </span>
+      </div>
+
+      <div class="p-6 space-y-8">
+        <!-- 2A: HTML MCQs -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-4">
+            2A. Architecture & Balises HTML5 (6 pts)
+          </h3>
+          <div id="html-mcqs-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 2B: HTML Code Completion -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-3">
+            2B. Complétion de Code HTML5 (8 pts)
+          </h3>
+          <p class="text-xs text-slate-600 mb-3">
+            Complète les <strong>8 balises ou attributs manquants</strong> dans ce document HTML5 complet représentant une fiche d'alerte sécurité. Écris uniquement le nom exact de la balise ou de l'attribut (sans les chevrons <code>&lt; &gt;</code>).
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs sm:text-sm leading-loose overflow-x-auto border-l-4 border-gold">
+<pre class="whitespace-pre-wrap">&lt;!<input data-track="true" type="text" id="html-b1" class="blank-input w-28" placeholder="1"> html&gt;
+&lt;html lang="fr"&gt;
+&lt;<input data-track="true" type="text" id="html-b2" class="blank-input w-24" placeholder="2">&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;<input data-track="true" type="text" id="html-b3" class="blank-input w-24" placeholder="3">&gt;Portail Sécurité PEI 1&lt;/title&gt;
+&lt;/head&gt;
+&lt;<input data-track="true" type="text" id="html-b4" class="blank-input w-24" placeholder="4">&gt;
+  &lt;h1&gt;Guide de Sécurité Numérique&lt;/h1&gt;
+  &lt;img <input data-track="true" type="text" id="html-b5" class="blank-input w-20" placeholder="5">="cadenas.png" <input data-track="true" type="text" id="html-b6" class="blank-input w-20" placeholder="6">="Icône de cadenas sécurisé"&gt;
+  &lt;p&gt;Pour vérifier vos connaissances, cliquez sur le lien officiel :&lt;/p&gt;
+  &lt;a <input data-track="true" type="text" id="html-b7" class="blank-input w-20" placeholder="7">="https://www.cybermalveillance.gouv.fr"&gt;Consulter le guide&lt;/a&gt;
+  &lt;br&gt;&lt;br&gt;
+  &lt;input type="text" <input data-track="true" type="text" id="html-b8" class="blank-input w-20" placeholder="8">="champ-nom" placeholder="Votre nom"&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+          </div>
+        </div>
+
+        <!-- 2C: Bug Hunting & Code Explanation -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-3">
+            2C. Chasse aux Erreurs (Debugging) & Explication Technique (6 pts)
+          </h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <p class="text-xs font-bold text-navy uppercase mb-2">1. Détecte et corrige les 3 erreurs de ce code HTML :</p>
+              <pre class="bg-slate-900 text-amber-300 p-3 rounded-lg font-mono text-xs mb-3 overflow-x-auto">&lt;h2&gt;Les 3 Règles d'Or&lt;h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Activer la double authentification
+  &lt;li&gt;Ne jamais partager son mot de passe&lt;/li&gt;
+&lt;/ol&gt;</pre>
+              <textarea data-track="true" id="html-debug-ans" rows="3" placeholder="Explique les 3 erreurs trouvées et écris les corrections..." class="w-full p-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <p class="text-xs font-bold text-navy uppercase mb-2">2. Explique le rôle précis de ces éléments HTML :</p>
+              <div class="space-y-3">
+                <div>
+                  <label for="html-exp-1" class="block text-xs font-semibold text-slate-700 mb-1">
+                    a) Pourquoi l'attribut <code>alt="..."</code> dans une balise <code>&lt;img&gt;</code> est-il indispensable ?
+                  </label>
+                  <input data-track="true" type="text" id="html-exp-1" placeholder="Votre explication..." class="w-full p-2 text-sm bg-white border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label for="html-exp-2" class="block text-xs font-semibold text-slate-700 mb-1">
+                    b) Quelle est la différence entre une liste <code>&lt;ul&gt;</code> et une liste <code>&lt;ol&gt;</code> ?
+                  </label>
+                  <input data-track="true" type="text" id="html-exp-2" placeholder="Votre explication..." class="w-full p-2 text-sm bg-white border border-slate-300 rounded-lg">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D: Live HTML Creation Sandbox -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-200 pb-2 mb-3">
+            <h3 class="text-base font-extrabold text-navy">
+              2D. Atelier de Création HTML5 en Direct — « Carte d'Alerte Cybersécurité » (8 pts)
+            </h3>
+            <button type="button" onclick="runHtmlSandbox()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow transition no-print self-start">
+              ▶ Actualiser l'Aperçu HTML
+            </button>
+          </div>
+          <div class="bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r-lg text-xs text-slate-800 mb-4">
+            <strong>Cahier des charges (Critère C) :</strong> Écris le code HTML complet d'une mini-page présentant une alerte de sécurité pour les élèves de Kiddy Planet. Ton code doit obligatoirement inclure :
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">
+              <li>Un titre principal <code>&lt;h1&gt;</code> (ex: <em>Alerte Hameçonnage</em>).</li>
+              <li>Un paragraphe explicatif <code>&lt;p&gt;</code>.</li>
+              <li>Une liste à puces <code>&lt;ul&gt;</code> contenant au moins <strong>3 éléments <code>&lt;li&gt;</code></strong> de conseils de sécurité.</li>
+              <li>Un bouton interactif <code>&lt;button&gt;</code> intitulé <em>« J'ai compris »</em>.</li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <div class="bg-slate-800 text-slate-300 text-xs font-mono px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>index.html (Éditeur de Code Élève)</span>
+                <span class="text-gold">HTML5</span>
+              </div>
+              <textarea data-track="true" id="html-sandbox-code" rows="11" class="code-editor w-full p-3 bg-slate-900 text-sky-300 text-xs rounded-b-lg border border-slate-700 focus:outline-none" placeholder="Écris ton code HTML ici..."><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Alerte Sécurité</title>
+</head>
+<body>
+  <!-- Écris ton titre h1, ton paragraphe p, ta liste ul/li et ton bouton ici -->
+  <h1>Alerte Cybersécurité : Protège ton Compte</h1>
+  <p>Attention aux messages suspects reçus par courriel.</p>
+  
+</body>
+</html></textarea>
+            </div>
+            <div>
+              <div class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>Rendu Navigateur en Direct (Live Preview)</span>
+                <span class="text-emerald-700">● Actif</span>
+              </div>
+              <iframe id="html-sandbox-preview" title="Aperçu HTML" class="w-full h-[242px] bg-white border border-slate-300 rounded-b-lg"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PARTIE 3 : STYLISATION CSS3 — SÉLECTEURS & MODÈLE DE BOÎTE (30 MIN)
+         ===================================================================== -->
+    <section id="part3" class="exam-part bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-4 border-gold">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gold">Partie 3 • Durée conseillée : 30 minutes</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Stylisation CSS3 : Sélecteurs, Modèle de Boîte (Box Model) & Mise en Page</h2>
+        </div>
+        <span class="bg-navy-light border border-gold text-gold text-xs font-bold px-3 py-1 rounded-full self-start sm:self-center">
+          Critères PEI B & C • 24 Points
+        </span>
+      </div>
+
+      <div class="p-6 space-y-8">
+        <!-- 3A: CSS MCQs & Box Model -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-4">
+            3A. Sélecteurs CSS, Couleurs & Modèle de Boîte (8 pts)
+          </h3>
+          <div id="css-mcqs-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 3B: CSS Code Completion -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-3">
+            3B. Complétion de Feuille de Style CSS3 (8 pts)
+          </h3>
+          <p class="text-xs text-slate-600 mb-3">
+            Complète les <strong>8 propriétés ou sélecteurs CSS manquants</strong> pour styliser la classe <code>.carte-profil</code> et son effet au survol (<code>:hover</code>).
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs sm:text-sm leading-loose overflow-x-auto border-l-4 border-gold">
+<pre class="whitespace-pre-wrap"><input data-track="true" type="text" id="css-b1" class="blank-input w-36" placeholder="1 (sélecteur)"> {
+  <input data-track="true" type="text" id="css-b2" class="blank-input w-40" placeholder="2 (fond)">: #ffffff;
+  <input data-track="true" type="text" id="css-b3" class="blank-input w-28" placeholder="3 (texte)">: #0f294a;
+  <input data-track="true" type="text" id="css-b4" class="blank-input w-36" placeholder="4 (marge int.)">: 20px;
+  <input data-track="true" type="text" id="css-b5" class="blank-input w-36" placeholder="5 (marge ext.)">: 15px;
+  <input data-track="true" type="text" id="css-b6" class="blank-input w-36" placeholder="6 (coins arrondis)">: 12px;
+  border-left: 5px solid #c59b27;
+}
+
+.carte-profil:<input data-track="true" type="text" id="css-b7" class="blank-input w-24" placeholder="7 (survol)"> {
+  background-color: #fdf8e8;
+  <input data-track="true" type="text" id="css-b8" class="blank-input w-28" placeholder="8 (curseur)">: pointer;
+}</pre>
+          </div>
+        </div>
+
+        <!-- 3C: Live CSS Styling Challenge -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-200 pb-2 mb-3">
+            <h3 class="text-base font-extrabold text-navy">
+              3C. Défi Pratique CSS3 en Direct — Styliser le Badge d'Identité Numérique (8 pts)
+            </h3>
+            <button type="button" onclick="runCssSandbox()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow transition no-print self-start">
+              ▶ Appliquer le Style CSS
+            </button>
+          </div>
+          <p class="text-xs text-slate-700 mb-3">
+            Le code HTML du badge est déjà prêt (<code>&lt;div class="badge-elite"&gt;</code>). Complète le CSS ci-dessous pour donner au badge :
+            <strong>1)</strong> un fond bleu marine (<code>background-color: #0f294a;</code>),
+            <strong>2)</strong> un texte blanc (<code>color: white;</code>),
+            <strong>3)</strong> un espacement intérieur (<code>padding: 20px;</code>),
+            <strong>4)</strong> des coins arrondis (<code>border-radius: 14px;</code>) et une bordure dorée (<code>border: 3px solid #c59b27;</code>).
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <div class="bg-slate-800 text-slate-300 text-xs font-mono px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>style.css (Éditeur CSS Élève)</span>
+                <span class="text-gold">CSS3</span>
+              </div>
+              <textarea data-track="true" id="css-sandbox-code" rows="10" class="code-editor w-full p-3 bg-slate-900 text-amber-300 text-xs rounded-b-lg border border-slate-700 focus:outline-none">body {
+  font-family: Arial, sans-serif;
+  background-color: #f1f5f9;
+  padding: 16px;
+}
+
+.badge-elite {
+  /* Ajoute tes propriétés CSS ici */
+  
+}
+
+.badge-elite h2 {
+  color: #e0b846;
+  margin-top: 0;
+}</textarea>
+            </div>
+            <div>
+              <div class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>Aperçu Visuel du Badge Stylisé</span>
+                <span class="text-emerald-700">● Live CSS</span>
+              </div>
+              <iframe id="css-sandbox-preview" title="Aperçu CSS" class="w-full h-[222px] bg-white border border-slate-300 rounded-b-lg"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PARTIE 4 : JAVASCRIPT & MANIPULATION DU DOM (document.getElementById)
+         ===================================================================== -->
+    <section id="part4" class="exam-part bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-4 border-gold">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gold">Partie 4 • Durée conseillée : 25 minutes • Dépassement Élites</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">JavaScript & Manipulation du DOM avec <code>document.getElementById()</code></h2>
+        </div>
+        <span class="bg-navy-light border border-gold text-gold text-xs font-bold px-3 py-1 rounded-full self-start sm:self-center">
+          Critère PEI C • 24 Points
+        </span>
+      </div>
+
+      <div class="p-6 space-y-8">
+        <!-- 4A: DOM & getElementById MCQs -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-4">
+            4A. Comprendre le DOM & la Méthode <code>document.getElementById()</code> (8 pts)
+          </h3>
+          <div id="js-mcqs-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 4B: JS Code Completion & Output Prediction -->
+        <div>
+          <h3 class="text-base font-extrabold text-navy border-b-2 border-slate-200 pb-2 mb-3">
+            4B. Complétion & Analyse de Code JavaScript (8 pts)
+          </h3>
+          <p class="text-xs text-slate-600 mb-3">
+            Observe le code HTML et complète le script JavaScript pour que le clic sur le bouton lise le prénom saisi dans <code>#champ-prenom</code> et affiche un message de bienvenue coloré en vert dans <code>#message-statut</code>.
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs sm:text-sm leading-loose overflow-x-auto border-l-4 border-gold">
+<pre class="whitespace-pre-wrap">&lt;input type="text" id="champ-prenom" value="Amina"&gt;
+&lt;button onclick="saluerEleve()"&gt;Valider&lt;/button&gt;
+&lt;p id="message-statut"&gt;En attente...&lt;/p&gt;
+
+&lt;script&gt;
+  function saluerEleve() {
+    // 1. Récupérer le texte tapé dans l'input grâce à son id et .value
+    let prenom = document.<input data-track="true" type="text" id="js-b1" class="blank-input w-36" placeholder="1 (méthode)">("champ-prenom").<input data-track="true" type="text" id="js-b2" class="blank-input w-24" placeholder="2 (propriété)">;
+
+    // 2. Sélectionner le paragraphe de statut
+    let zoneTexte = <input data-track="true" type="text" id="js-b3" class="blank-input w-24" placeholder="3 (objet)">.getElementById("<input data-track="true" type="text" id="js-b4" class="blank-input w-36" placeholder="4 (id cible)">");
+
+    // 3. Modifier son contenu texte et sa couleur CSS
+    zoneTexte.<input data-track="true" type="text" id="js-b5" class="blank-input w-28" placeholder="5 (contenu)"> = "Bienvenue sur le portail sécurisé, " + prenom + " !";
+    zoneTexte.<input data-track="true" type="text" id="js-b6" class="blank-input w-20" placeholder="6 (style)">.color = "green";
+  }
+&lt;/script&gt;</pre>
+          </div>
+        </div>
+
+        <!-- 4C: Live Interactive Mini-App Sandbox (HTML + JS) -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-200 pb-2 mb-3">
+            <h3 class="text-base font-extrabold text-navy">
+              4C. Défi Interactif Final (HTML + JS) — « Vérificateur de Sécurité de Mot de Passe » (8 pts)
+            </h3>
+            <button type="button" onclick="runJsSandbox()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow transition no-print self-start">
+              ▶ Exécuter & Tester l'Application JS
+            </button>
+          </div>
+          <div class="bg-amber-50 border-l-4 border-gold p-3.5 rounded-r-lg text-xs text-slate-800 mb-4">
+            <strong>Mission Élites :</strong> Complète la fonction JavaScript <code>verifierSecurite()</code> dans l'éditeur ci-dessous :
+            <ol class="list-decimal pl-5 mt-1 space-y-0.5">
+              <li>Utilise <code>document.getElementById("mdp").value</code> pour récupérer le mot de passe saisi.</li>
+              <li>Utilise <code>document.getElementById("resultat")</code> pour modifier le texte (<code>.innerHTML</code> ou <code>.textContent</code>) et sa couleur (<code>.style.color</code>) : si la longueur (<code>mdp.length &gt;= 8</code>) est suffisante, affiche <em>« Mot de passe robuste ! »</em> en vert (<code>"green"</code>), sinon affiche <em>« Trop court (8 caractères min.) »</em> en rouge (<code>"red"</code>).</li>
+              <li>Clique sur <strong>Exécuter</strong> puis teste ton bouton directement dans la fenêtre de droite !</li>
+            </ol>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <div class="bg-slate-800 text-slate-300 text-xs font-mono px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>app_securite.html (HTML + JavaScript DOM)</span>
+                <span class="text-gold">HTML + JS</span>
+              </div>
+              <textarea data-track="true" id="js-sandbox-code" rows="13" class="code-editor w-full p-3 bg-slate-900 text-emerald-300 text-xs rounded-b-lg border border-slate-700 focus:outline-none"><!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: Arial; padding: 14px;">
+  <h3 style="color:#0f294a; margin-top:0;">Testeur de Mot de Passe</h3>
+  <input type="text" id="mdp" placeholder="Tape un mot de passe..." style="padding:6px;">
+  <button onclick="verifierSecurite()" style="padding:6px 12px; background:#0f294a; color:white; border:none; border-radius:4px;">Tester</button>
+  <p id="resultat" style="font-weight:bold; margin-top:12px;">Statut : En attente de test</p>
+
+  <script>
+    function verifierSecurite() {
+      let mdp = document.getElementById("mdp").value;
+      let affichage = document.getElementById("resultat");
+      
+      if (mdp.length >= 8) {
+        affichage.innerHTML = "Mot de passe robuste !";
+        affichage.style.color = "green";
+      } else {
+        affichage.innerHTML = "Mot de passe trop court (min 8 caractères).";
+        affichage.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html></textarea>
+            </div>
+            <div>
+              <div class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-t-lg flex justify-between">
+                <span>Exécution Interactive en Direct (Clique sur Tester !)</span>
+                <span class="text-emerald-700">● JS Runtime</span>
+              </div>
+              <iframe id="js-sandbox-preview" title="Aperçu JavaScript" class="w-full h-[278px] bg-white border border-slate-300 rounded-b-lg"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BILAN, CORRECTION AUTOMATIQUE & GRILLE IB MYP (0-8)
+         ===================================================================== -->
+    <section id="summary" class="exam-part bg-white rounded-2xl shadow-md border-2 border-navy overflow-hidden">
+      <div class="bg-navy text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-gold">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gold">Évaluation & Exportation</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Bilan Sommatif, Correction Automatique & Grille PEI (0–8)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button type="button" onclick="gradeAssessment()" class="bg-gold hover:bg-gold-light text-navy font-extrabold px-5 py-2.5 rounded-xl text-sm shadow-lg transition">
+            ✓ Soumettre & Corriger l'Épreuve
+          </button>
+          <button type="button" onclick="window.print()" class="bg-white hover:bg-slate-100 text-navy font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">
+            🖨️ Imprimer / Exporter en PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Score Dashboard -->
+        <div id="results-panel" class="hidden bg-slate-50 border-2 border-gold rounded-xl p-5">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-navy">Résultats de la Correction Automatique</h3>
+              <p id="student-summary-line" class="text-xs text-slate-600 font-semibold mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-center bg-navy text-white px-5 py-2.5 rounded-xl">
+                <span class="block text-[10px] uppercase tracking-wider text-gold font-bold">Score Auto-Évalué</span>
+                <span id="total-auto-score" class="text-2xl font-extrabold">0 / 70</span>
+              </div>
+              <div class="text-center bg-gold-pale border-2 border-gold text-navy px-5 py-2.5 rounded-xl">
+                <span class="block text-[10px] uppercase tracking-wider font-bold">Estimation Niveau PEI</span>
+                <span id="estimated-myp-band" class="text-2xl font-extrabold">-- / 8</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown by Part -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5 text-xs">
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-500 block">Partie 1 : Cybersécurité</span>
+              <span id="score-p1" class="text-base font-extrabold text-navy">0 / 18 pts</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-500 block">Partie 2 : HTML5</span>
+              <span id="score-p2" class="text-base font-extrabold text-navy">0 / 22 pts</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-500 block">Partie 3 : CSS3</span>
+              <span id="score-p3" class="text-base font-extrabold text-navy">0 / 16 pts</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-500 block">Partie 4 : JS & DOM</span>
+              <span id="score-p4" class="text-base font-extrabold text-navy">0 / 14 pts</span>
+            </div>
+          </div>
+
+          <!-- Detailed Feedback Log -->
+          <div>
+            <h4 class="text-xs font-extrabold text-navy uppercase tracking-wider mb-2">Détail des Réponses & Corrigé Pédagogique :</h4>
+            <div id="feedback-list" class="space-y-2 max-h-80 overflow-y-auto pr-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Teacher Official IB MYP 0-8 Rubric Table -->
+        <div>
+          <h3 class="text-sm font-extrabold text-navy uppercase tracking-wide mb-3">
+            Grille Officielle de Notation IB MYP Design (Réservée à M. John Christ Bouma • Échelle 0–8 par Critère)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border border-slate-300">
+              <thead class="bg-navy text-white">
+                <tr>
+                  <th class="p-2.5 border border-slate-600">Critère PEI / MYP</th>
+                  <th class="p-2.5 border border-slate-600">Descripteurs d'Accomplissement (Niveaux 1–2 à 7–8)</th>
+                  <th class="p-2.5 border border-slate-600 w-28 text-center">Note (0–8)</th>
+                  <th class="p-2.5 border border-slate-600 w-56">Commentaires Enseignant</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-300">
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-slate-50">Critère A<br><span class="font-normal text-slate-600">Recherche et Analyse</span></td>
+                  <td class="p-2.5">Analyse pertinente des menaces en ligne (phishing, rançongiciel), justification des règles de sécurité et protection de l'empreinte numérique.</td>
+                  <td class="p-2.5 text-center"><input type="number" min="0" max="8" id="rubric-a" class="w-16 p-1 text-center border border-slate-400 rounded font-bold text-navy" placeholder="/ 8"></td>
+                  <td class="p-2.5"><input type="text" class="w-full p-1 border border-slate-300 rounded" placeholder="Observation Critère A..."></td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-slate-50">Critère B<br><span class="font-normal text-slate-600">Développement des Idées</span></td>
+                  <td class="p-2.5">Organisation claire de la structure HTML5 (en-tête, listes, conteneurs) et planification cohérente du modèle de boîte CSS3.</td>
+                  <td class="p-2.5 text-center"><input type="number" min="0" max="8" id="rubric-b" class="w-16 p-1 text-center border border-slate-400 rounded font-bold text-navy" placeholder="/ 8"></td>
+                  <td class="p-2.5"><input type="text" class="w-full p-1 border border-slate-300 rounded" placeholder="Observation Critère B..."></td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-slate-50">Critère C<br><span class="font-normal text-slate-600">Création de la Solution</span></td>
+                  <td class="p-2.5">Réalisation technique fonctionnelle des bacs à sable HTML/CSS et manipulation dynamique du DOM via <code>document.getElementById()</code>.</td>
+                  <td class="p-2.5 text-center"><input type="number" min="0" max="8" id="rubric-c" class="w-16 p-1 text-center border border-slate-400 rounded font-bold text-navy" placeholder="/ 8"></td>
+                  <td class="p-2.5"><input type="text" class="w-full p-1 border border-slate-300 rounded" placeholder="Observation Critère C..."></td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-slate-50">Critère D<br><span class="font-normal text-slate-600">Évaluation</span></td>
+                  <td class="p-2.5">Capacité à identifier les bugs de balisage, expliquer le fonctionnement des attributs/méthodes et évaluer l'impact des cyber-comportements.</td>
+                  <td class="p-2.5 text-center"><input type="number" min="0" max="8" id="rubric-d" class="w-16 p-1 text-center border border-slate-400 rounded font-bold text-navy" placeholder="/ 8"></td>
+                  <td class="p-2.5"><input type="text" class="w-full p-1 border border-slate-300 rounded" placeholder="Observation Critère D..."></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy text-slate-300 text-xs py-5 mt-12 border-t-4 border-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="font-bold text-white">Kiddy Planet – Elite International School Group • Montessori Bilingual School</p>
+      <p>IB MYP Year 1 (PEI 1 / 6ème) • Digital Technology & Design • Teacher: John Christ Bouma</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT LOGIC
+       ===================================================================== -->
+  <script>
+    // 1. QUESTION BANK DATA (MCQs for Part 1, Part 2, Part 3, Part 4)
+    const mcqData = {
+      sec: [
+        {
+          id: 'sec-q1',
+          q: "1. Quelle caractéristique rend un mot de passe réellement résistant aux attaques automatisées ?",
+          options: [
+            "Utiliser son prénom suivi de son année de naissance",
+            "Au moins 12 caractères mélangeant majuscules, minuscules, chiffres et symboles",
+            "Le même mot de passe court sur tous les sites pour ne pas l'oublier",
+            "Le mot « motdepasse123 » écrit en majuscules"
+          ],
+          correct: 1,
+          explanation: "La longueur (12+ caractères) et la diversité des caractères augmentent exponentiellement le temps nécessaire pour le pirater."
+        },
+        {
+          id: 'sec-q2',
+          q: "2. Que signifie la lettre « S » dans le protocole HTTPS affiché dans la barre d'adresse d'un navigateur ?",
+          options: [
+            "Simple (navigation rapide)",
+            "Secure (les données échangées sont chiffrées)",
+            "Social (partage autorisé)",
+            "System (site réservé aux administrateurs)"
+          ],
+          correct: 1,
+          explanation: "HTTPS signifie HyperText Transfer Protocol Secure : les données sont chiffrées via un certificat SSL/TLS."
+        },
+        {
+          id: 'sec-q3',
+          q: "3. Un inconnu dans un jeu en ligne te demande ton adresse personnelle et le nom de ton école en échange de crédits gratuits. Que fais-tu ?",
+          options: [
+            "Je lui donne uniquement le nom de mon école",
+            "Je refuse, je bloque l'utilisateur et j'en parle immédiatement à un adulte de confiance",
+            "Je lui envoie une photo de ma carte scolaire pour prouver mon identité",
+            "Je lui donne mon mot de passe temporaire"
+          ],
+          correct: 1,
+          explanation: "Ne jamais divulguer d'informations personnelles (PII) à des inconnus en ligne ; bloquer et signaler est la règle d'or."
+        },
+        {
+          id: 'sec-q4',
+          q: "4. Qu'est-ce qu'un logiciel malveillant de type « Cheval de Troie » (Trojan) ?",
+          options: [
+            "Un antivirus gratuit officiel",
+            "Un programme piégé qui se fait passer pour un logiciel utile ou un jeu légitime",
+            "Un câble réseau haute vitesse",
+            "Un pare-feu intégré au navigateur"
+          ],
+          correct: 1,
+          explanation: "Comme le cheval de Troie mythologique, ce malware se cache à l'intérieur d'un fichier apparemment inoffensif."
+        },
+        {
+          id: 'sec-q5',
+          q: "5. Quel est l'objectif principal du RGPD (et des lois sur la protection des données personnelles) ?",
+          options: [
+            "Obliger les élèves à publier leurs photos en ligne",
+            "Protéger la vie privée des citoyens et contrôler l'utilisation de leurs données personnelles",
+            "Accélérer la connexion Wi-Fi des écoles",
+            "Supprimer tous les moteurs de recherche"
+          ],
+          correct: 1,
+          explanation: "Le RGPD encadre la collecte et le traitement des données personnelles pour garantir le droit à la vie privée."
+        },
+        {
+          id: 'sec-q6',
+          q: "6. Lorsque tu utilises un ordinateur partagé à l'école ou dans un cybercafé, quelle action est obligatoire avant de quitter le poste ?",
+          options: [
+            "Fermer simplement l'onglet du navigateur sans se déconnecter",
+            "Cliquer sur « Se déconnecter » (Log out) de tous ses comptes et fermer le navigateur",
+            "Enregistrer son mot de passe dans le navigateur",
+            "Éteindre uniquement l'écran"
+          ],
+          correct: 1,
+          explanation: "Fermer un onglet ne ferme pas toujours la session active : il faut explicitement cliquer sur Se déconnecter."
+        }
+      ],
+      html: [
+        {
+          id: 'html-q1',
+          q: "1. Quelle balise HTML5 contient les métadonnées (encodage UTF-8, titre de l'onglet, liens CSS) non affichées directement dans la page ?",
+          options: ["<body>", "<head>", "<footer>", "<header>"],
+          correct: 1,
+          explanation: "La balise <head> renferme les informations techniques de configuration du document."
+        },
+        {
+          id: 'html-q2',
+          q: "2. Quelle balise permet de créer un lien hypertexte cliquable vers une autre page web ?",
+          options: ["<link href='...'>", "<a href='...'>Texte</a>", "<url src='...'>", "<href link='...'>"],
+          correct: 1,
+          explanation: "La balise d'ancrage <a> associée à l'attribut href définit la destination du lien."
+        },
+        {
+          id: 'html-q3',
+          q: "3. Quelle balise représente le titre principal le plus important d'une page web ?",
+          options: ["<h6>", "<title>", "<h1>", "<head>"],
+          correct: 2,
+          explanation: "<h1> est le titre de niveau 1 (le plus important sémantiquement dans le corps de la page)."
+        },
+        {
+          id: 'html-q4',
+          q: "4. Pourquoi l'attribut « id » d'un élément HTML doit-il être unique dans toute la page ?",
+          options: [
+            "Pour permettre à JavaScript (getElementById) et CSS (#id) de cibler précisément cet élément unique",
+            "Parce que le navigateur refuse d'afficher plus d'une balise <div>",
+            "Pour traduire automatiquement le texte en anglais",
+            "Pour réduire la taille des images"
+          ],
+          correct: 0,
+          explanation: "Un identifiant (id) est unique comme un numéro de passeport : il permet un ciblage exact en CSS et JavaScript."
+        }
+      ],
+      css: [
+        {
+          id: 'css-q1',
+          q: "1. Dans le modèle de boîte CSS (Box Model), quelle propriété contrôle l'espace INTÉRIEUR entre le texte et la bordure de la boîte ?",
+          options: ["margin", "padding", "border-spacing", "outline"],
+          correct: 1,
+          explanation: "padding crée l'espace intérieur autour du contenu, tandis que margin crée l'espace extérieur entre les éléments."
+        },
+        {
+          id: 'css-q2',
+          q: "2. Quel symbole utilise-t-on en CSS pour cibler tous les éléments ayant class=\"alerte\" ?",
+          options: ["#alerte", ".alerte", "*alerte", "@alerte"],
+          correct: 1,
+          explanation: "Le point (.) cible une classe CSS, tandis que le dièse (#) cible un identifiant unique (id)."
+        },
+        {
+          id: 'css-q3',
+          q: "3. Quelle propriété CSS permet d'aligner facilement plusieurs cartes côte à côte sur une même ligne ?",
+          options: ["display: flex;", "text-align: float;", "position: hidden;", "font-weight: bold;"],
+          correct: 0,
+          explanation: "display: flex active le modèle Flexbox, idéal pour aligner et répartir des blocs horizontalement."
+        },
+        {
+          id: 'css-q4',
+          q: "4. Quel code hexadécimal correspond à la couleur BLANCHE pure en CSS ?",
+          options: ["#000000", "#ffffff", "#0f294a", "#ff0000"],
+          correct: 1,
+          explanation: "#ffffff représente l'intensité maximale de Rouge, Vert et Bleu (blanc), alors que #000000 est le noir."
+        }
+      ],
+      js: [
+        {
+          id: 'js-q1',
+          q: "1. Que signifie l'acronyme DOM en programmation Web ?",
+          options: [
+            "Document Object Model (Modèle Objet du Document)",
+            "Digital Online Memory",
+            "Data Output Manager",
+            "Design Orientation Mode"
+          ],
+          correct: 0,
+          explanation: "Le DOM est la représentation en arbre des balises HTML que JavaScript peut lire et modifier dynamiquement."
+        },
+        {
+          id: 'js-q2',
+          q: "2. Quelle instruction JavaScript permet de modifier le texte affiché à l'intérieur d'une balise <h1 id=\"titre\"> ?",
+          options: [
+            "document.getElementById('titre').innerHTML = 'Nouveau titre';",
+            "document.getElementById('#titre').value = 'Nouveau titre';",
+            "document.changeId('titre', 'Nouveau titre');",
+            "getElementById('titre').src = 'Nouveau titre';"
+          ],
+          correct: 0,
+          explanation: "On passe l'id sans '#' à getElementById('titre'), puis on modifie .innerHTML (ou .textContent)."
+        },
+        {
+          id: 'js-q3',
+          q: "3. Quelle propriété utilise-t-on pour lire le texte tapé par l'utilisateur dans un champ <input id=\"email\"> ?",
+          options: [".innerHTML", ".value", ".style", ".href"],
+          correct: 1,
+          explanation: "Les champs de formulaire (<input>) stockent la saisie de l'utilisateur dans leur propriété .value."
+        },
+        {
+          id: 'js-q4',
+          q: "4. Comment écrit-on correctement en JavaScript le changement de couleur d'arrière-plan d'un élément stocké dans la variable « boite » ?",
+          options: [
+            "boite.style.background-color = 'gold';",
+            "boite.style.backgroundColor = 'gold';",
+            "boite.css.background = 'gold';",
+            "boite.color.background = 'gold';"
+          ],
+          correct: 1,
+          explanation: "En JavaScript, les propriétés CSS composées s'écrivent en camelCase : backgroundColor."
+        }
+      ]
+    };
+
+    // 2. RENDER MCQs DYNAMICALLY
+    function renderMcqGroup(containerId, list) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map((item, idx) => `
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between" id="card-${item.id}">
+          <div>
+            <p class="text-sm font-bold text-navy mb-3">${item.q}</p>
+            <div class="space-y-2">
+              ${item.options.map((opt, optIdx) => `
+                <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-navy cursor-pointer transition text-xs">
+                  <input data-track="true" type="radio" name="${item.id}" value="${optIdx}" class="mt-0.5 accent-navy">
+                  <span class="text-slate-800 font-medium">${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div id="fb-${item.id}" class="hidden mt-3 p-2.5 rounded-lg text-xs font-medium"></div>
+        </div>
+      `).join('');
+    }
+
+    // 3. LIVE SANDBOX RUNNERS
+    function runHtmlSandbox() {
+      const code = document.getElementById('html-sandbox-code').value;
+      const iframe = document.getElementById('html-sandbox-preview');
+      iframe.srcdoc = code;
+      showToast("Aperçu HTML5 mis à jour !", "🌐");
+    }
+
+    function runCssSandbox() {
+      const cssCode = document.getElementById('css-sandbox-code').value;
+      const iframe = document.getElementById('css-sandbox-preview');
+      const fullHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <style>${cssCode}</style>
+</head>
+<body>
+  <div class="badge-elite">
+    <h2>Passeport Citoyen Numérique</h2>
+    <p><strong>Élève :</strong> PEI 1 / 6ème • Kiddy Planet Elite</p>
+    <p><strong>Statut Sécurité :</strong> 2FA Activé &bull; Mot de passe vérifié</p>
+  </div>
+</body>
+</html>`;
+      iframe.srcdoc = fullHtml;
+      showToast("Style CSS3 appliqué au badge !", "🎨");
+    }
+
+    function runJsSandbox() {
+      const jsHtmlCode = document.getElementById('js-sandbox-code').value;
+      const iframe = document.getElementById('js-sandbox-preview');
+      iframe.srcdoc = jsHtmlCode;
+      showToast("Application HTML + JavaScript exécutée !", "⚡");
+    }
+
+    // 4. 2-HOUR COUNTDOWN TIMER (120 MINUTES)
+    let totalSeconds = 120 * 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const display = document.getElementById('timer-display');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (totalSeconds <= 600) {
+        display.classList.remove('text-white');
+        display.classList.add('text-red-400', 'animate-pulse');
+      } else {
+        display.classList.add('text-white');
+        display.classList.remove('text-red-400', 'animate-pulse');
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-start');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.textContent = "▶ Reprendre";
+        btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+      } else {
+        isTimerRunning = true;
+        btn.textContent = "⏸ Pause";
+        btn.classList.replace('bg-emerald-600', 'bg-amber-600');
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            showToast("Temps écoulé (2H) ! Veuillez soumettre votre évaluation.", "⏰");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      totalSeconds = 120 * 60;
+      updateTimerDisplay();
+      const btn = document.getElementById('btn-timer-start');
+      btn.textContent = "▶ Démarrer";
+      btn.className = "px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition";
+    }
+
+    // 5. TAB NAVIGATION & PROGRESS TRACKER
+    function switchTab(target) {
+      const parts = ['part1', 'part2', 'part3', 'part4', 'summary'];
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-gold', 'text-navy', 'font-extrabold');
+        btn.classList.add('bg-navy-light', 'text-white');
+      });
+      const activeBtn = document.getElementById('tab-' + target);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-navy-light', 'text-white');
+        activeBtn.classList.add('bg-gold', 'text-navy', 'font-extrabold');
+      }
+
+      parts.forEach(p => {
+        const el = document.getElementById(p);
+        if (target === 'all') {
+          el.classList.remove('hidden');
+        } else {
+          if (p === target) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    function updateProgress() {
+      let totalTasks = 0;
+      let completedTasks = 0;
+
+      // Count Radio groups
+      const allMcqs = [...mcqData.sec, ...mcqData.html, ...mcqData.css, ...mcqData.js];
+      allMcqs.forEach(item => {
+        totalTasks++;
+        if (document.querySelector(`input[name="${item.id}"]:checked`)) {
+          completedTasks++;
+        }
+      });
+
+      // Count Selects, Inputs, Textareas with data-track
+      document.querySelectorAll('select[data-track="true"], input[type="text"][data-track="true"], textarea[data-track="true"]').forEach(el => {
+        totalTasks++;
+        if (el.value.trim().length > 0) {
+          completedTasks++;
+        }
+      });
+
+      const pct = Math.round((completedTasks / totalTasks) * 100);
+      document.getElementById('progress-text').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    // 6. AUTOMATED GRADING ENGINE
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/['"]/g, '');
+    }
+
+    function checkBlank(id, acceptedAnswers) {
+      const el = document.getElementById(id);
+      const val = normalize(el.value);
+      const isOk = acceptedAnswers.some(ans => normalize(ans) === val);
+      el.classList.remove('correct', 'incorrect');
+      el.classList.add(isOk ? 'correct' : 'incorrect');
+      return isOk;
+    }
+
+    function gradeAssessment() {
+      const studentName = document.getElementById('student-name').value.trim() || "Élève Anonyme";
+      const studentClass = document.getElementById('student-class').value;
+      const examDate = document.getElementById('exam-date').value;
+
+      let p1Score = 0; // Max 18 (12 MCQ + 6 Match)
+      let p2Score = 0; // Max 22 (6 MCQ + 8 Blanks + 8 Sandbox)
+      let p3Score = 0; // Max 16 (4 MCQ + 8 Blanks + 4 Sandbox)
+      let p4Score = 0; // Max 14 (4 MCQ + 6 Blanks + 4 Sandbox)
+      const feedbackItems = [];
+
+      // Grade MCQs helper
+      function gradeMcqList(list, ptsPerQ) {
+        let earned = 0;
+        list.forEach(item => {
+          const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+          const fbBox = document.getElementById(`fb-${item.id}`);
+          fbBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (selected && parseInt(selected.value, 10) === item.correct) {
+            earned += ptsPerQ;
+            fbBox.classList.add('bg-emerald-50', 'text-emerald-800');
+            fbBox.innerHTML = `✅ <strong>Correct (+${ptsPerQ} pts) :</strong> ${item.explanation}`;
+          } else {
+            fbBox.classList.add('bg-red-50', 'text-red-800');
+            fbBox.innerHTML = `❌ <strong>Réponse attendue :</strong> « ${item.options[item.correct]} ». <em>${item.explanation}</em>`;
+          }
+        });
+        return earned;
+      }
+
+      // PART 1
+      p1Score += gradeMcqList(mcqData.sec, 2); // 6 * 2 = 12 pts
+      const secMatches = [
+        { id: 'match-sec-1', ans: 'phishing', label: 'Scénario 1 (Phishing)' },
+        { id: 'match-sec-2', ans: '2fa', label: 'Scénario 2 (2FA)' },
+        { id: 'match-sec-3', ans: 'https', label: 'Scénario 3 (HTTPS)' },
+        { id: 'match-sec-4', ans: 'ransomware', label: 'Scénario 4 (Rançongiciel)' },
+        { id: 'match-sec-5', ans: 'footprint', label: 'Scénario 5 (Empreinte numérique)' },
+        { id: 'match-sec-6', ans: 'update', label: 'Scénario 6 (Mise à jour sécurité)' }
+      ];
+      secMatches.forEach(m => {
+        const sel = document.getElementById(m.id);
+        if (sel.value === m.ans) {
+          p1Score += 1;
+          sel.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else {
+          sel.classList.add('border-red-500', 'bg-red-50');
+          feedbackItems.push(`Partie 1B — ${m.label} : Réponse attendue -> ${m.ans.toUpperCase()}`);
+        }
+      });
+
+      // PART 2
+      p2Score += gradeMcqList(mcqData.html, 1.5); // 4 * 1.5 = 6 pts
+      const htmlBlanks = [
+        { id: 'html-b1', ans: ['doctype'], label: 'HTML Blank 1 (DOCTYPE)' },
+        { id: 'html-b2', ans: ['head'], label: 'HTML Blank 2 (head)' },
+        { id: 'html-b3', ans: ['title'], label: 'HTML Blank 3 (title)' },
+        { id: 'html-b4', ans: ['body'], label: 'HTML Blank 4 (body)' },
+        { id: 'html-b5', ans: ['src'], label: 'HTML Blank 5 (src)' },
+        { id: 'html-b6', ans: ['alt'], label: 'HTML Blank 6 (alt)' },
+        { id: 'html-b7', ans: ['href'], label: 'HTML Blank 7 (href)' },
+        { id: 'html-b8', ans: ['id'], label: 'HTML Blank 8 (id)' }
+      ];
+      htmlBlanks.forEach(b => {
+        if (checkBlank(b.id, b.ans)) {
+          p2Score += 1;
+        } else {
+          feedbackItems.push(`Partie 2B — ${b.label} : Attendu "${b.ans[0]}"`);
+        }
+      });
+
+      // Check HTML Sandbox tags
+      const htmlCode = document.getElementById('html-sandbox-code').value.toLowerCase();
+      let htmlSandboxPts = 0;
+      if (htmlCode.includes('<h1>') && htmlCode.includes('</h1>')) htmlSandboxPts += 2;
+      if (htmlCode.includes('<p>') && htmlCode.includes('</p>')) htmlSandboxPts += 2;
+      if (htmlCode.includes('<ul>') && (htmlCode.match(/<li>/g) || []).length >= 3) htmlSandboxPts += 2;
+      if (htmlCode.includes('<button') && htmlCode.includes('</button>')) htmlSandboxPts += 2;
+      p2Score += htmlSandboxPts;
+      feedbackItems.push(`Partie 2D (Bac à sable HTML5) : ${htmlSandboxPts} / 8 pts détectés automatiquement (vérification des balises h1, p, ul/3x li, button).`);
+
+      // PART 3
+      p3Score += gradeMcqList(mcqData.css, 1); // 4 * 1 = 4 pts
+      const cssBlanks = [
+        { id: 'css-b1', ans: ['.carte-profil'], label: 'CSS Blank 1 (.carte-profil)' },
+        { id: 'css-b2', ans: ['background-color', 'background'], label: 'CSS Blank 2 (background-color)' },
+        { id: 'css-b3', ans: ['color'], label: 'CSS Blank 3 (color)' },
+        { id: 'css-b4', ans: ['padding'], label: 'CSS Blank 4 (padding)' },
+        { id: 'css-b5', ans: ['margin'], label: 'CSS Blank 5 (margin)' },
+        { id: 'css-b6', ans: ['border-radius'], label: 'CSS Blank 6 (border-radius)' },
+        { id: 'css-b7', ans: ['hover'], label: 'CSS Blank 7 (hover)' },
+        { id: 'css-b8', ans: ['cursor'], label: 'CSS Blank 8 (cursor)' }
+      ];
+      cssBlanks.forEach(b => {
+        if (checkBlank(b.id, b.ans)) {
+          p3Score += 1;
+        } else {
+          feedbackItems.push(`Partie 3B — ${b.label} : Attendu "${b.ans[0]}"`);
+        }
+      });
+
+      // Check CSS Sandbox properties
+      const cssCode = document.getElementById('css-sandbox-code').value.toLowerCase();
+      let cssSandboxPts = 0;
+      if (cssCode.includes('background-color') || cssCode.includes('background:')) cssSandboxPts += 1;
+      if (cssCode.includes('color:') || cssCode.includes('color :')) cssSandboxPts += 1;
+      if (cssCode.includes('padding')) cssSandboxPts += 1;
+      if (cssCode.includes('border-radius')) cssSandboxPts += 1;
+      p3Score += cssSandboxPts;
+      feedbackItems.push(`Partie 3C (Bac à sable CSS3) : ${cssSandboxPts} / 4 pts détectés automatiquement (propriétés background-color, color, padding, border-radius).`);
+
+      // PART 4
+      p4Score += gradeMcqList(mcqData.js, 1); // 4 * 1 = 4 pts
+      const jsBlanks = [
+        { id: 'js-b1', ans: ['getelementbyid'], label: 'JS Blank 1 (getElementById)' },
+        { id: 'js-b2', ans: ['value'], label: 'JS Blank 2 (value)' },
+        { id: 'js-b3', ans: ['document'], label: 'JS Blank 3 (document)' },
+        { id: 'js-b4', ans: ['message-statut'], label: 'JS Blank 4 (message-statut)' },
+        { id: 'js-b5', ans: ['innerhtml', 'textcontent', 'innertext'], label: 'JS Blank 5 (innerHTML / textContent)' },
+        { id: 'js-b6', ans: ['style'], label: 'JS Blank 6 (style)' }
+      ];
+      jsBlanks.forEach(b => {
+        if (checkBlank(b.id, b.ans)) {
+          p4Score += 1;
+        } else {
+          feedbackItems.push(`Partie 4B — ${b.label} : Attendu "${b.ans[0]}"`);
+        }
+      });
+
+      // Check JS Sandbox logic
+      const jsCode = document.getElementById('js-sandbox-code').value;
+      let jsSandboxPts = 0;
+      if (jsCode.includes('getElementById("mdp")') || jsCode.includes("getElementById('mdp')")) jsSandboxPts += 1;
+      if (jsCode.includes('.value')) jsSandboxPts += 1;
+      if (jsCode.includes('getElementById("resultat")') || jsCode.includes("getElementById('resultat')")) jsSandboxPts += 1;
+      if (jsCode.includes('.style.color')) jsSandboxPts += 1;
+      p4Score += jsSandboxPts;
+      feedbackItems.push(`Partie 4C (Application JS DOM) : ${jsSandboxPts} / 4 pts détectés automatiquement.`);
+
+      // Total & IB MYP 0-8 Conversion
+      const totalScore = Math.round(p1Score + p2Score + p3Score + p4Score);
+      const maxScore = 70;
+      const ratio = totalScore / maxScore;
+      let mypBand = 1;
+      if (totalScore === 0) mypBand = 0;
+      else if (ratio < 0.25) mypBand = 1;
+      else if (ratio < 0.40) mypBand = 2;
+      else if (ratio < 0.50) mypBand = 3;
+      else if (ratio < 0.62) mypBand = 4;
+      else if (ratio < 0.75) mypBand = 5;
+      else if (ratio < 0.85) mypBand = 6;
+      else if (ratio < 0.94) mypBand = 7;
+      else mypBand = 8;
+
+      // Render Summary Panel
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('student-summary-line').textContent = `Élève : ${studentName} • Classe : ${studentClass} • Date : ${examDate}`;
+      document.getElementById('total-auto-score').textContent = `${totalScore} / ${maxScore}`;
+      document.getElementById('estimated-myp-band').textContent = `${mypBand} / 8`;
+      document.getElementById('score-p1').textContent = `${p1Score} / 18 pts`;
+      document.getElementById('score-p2').textContent = `${p2Score} / 22 pts`;
+      document.getElementById('score-p3').textContent = `${p3Score} / 16 pts`;
+      document.getElementById('score-p4').textContent = `${p4Score} / 14 pts`;
+
+      // Pre-fill Rubric suggestions if empty
+      ['rubric-a', 'rubric-b', 'rubric-c', 'rubric-d'].forEach(rId => {
+        const rEl = document.getElementById(rId);
+        if (!rEl.value) rEl.value = mypBand;
+      });
+
+      const fbContainer = document.getElementById('feedback-list');
+      fbContainer.innerHTML = feedbackItems.length
+        ? feedbackItems.map(msg => `<div class="p-2 bg-white border border-slate-200 rounded text-slate-700">• ${msg}</div>`).join('')
+        : `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-800 font-bold">Félicitations ! Toutes les réponses automatisées sont parfaites.</div>`;
+
+      // Show all parts so teacher can inspect inline feedback
+      switchTab('all');
+      setTimeout(() => {
+        document.getElementById('summary').scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+
+      showToast(`Correction terminée : ${totalScore}/${maxScore} (Niveau PEI estimé : ${mypBand}/8)`, "🎓");
+    }
+
+    // 7. NON-BLOCKING TOAST HELPER
+    let toastTimeout = null;
+    function showToast(msg, icon = "ℹ️") {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3500);
+    }
+
+    // 8. INITIALIZATION ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMcqGroup('sec-mcqs-container', mcqData.sec);
+      renderMcqGroup('html-mcqs-container', mcqData.html);
+      renderMcqGroup('css-mcqs-container', mcqData.css);
+      renderMcqGroup('js-mcqs-container', mcqData.js);
+
+      runHtmlSandbox();
+      runCssSandbox();
+      runJsSandbox();
+
+      document.body.addEventListener('input', updateProgress);
+      document.body.addEventListener('change', updateProgress);
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

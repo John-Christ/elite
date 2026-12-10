@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évaluation Sommative P2 (IB PYP) | Kiddy Planet – Elite International School Group</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-light: #1e4072;
+      --gold: #c59b27;
+      --gold-light: #f3d27a;
+      --gold-pale: #fef9eb;
+      --sky: #e0f2fe;
+      --sky-dark: #0369a1;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Trebuchet MS', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    /* Non-blocking Toast Banner */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: var(--navy);
+      color: #ffffff;
+      border-left: 6px solid var(--gold);
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(15, 41, 74, 0.25);
+      font-weight: 700;
+      font-size: 15px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: 90vw;
+    }
+
+    /* Header */
+    header.school-header {
+      background: #ffffff;
+      border-bottom: 5px solid var(--navy);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 20px 16px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .school-name {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .school-sub {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #a37b12;
+      text-transform: uppercase;
+    }
+
+    .school-contact {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .exam-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 2px solid var(--gold);
+    }
+
+    .exam-banner h2 {
+      margin: 0 0 4px 0;
+      font-size: 1.25rem;
+      color: var(--gold-light);
+    }
+
+    .exam-banner p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    /* Student Bar & 1H Timer */
+    .student-timer-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .student-timer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .student-fields {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 0.9fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .student-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #ffffff;
+    }
+
+    .field-group input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .timer-box {
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 2px solid var(--gold);
+    }
+
+    .timer-digits {
+      font-family: 'Courier New', monospace;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-green {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .btn-slate {
+      background: #475569;
+      color: #ffffff;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+      font-size: 1rem;
+      padding: 12px 20px;
+    }
+
+    /* Sticky Progress Navigation */
+    nav.sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      background: var(--navy-light);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-pill:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      width: 140px;
+      height: 12px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--gold);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #4ade80);
+      transition: width 0.3s ease;
+    }
+
+    /* Main Sections */
+    main {
+      padding: 24px 16px 50px 16px;
+    }
+
+    section.part-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.06);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .part-header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .part-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .part-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .part-points {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--gold-light);
+      color: var(--gold-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .part-body {
+      padding: 20px;
+    }
+
+    .sub-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin: 22px 0 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-heading:first-child {
+      margin-top: 0;
+    }
+
+    .instruction-banner {
+      background: var(--sky);
+      border-left: 5px solid var(--sky-dark);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.95rem;
+      color: #0c4a6e;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    /* Interactive Workstation Diagram */
+    .workstation-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .workstation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-part {
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .svg-part:hover {
+      opacity: 0.85;
+    }
+
+    .svg-part.selected rect,
+    .svg-part.selected circle,
+    .svg-part.selected path {
+      stroke: #d97706 !important;
+      stroke-width: 4px !important;
+    }
+
+    .part-quiz-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .part-quiz-row label {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+
+    .part-quiz-row select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: #ffffff;
+    }
+
+    /* Question Cards Grid */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .q-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .q-text {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.98rem;
+      margin: 0 0 12px 0;
+    }
+
+    .q-en {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .opt-label:hover {
+      border-color: var(--navy);
+      background: #f1f5f9;
+    }
+
+    .opt-label input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    /* True / False Green-Red Cards */
+    .tf-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    .tf-statement {
+      flex: 1 1 320px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .tf-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tf-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tf-btn.active-true {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .tf-btn.active-false {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    /* Private vs Public Sorting Chips */
+    .sort-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .sort-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .sort-item-title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+    }
+
+    .sort-btns {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .sort-choice {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sort-choice.sel-private {
+      background: #991b1b;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+
+    .sort-choice.sel-public {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    /* Feedback Pill */
+    .fb-pill {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .fb-ok {
+      display: block;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #86efac;
+    }
+
+    .fb-ko {
+      display: block;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Part 4 Practice & Reflection */
+    .practice-box {
+      background: var(--gold-pale);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .practice-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .learner-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 14px 0;
+    }
+
+    .lp-badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--navy);
+      background: #ffffff;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .lp-badge.selected {
+      background: var(--navy);
+      color: var(--gold-light);
+    }
+
+    textarea.reflection-area {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* Results & IB PYP Summary Dashboard */
+    .summary-card {
+      background: #ffffff;
+      border: 3px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 41, 74, 0.1);
+    }
+
+    .score-banner {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #f8fafc 0%, #fef9eb 100%);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .score-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .pyp-rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    .pyp-rubric-table th {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px;
+      text-align: left;
+      border: 1px solid var(--navy);
+    }
+
+    .pyp-rubric-table td {
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+
+    footer.main-footer {
+      background: var(--navy);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 16px;
+      font-size: 0.85rem;
+      border-top: 4px solid var(--gold);
+    }
+
+    /* Clean Print Styles */
+    @media print {
+      nav.sticky-nav,
+      .no-print,
+      #toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        font-size: 11pt;
+      }
+      section.part-card,
+      .summary-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .score-banner {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Non-blocking Notification Toast -->
+  <div id="toast" role="status" aria-live="polite">
+    <span id="toast-icon">⭐</span>
+    <span id="toast-text">Bravo !</span>
+  </div>
+
+  <!-- INSTITUTIONAL HEADER -->
+  <header class="school-header">
+    <div class="container">
+      <div class="masthead">
+        <!-- Centered Custom SVG Emblem for Kiddy Planet – Elite International School Group -->
+        <svg width="88" height="88" viewBox="0 0 100 100" aria-label="Emblème Kiddy Planet Elite">
+          <circle cx="50" cy="50" r="46" fill="#0f294a" stroke="#c59b27" stroke-width="5"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#f3d27a" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <!-- Globe & Stars -->
+          <circle cx="50" cy="44" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M40 38 Q48 34 54 40 Q58 46 50 54 Q42 50 40 38 Z" fill="#22c55e"/>
+          <polygon points="50,15 52,21 58,21 53,24 55,30 50,26 45,30 47,24 42,21 48,21" fill="#f3d27a"/>
+          <text x="50" y="75" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900" font-family="Arial, sans-serif">KIDDY PLANET</text>
+          <text x="50" y="85" text-anchor="middle" fill="#f3d27a" font-size="8" font-weight="800" font-family="Arial, sans-serif">ELITE • IB PYP</text>
+        </svg>
+
+        <h1 class="school-name">Kiddy Planet – Elite International School Group</h1>
+        <p class="school-sub">Montessori Bilingual School • Programme Primaire (IB PYP)</p>
+        <p class="school-contact">
+          BP 3490 • Tél : +241.16.70.41.66 / +241.11.73.39.89 • admin@eliteschoolgabon.com / kiddymontessori@gmail.com
+        </p>
+      </div>
+
+      <div class="exam-banner">
+        <div>
+          <h2>Évaluation Sommative P2 — Ordinateur, Bonnes Pratiques &amp; Sécurité Internet</h2>
+          <p><strong>Summative Assessment (Grade 2 / P2)</strong> • Enseignant : <strong>John Christ Bouma</strong> • Durée : <strong>1 Heure (60 minutes)</strong></p>
+        </div>
+        <div style="background: rgba(255,255,255,0.12); padding: 8px 14px; border-radius: 12px; border: 1px solid #f3d27a; font-weight: 800; font-size: 0.9rem;">
+          Total : 40 Points • IB PYP
+        </div>
+      </div>
+
+      <!-- Student Details & 60-Minute Timer -->
+      <div class="student-timer-grid">
+        <div class="student-fields">
+          <div class="field-group">
+            <label for="student-name">Prénom &amp; Nom de l'Élève *</label>
+            <input type="text" id="student-name" placeholder="Ex: Chloé Obiang">
+          </div>
+          <div class="field-group">
+            <label for="student-class">Classe / Section</label>
+            <select id="student-class">
+              <option value="P2 A">P2 A</option>
+              <option value="P2 B">P2 B</option>
+              <option value="P2 Elite">P2 Elite</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="exam-date">Date</label>
+            <input type="date" id="exam-date" value="2026-12-10">
+          </div>
+        </div>
+
+        <div class="timer-box no-print">
+          <div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #f3d27a;">Chronomètre (1 Heure)</div>
+            <div class="timer-digits" id="timer-display">60:00</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-green" id="timer-btn" onclick="toggleTimer()">▶ Démarrer</button>
+            <button type="button" class="btn btn-slate" onclick="resetTimer()" title="Remettre à 60:00">↺</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION & ENCOURAGING PROGRESS BAR -->
+  <nav class="sticky-nav no-print">
+    <div class="nav-inner">
+      <div class="nav-pills">
+        <a href="#part1" class="nav-pill">1. L'Ordinateur (15m)</a>
+        <a href="#part2" class="nav-pill">2. Bonnes Pratiques (15m)</a>
+        <a href="#part3" class="nav-pill">3. Sécurité Internet (20m)</a>
+        <a href="#part4" class="nav-pill">4. Défi &amp; Réflexion (10m)</a>
+        <a href="#summary" class="nav-pill" style="background: #15803d;">🏆 Mon Score</a>
+      </div>
+
+      <div class="progress-wrap">
+        <span>Avancement : <strong id="progress-pct" style="color: var(--gold-light);">0%</strong></span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN ASSESSMENT CONTENT -->
+  <main class="container">
+
+    <!-- ===================================================================
+         PARTIE 1 (15 MIN) : CONNAISSANCE & MANIPULATION DE L'ORDINATEUR
+         =================================================================== -->
+    <section id="part1" class="part-card">
+      <div class="part-header">
+        <div>
+          <span class="part-tag">Partie 1 • 15 Minutes</span>
+          <h2 class="part-title">Connaissance &amp; Manipulation de l'Ordinateur (Computer Parts &amp; Manipulation)</h2>
+        </div>
+        <span class="part-points">12 Points</span>
+      </div>
+
+      <div class="part-body">
+        <h3 class="sub-heading">1A. Observe le poste informatique et associe chaque numéro à son nom (6 points)</h3>
+        <div class="instruction-banner">
+          💡 <strong>Consigne :</strong> Clique sur les éléments du dessin pour les observer, puis choisis le bon nom pour chaque numéro (1 à 6).
+        </div>
+
+        <div class="workstation-grid">
+          <!-- Interactive SVG Computer Workstation -->
+          <div style="text-align: center;">
+            <svg viewBox="0 0 420 270" width="100%" style="max-width: 420px; background: #ffffff; border-radius: 12px; border: 2px solid #cbd5e1;" aria-label="Poste informatique numéroté">
+              <!-- Desk line -->
+              <line x1="15" y1="245" x2="405" y2="245" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- 1. Monitor (Écran) -->
+              <g class="svg-part" onclick="highlightPart(1, 'Écran / Moniteur (Screen)')">
+                <rect x="115" y="25" width="150" height="100" rx="8" fill="#1e293b" stroke="#0f294a" stroke-width="3"/>
+                <rect x="125" y="34" width="130" height="80" rx="4" fill="#38bdf8"/>
+                <rect x="175" y="125" width="30" height="22" fill="#64748b"/>
+                <rect x="155" y="145" width="70" height="8" rx="4" fill="#475569"/>
+                <circle cx="190" cy="74" r="18" fill="#c59b27"/>
+                <text x="190" y="79" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="16">1</text>
+              </g>
+
+              <!-- 2. System Unit (Unité Centrale) -->
+              <g class="svg-part" onclick="highlightPart(2, 'Unité Centrale (System Unit / Tower)')">
+                <rect x="25" y="65" width="68" height="175" rx="8" fill="#334155" stroke="#0f294a" stroke-width="3"/>
+                <circle cx="59" cy="95" r="8" fill="#22c55e"/>
+                <rect x="38" y="120" width="42" height="8" rx="3" fill="#94a3b8"/>
+                <rect x="38" y="136" width="42" height="8" rx="3" fill="#94a3b8"/>
+                <circle cx="59" cy="185" r="17" fill="#c59b27"/>
+                <text x="59" y="191" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="16">2</text>
+              </g>
+
+              <!-- 3. Keyboard (Clavier) -->
+              <g class="svg-part" onclick="highlightPart(3, 'Clavier (Keyboard)')">
+                <rect x="105" y="172" width="165" height="48" rx="6" fill="#e2e8f0" stroke="#0f294a" stroke-width="2.5"/>
+                <rect x="115" y="180" width="145" height="10" rx="2" fill="#94a3b8"/>
+                <rect x="115" y="194" width="145" height="10" rx="2" fill="#94a3b8"/>
+                <rect x="145" y="207" width="85" height="8" rx="2" fill="#64748b"/>
+                <circle cx="188" cy="196" r="15" fill="#c59b27"/>
+                <text x="188" y="201" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="15">3</text>
+              </g>
+
+              <!-- 4. Mouse (Souris) -->
+              <g class="svg-part" onclick="highlightPart(4, 'Souris (Mouse)')">
+                <rect x="288" y="176" width="34" height="52" rx="16" fill="#f8fafc" stroke="#0f294a" stroke-width="2.5"/>
+                <line x1="305" y1="176" x2="305" y2="196" stroke="#0f294a" stroke-width="2"/>
+                <rect x="302" y="182" width="6" height="10" rx="3" fill="#c59b27"/>
+                <circle cx="305" cy="212" r="13" fill="#c59b27"/>
+                <text x="305" y="217" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="14">4</text>
+              </g>
+
+              <!-- 5. Headphones (Casque Audio) -->
+              <g class="svg-part" onclick="highlightPart(5, 'Casque Audio (Headphones)')">
+                <path d="M342 75 A25 25 0 0 1 392 75" fill="none" stroke="#0f294a" stroke-width="5"/>
+                <rect x="334" y="72" width="14" height="26" rx="6" fill="#1d4ed8"/>
+                <rect x="386" y="72" width="14" height="26" rx="6" fill="#1d4ed8"/>
+                <circle cx="367" cy="84" r="14" fill="#c59b27"/>
+                <text x="367" y="89" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="14">5</text>
+              </g>
+
+              <!-- 6. Printer (Imprimante) -->
+              <g class="svg-part" onclick="highlightPart(6, 'Imprimante (Printer)')">
+                <rect x="332" y="155" width="72" height="55" rx="6" fill="#cbd5e1" stroke="#0f294a" stroke-width="2.5"/>
+                <rect x="348" y="140" width="40" height="18" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                <rect x="348" y="205" width="40" height="22" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                <circle cx="368" cy="182" r="14" fill="#c59b27"/>
+                <text x="368" y="187" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="14">6</text>
+              </g>
+            </svg>
+            <div id="svg-hint" style="margin-top: 8px; font-size: 0.88rem; font-weight: 800; color: var(--navy);">
+              👆 Clique sur un numéro dans le dessin pour voir un indice !
+            </div>
+          </div>
+
+          <!-- Dropdown Matching List -->
+          <div id="hw-match-container"></div>
+        </div>
+
+        <h3 class="sub-heading">1B. Manipulation de la Souris, du Clavier et Allumage (6 points)</h3>
+        <div class="q-grid" id="part1-mcqs"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PARTIE 2 (15 MIN) : COMPRÉHENSION & BONNES PRATIQUES D'UTILISATION
+         =================================================================== -->
+    <section id="part2" class="part-card">
+      <div class="part-header">
+        <div>
+          <span class="part-tag">Partie 2 • 15 Minutes</span>
+          <h2 class="part-title">Compréhension &amp; Bonnes Pratiques d'Utilisation (Good Approach &amp; Habits)</h2>
+        </div>
+        <span class="part-points">10 Points</span>
+      </div>
+
+      <div class="part-body">
+        <h3 class="sub-heading">2A. Feu Vert (Vrai / Bonne Attitude) ou Feu Rouge (Faux / Mauvaise Attitude) (6 points)</h3>
+        <div class="instruction-banner">
+          🚦 <strong>Consigne :</strong> Lis chaque habitude devant l'ordinateur ou la tablette, puis clique sur <strong>🟢 Vrai (Bonne pratique)</strong> ou <strong>🔴 Faux (Danger)</strong>.
+        </div>
+        <div id="part2-tf-container"></div>
+
+        <h3 class="sub-heading">2B. Comprendre les Bonnes Actions au Quotidien (4 points)</h3>
+        <div class="q-grid" id="part2-mcqs"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PARTIE 3 (20 MIN) : SÉCURITÉ SUR INTERNET & CITOYENNETÉ NUMÉRIQUE
+         =================================================================== -->
+    <section id="part3" class="part-card">
+      <div class="part-header">
+        <div>
+          <span class="part-tag">Partie 3 • 20 Minutes • Très Important</span>
+          <h2 class="part-title">Sécurité sur Internet &amp; Citoyenneté Numérique (Internet Security for Kids)</h2>
+        </div>
+        <span class="part-points">14 Points</span>
+      </div>
+
+      <div class="part-body">
+        <h3 class="sub-heading">3A. Informations Privées (Secret 🔒) vs. Informations Publiques (Partageable 🌍) (4 points)</h3>
+        <div class="instruction-banner">
+          🔐 <strong>Consigne :</strong> Certaines informations doivent rester <strong>PRIVÉES (Secret)</strong> pour te protéger sur Internet. Classe chaque élément ci-dessous !
+        </div>
+        <div class="sort-grid" id="part3-sort-container"></div>
+
+        <h3 class="sub-heading">3B. Situations Réelles sur Internet — Que dois-tu faire ? (10 points)</h3>
+        <div class="instruction-banner">
+          🛡️ <strong>Consigne :</strong> Réponds aux <strong>10 scénarios</strong> suivants sur les dangers d'Internet, les inconnus, les mots de passe, les fenêtres publicitaires et la gentillesse en ligne.
+        </div>
+        <div class="q-grid" id="part3-mcqs"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PARTIE 4 (10 MIN) : DÉFI PRATIQUE & RÉFLEXION DE L'ÉLÈVE IB PYP
+         =================================================================== -->
+    <section id="part4" class="part-card">
+      <div class="part-header">
+        <div>
+          <span class="part-tag">Partie 4 • 10 Minutes</span>
+          <h2 class="part-title">Défi Pratique de Clavier &amp; Réflexion de l'Apprenant IB PYP (4 points)</h2>
+        </div>
+        <span class="part-points">4 Points</span>
+      </div>
+
+      <div class="part-body">
+        <h3 class="sub-heading">4A. Atelier Pratique : Utilise ton Clavier en Toute Sécurité (2 points)</h3>
+        <div class="practice-box">
+          <p style="margin: 0; font-weight: 800; color: var(--navy);">
+            ⌨️ <strong>Mission Clavier :</strong> Dans la case ci-dessous, tape exactement la phrase suivante en utilisant la touche <strong>Majuscule (Shift)</strong> pour les grandes lettres et la <strong>Barre d'espace</strong> entre les mots :
+          </p>
+          <p style="margin: 8px 0; padding: 8px 12px; background: #ffffff; border-radius: 8px; border: 1px dashed var(--navy); font-family: 'Courier New', monospace; font-weight: 900; color: #0369a1; font-size: 1.05rem;">
+            Je protege mon mot de passe
+          </p>
+          <input type="text" id="typing-challenge" class="practice-input" placeholder="Tape la phrase ici avec ton clavier..." oninput="checkTypingLive()">
+          <div id="typing-feedback" style="margin-top: 6px; font-size: 0.88rem; font-weight: 800; color: var(--muted);">
+            En attente de ta saisie...
+          </div>
+        </div>
+
+        <h3 class="sub-heading">4B. Mon Profil de l'Apprenant IB PYP &amp; Réflexion Personnelle (2 points)</h3>
+        <p style="margin: 0 0 8px 0; font-weight: 700; color: var(--navy);">
+          1. Choisis les qualités du <strong>Profil de l'Apprenant IB PYP</strong> que tu utilises quand tu es prudent sur Internet (clique pour sélectionner) :
+        </p>
+        <div class="learner-badges" id="lp-badges-container">
+          <button type="button" class="lp-badge" onclick="toggleLpBadge(this)">🛡️ Intègre / Prudent (Principled)</button>
+          <button type="button" class="lp-badge" onclick="toggleLpBadge(this)">🧠 Réfléchi (Thinker)</button>
+          <button type="button" class="lp-badge" onclick="toggleLpBadge(this)">⚖️ Équilibré (Balanced)</button>
+          <button type="button" class="lp-badge" onclick="toggleLpBadge(this)">❤️ Altruiste / Gentil (Caring)</button>
+        </div>
+
+        <label for="reflection-text" style="display: block; font-weight: 800; color: var(--navy); margin-top: 12px;">
+          2. Écris en une ou deux phrases : <em>Quelle est ta règle d'or pour rester en sécurité sur Internet et prendre soin de l'ordinateur ?</em>
+        </label>
+        <textarea id="reflection-text" class="reflection-area" rows="3" placeholder="Ex: Je ne parle jamais aux inconnus sur Internet et je demande toujours à mes parents ou à mon enseignant..." oninput="updateProgress()"></textarea>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         BILAN & NOTATION AUTOMATIQUE IB PYP
+         =================================================================== -->
+    <section id="summary" class="summary-card">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+        <div>
+          <h2 style="margin: 0; color: var(--navy); font-size: 1.35rem;">🏆 Bilan de l'Évaluation Sommative P2</h2>
+          <p style="margin: 4px 0 0 0; color: var(--muted); font-weight: 600;">
+            Vérifie que tu as bien répondu à toutes les questions, puis clique sur le bouton doré pour voir ton résultat !
+          </p>
+        </div>
+
+        <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-gold" onclick="gradeExam()">✨ Terminer et Voir mon Score</button>
+          <button type="button" class="btn btn-navy" onclick="window.print()">🖨️ Imprimer la Copie / PDF</button>
+        </div>
+      </div>
+
+      <!-- Results Dashboard (Revealed upon grading) -->
+      <div class="score-banner" id="score-banner">
+        <div style="border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 14px;">
+          <h3 style="margin: 0; color: var(--navy); font-size: 1.2rem;">Résultat Officiel — Kiddy Planet Elite (IB PYP Grade 2)</h3>
+          <p id="student-result-header" style="margin: 4px 0 0 0; font-weight: 700; color: var(--muted); font-size: 0.92rem;"></p>
+        </div>
+
+        <div class="score-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Score Total</div>
+            <div class="metric-val" id="res-total">0 / 40</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Pourcentage</div>
+            <div class="metric-val" id="res-pct">0%</div>
+          </div>
+          <div class="metric-box" style="background: var(--navy); color: #ffffff;">
+            <div class="metric-label" style="color: var(--gold-light);">Niveau IB PYP</div>
+            <div class="metric-val" id="res-level" style="color: #ffffff; font-size: 1.15rem;">--</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.9rem; font-weight: 700;">
+          <div style="background: #ffffff; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;">
+            🖥️ Partie 1 (Ordinateur) : <span id="res-p1" style="color: var(--navy);">0 / 12</span>
+          </div>
+          <div style="background: #ffffff; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;">
+            🚦 Partie 2 (Bonnes Pratiques) : <span id="res-p2" style="color: var(--navy);">0 / 10</span>
+          </div>
+          <div style="background: #ffffff; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;">
+            🛡️ Partie 3 (Sécurité Internet) : <span id="res-p3" style="color: var(--navy);">0 / 14</span>
+          </div>
+          <div style="background: #ffffff; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;">
+            ⌨️ Partie 4 (Défi &amp; Réflexion) : <span id="res-p4" style="color: var(--navy);">0 / 4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher IB PYP Assessment Rubric -->
+      <table class="pyp-rubric-table">
+        <thead>
+          <tr>
+            <th style="width: 26%;">Niveau d'Accomplissement IB PYP</th>
+            <th style="width: 16%;">Score</th>
+            <th>Descripteur de Compétence (P2 Digital Literacy &amp; Safety)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Maîtrise / Élève Élite (Extending)</strong></td>
+            <td>34 – 40 pts</td>
+            <td>Identifie avec précision les composants de l'ordinateur, maîtrise les gestes clavier/souris et applique de manière autonome toutes les règles de sécurité sur Internet.</td>
+          </tr>
+          <tr>
+            <td><strong>Compétent (Proficient)</strong></td>
+            <td>26 – 33 pts</td>
+            <td>Comprend le rôle des périphériques principaux, adopte de bonnes postures et distingue efficacement les informations privées des dangers en ligne.</td>
+          </tr>
+          <tr>
+            <td><strong>En développement (Developing)</strong></td>
+            <td>16 – 25 pts</td>
+            <td>Reconnaît plusieurs parties de l'ordinateur et règles de prudence, mais a encore besoin d'être guidé face à certains pièges numériques.</td>
+          </tr>
+          <tr>
+            <td><strong>Émergent (Beginning)</strong></td>
+            <td>0 – 15 pts</td>
+            <td>Débute l'apprentissage des outils numériques et nécessite un accompagnement régulier de l'enseignant et des parents.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer class="main-footer">
+    <strong>Kiddy Planet – Elite International School Group</strong> • Montessori Bilingual School (IB PYP) • Classe de P2 • Enseignant : John Christ Bouma
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC (SELF-CONTAINED)
+       ===================================================================== -->
+  <script>
+    // 1. DATA DEFINITIONS
+    const hardwareItems = [
+      { num: 1, correct: "monitor", label: "Numéro 1" },
+      { num: 2, correct: "tower", label: "Numéro 2" },
+      { num: 3, correct: "keyboard", label: "Numéro 3" },
+      { num: 4, correct: "mouse", label: "Numéro 4" },
+      { num: 5, correct: "headphones", label: "Numéro 5" },
+      { num: 6, correct: "printer", label: "Numéro 6" }
+    ];
+
+    const hardwareChoices = [
+      { val: "", text: "-- Choisir l'élément --" },
+      { val: "monitor", text: "Écran / Moniteur (Monitor)" },
+      { val: "keyboard", text: "Clavier (Keyboard)" },
+      { val: "mouse", text: "Souris (Mouse)" },
+      { val: "tower", text: "Unité Centrale (System Unit)" },
+      { val: "headphones", text: "Casque Audio (Headphones)" },
+      { val: "printer", text: "Imprimante (Printer)" }
+    ];
+
+    const part1Questions = [
+      {
+        id: "p1-q1",
+        fr: "1. Quelle action de la souris permet d'OUVRIR un dossier ou un programme sur le bureau ?",
+        en: "Which mouse action opens a folder or program?",
+        options: [
+          "Un double-clic rapide avec le bouton gauche (Double-click)",
+          "Tourner la molette vers le bas (Scroll down)",
+          "Secouer la souris très fort sur le tapis"
+        ],
+        correct: 0,
+        fb: "Le double-clic gauche permet d'ouvrir un fichier ou une application."
+      },
+      {
+        id: "p1-q2",
+        fr: "2. Quelle grande touche du clavier sert à faire un ESPACE entre deux mots ?",
+        en: "Which long key puts a space between two words?",
+        options: [
+          "La touche Effacer (Backspace)",
+          "La Barre d'espace (Spacebar)",
+          "La touche Échap (Escape)"
+        ],
+        correct: 1,
+        fb: "La barre d'espace est la plus longue touche en bas du clavier."
+      },
+      {
+        id: "p1-q3",
+        fr: "3. Tu as fait une faute de frappe en écrivant ton prénom. Quelle touche efface la lettre juste avant le curseur ?",
+        en: "Which key erases a mistake you just typed?",
+        options: [
+          "La touche Entrée (Enter)",
+          "La touche Effacer / Retour arrière (Backspace ⌫)",
+          "La touche Majuscule (Shift)"
+        ],
+        correct: 1,
+        fb: "La touche Retour arrière (Backspace) efface le caractère situé à gauche du curseur."
+      },
+      {
+        id: "p1-q4",
+        fr: "4. À quoi sert la touche « Entrée » (Enter ↵) lorsque tu écris un texte ?",
+        en: "What does the Enter key do when typing text?",
+        options: [
+          "Elle éteint immédiatement l'écran",
+          "Elle permet d'aller à la ligne suivante ou de valider une action",
+          "Elle augmente le volume du casque audio"
+        ],
+        correct: 1,
+        fb: "La touche Entrée permet de passer à la ligne suivante ou de valider un choix."
+      },
+      {
+        id: "p1-q5",
+        fr: "5. Comment doit-on éteindre proprement un ordinateur à la fin du cours ?",
+        en: "How should you properly shut down a computer?",
+        options: [
+          "Débrancher directement la prise électrique du mur",
+          "Cliquer sur le menu Démarrer puis choisir « Arrêter » (Shut down)",
+          "Appuyer sur toutes les touches du clavier en même temps"
+        ],
+        correct: 1,
+        fb: "Passer par le menu Démarrer > Arrêter protège les fichiers et le système."
+      },
+      {
+        id: "p1-q6",
+        fr: "6. Quel appareil est considéré comme le « cerveau » de l'ordinateur qui calcule et traite les informations ?",
+        en: "Which part acts like the brain of the computer?",
+        options: [
+          "L'imprimante (Printer)",
+          "L'unité centrale / le processeur (System Unit / CPU)",
+          "Le tapis de souris (Mouse pad)"
+        ],
+        correct: 1,
+        fb: "L'unité centrale contient le processeur (CPU), véritable cerveau de l'ordinateur."
+      }
+    ];
+
+    const part2TrueFalse = [
+      {
+        id: "p2-tf1",
+        text: "1. Je garde le dos droit, les pieds posés à plat et mes yeux à bonne distance de l'écran.",
+        correct: true,
+        fb: "Oui ! Une bonne posture protège ton dos et tes yeux."
+      },
+      {
+        id: "p2-tf2",
+        text: "2. Je peux poser mon verre de jus de fruit ou mon goûter juste à côté du clavier.",
+        correct: false,
+        fb: "Faux ! Les liquides et miettes peuvent abîmer définitivement le clavier et l'ordinateur."
+      },
+      {
+        id: "p2-tf3",
+        text: "3. Je me lave et je sèche bien les mains avant de toucher une tablette ou un ordinateur.",
+        correct: true,
+        fb: "Exact ! Des mains propres et sèches gardent le matériel en bon état."
+      },
+      {
+        id: "p2-tf4",
+        text: "4. Quand je transporte un ordinateur portable ou une tablette, je le tiens fermement à deux mains sans courir.",
+        correct: true,
+        fb: "Bravo ! Tenir l'appareil à deux mains évite les chutes."
+      },
+      {
+        id: "p2-tf5",
+        text: "5. Il est bon pour ma santé de rester 5 heures d'affilée devant un écran sans faire de pause.",
+        correct: false,
+        fb: "Faux ! Il faut équilibrer le temps d'écran avec le jeu dehors, la lecture et le repos."
+      },
+      {
+        id: "p2-tf6",
+        text: "6. Je clique sur « Enregistrer » (Save) régulièrement pour ne pas perdre mon dessin ou mon texte.",
+        correct: true,
+        fb: "Très bien ! Enregistrer son travail évite de tout recommencer."
+      }
+    ];
+
+    const part2Questions = [
+      {
+        id: "p2-q1",
+        fr: "1. Pourquoi ne faut-il jamais tirer sur les câbles derrière l'ordinateur ?",
+        en: "Why should you never pull on cables behind the computer?",
+        options: [
+          "Parce que cela peut casser les prises ou provoquer un danger électrique",
+          "Parce que les câbles changent de couleur",
+          "Parce que cela rend la souris plus rapide"
+        ],
+        correct: 0,
+        fb: "Les câbles transportent l'électricité et les données : il ne faut jamais les tirer."
+      },
+      {
+        id: "p2-q2",
+        fr: "2. Si l'écran de ton ordinateur semble bloqué en classe, quelle est la meilleure réaction ?",
+        en: "If your screen freezes in class, what is the best reaction?",
+        options: [
+          "Taper fort sur l'écran ou le clavier",
+          "Lever la main calmement et demander l'aide de l'enseignant",
+          "Débrancher l'ordinateur du voisin"
+        ],
+        correct: 1,
+        fb: "Rester calme et demander à l'enseignant est toujours la bonne approche."
+      },
+      {
+        id: "p2-q3",
+        fr: "3. Quel réglage protège tes oreilles lorsque tu utilises un casque audio à l'école ?",
+        en: "What protects your ears when using headphones?",
+        options: [
+          "Mettre le volume au maximum (100%)",
+          "Garder un volume modéré et confortable",
+          "Partager un écouteur sale avec toute la classe"
+        ],
+        correct: 1,
+        fb: "Un volume modéré protège ton audition."
+      },
+      {
+        id: "p2-q4",
+        fr: "4. Que signifie être un élève « Équilibré » (Balanced) avec les écrans ?",
+        en: "What does being 'Balanced' with screens mean?",
+        options: [
+          "Utiliser l'ordinateur toute la nuit",
+          "Partager son temps entre les écrans, le sport, la famille et le sommeil",
+          "Regarder deux écrans en même temps"
+        ],
+        correct: 1,
+        fb: "L'équilibre consiste à varier ses activités chaque jour."
+      }
+    ];
+
+    const part3SortItems = [
+      { id: "s1", label: "Ton mot de passe secret", correct: "private" },
+      { id: "s2", label: "Ton adresse exacte de maison", correct: "private" },
+      { id: "s3", label: "Ta couleur ou ton animal préféré", correct: "public" },
+      { id: "s4", label: "Le numéro de téléphone de tes parents", correct: "private" },
+      { id: "s5", label: "Une photo de toi en uniforme d'école", correct: "private" },
+      { id: "s6", label: "Ton dessin d'un robot sans ton nom", correct: "public" },
+      { id: "s7", label: "Ton prénom et nom complet + âge", correct: "private" },
+      { id: "s8", label: "Dire que tu aimes le football ou la lecture", correct: "public" }
+    ];
+
+    const part3Questions = [
+      {
+        id: "p3-q1",
+        fr: "1. Une fenêtre clignote sur l'écran : « FÉLICITATIONS ! Tu as gagné une tablette gratuite ! Clique ici ! ». Que fais-tu ?",
+        en: "A pop-up says 'YOU WON A FREE TABLET! Click here!'. What do you do?",
+        options: [
+          "Je clique vite pour donner l'adresse de ma maison",
+          "Je ne clique pas, je ferme la fenêtre ou j'appelle un adulte (c'est un piège !)",
+          "J'envoie le lien à tous mes amis"
+        ],
+        correct: 1,
+        fb: "C'est une publicité piège (hameçonnage). Il ne faut jamais cliquer dessus."
+      },
+      {
+        id: "p3-q2",
+        fr: "2. Dans un jeu en ligne, un joueur que tu ne connais pas dans la vraie vie te dit : « Salut, tu habites où ? Envoie-moi ta photo ». Que fais-tu ?",
+        en: "A stranger in an online game asks where you live and for a photo. What do you do?",
+        options: [
+          "Je lui réponds gentiment avec mon quartier",
+          "Je ne réponds jamais aux inconnus et je préviens tout de suite mes parents ou mon enseignant",
+          "Je lui envoie seulement ma photo"
+        ],
+        correct: 1,
+        fb: "Sur Internet, un inconnu reste un inconnu : ne donne jamais d'infos et préviens un adulte."
+      },
+      {
+        id: "p3-q3",
+        fr: "3. Avant de télécharger un nouveau jeu ou une application sur la tablette, que dois-tu toujours faire ?",
+        en: "Before downloading a new game or app, what must you do?",
+        options: [
+          "Cliquer sur « Accepter » sans lire",
+          "Demander d'abord la permission à un parent ou à un enseignant",
+          "Télécharger tous les jeux gratuits disponibles"
+        ],
+        correct: 1,
+        fb: "Certains téléchargements contiennent des virus : demande toujours l'accord d'un adulte."
+      },
+      {
+        id: "p3-q4",
+        fr: "4. Lequel de ces mots de passe est le PLUS SÉCURISÉ pour protéger un compte ?",
+        en: "Which password is the SAFEST?",
+        options: [
+          "123456",
+          "password",
+          "TigreBleu#2026!"
+        ],
+        correct: 2,
+        fb: "'TigreBleu#2026!' mélange majuscules, minuscules, chiffres et symboles."
+      },
+      {
+        id: "p3-q5",
+        fr: "5. Avec qui as-tu le droit de partager ton mot de passe ?",
+        en: "Who can you share your password with?",
+        options: [
+          "Uniquement avec mes parents (et mon enseignant pour le compte scolaire)",
+          "Avec mon meilleur ami de classe pour qu'il joue à ma place",
+          "Avec tout le monde sur le chat"
+        ],
+        correct: 0,
+        fb: "Tes parents sont tes adultes de confiance ; ne partage jamais tes mots de passe avec tes camarades."
+      },
+      {
+        id: "p3-q6",
+        fr: "6. Que signifie le petit CADENAS 🔒 à côté de l'adresse d'un site web (https://) ?",
+        en: "What does the little padlock next to https:// mean?",
+        options: [
+          "Que le site est fermé pour la nuit",
+          "Que la connexion au site est sécurisée et protégée",
+          "Que l'ordinateur n'a plus de batterie"
+        ],
+        correct: 1,
+        fb: "Le cadenas et https:// indiquent une connexion chiffrée et plus sûre."
+      },
+      {
+        id: "p3-q7",
+        fr: "7. Tu vois une image ou une vidéo qui te fait peur ou te met mal à l'aise sur Internet. Quelle est la bonne réaction ?",
+        en: "You see something scary or uncomfortable online. What should you do?",
+        options: [
+          "Garder le secret et avoir peur tout seul",
+          "Fermer l'écran et en parler immédiatement à un parent ou un enseignant",
+          "Continuer à regarder d'autres vidéos semblables"
+        ],
+        correct: 1,
+        fb: "Parler tout de suite à un adulte de confiance est le meilleur réflexe."
+      },
+      {
+        id: "p3-q8",
+        fr: "8. Comment dois-tu parler aux autres lorsque tu écris un message en ligne (Nétiquette) ?",
+        en: "How should you treat others when writing messages online?",
+        options: [
+          "Être poli, gentil et respectueux comme dans la cour de récréation",
+          "Écrire des moqueries parce que personne ne me voit",
+          "Écrire tout en GROS CARACTÈRES pour crier"
+        ],
+        correct: 0,
+        fb: "La bienveillance et le respect s'appliquent aussi sur Internet."
+      },
+      {
+        id: "p3-q9",
+        fr: "9. Tu veux publier une photo de ton camarade de classe sur Internet. De quoi as-tu besoin ?",
+        en: "You want to post a photo of your classmate online. What do you need?",
+        options: [
+          "De rien, c'est mon téléphone",
+          "De sa permission ET de l'autorisation de ses parents / de l'école",
+          "Juste de mettre un filtre amusant"
+        ],
+        correct: 1,
+        fb: "C'est le droit à l'image : on ne publie jamais la photo d'un camarade sans autorisation."
+      },
+      {
+        id: "p3-q10",
+        fr: "10. Pourquoi dit-on que tout ce qu'on met sur Internet laisse une « empreinte numérique » ?",
+        en: "Why do we say everything posted online leaves a 'digital footprint'?",
+        options: [
+          "Parce que le clavier salit les doigts",
+          "Parce que les photos et messages peuvent rester enregistrés très longtemps sur Internet",
+          "Parce que l'ordinateur fait du bruit quand on marche"
+        ],
+        correct: 1,
+        fb: "Une empreinte numérique est la trace durable de ce que nous faisons en ligne."
+      }
+    ];
+
+    // 2. RENDER FUNCTIONS
+    function initHardwareMatch() {
+      const container = document.getElementById("hw-match-container");
+      container.innerHTML = hardwareItems.map(item => `
+        <div class="part-quiz-row">
+          <label for="hw-sel-${item.num}">🔵 ${item.label} :</label>
+          <select id="hw-sel-${item.num}" onchange="updateProgress()">
+            ${hardwareChoices.map(c => `<option value="${c.val}">${c.text}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function renderMcqList(containerId, list) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(q => `
+        <div class="q-card" id="card-${q.id}">
+          <div>
+            <p class="q-text">${q.fr}<span class="q-en">${q.en}</span></p>
+            <div class="opt-list">
+              ${q.options.map((opt, idx) => `
+                <label class="opt-label">
+                  <input type="radio" name="${q.id}" value="${idx}" onchange="updateProgress()">
+                  <span>${opt}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+          <div class="fb-pill" id="fb-${q.id}"></div>
+        </div>
+      `).join("");
+    }
+
+    function renderTrueFalse() {
+      const container = document.getElementById("part2-tf-container");
+      container.innerHTML = part2TrueFalse.map(item => `
+        <div class="tf-row" id="row-${item.id}">
+          <div class="tf-statement">${item.text}</div>
+          <div class="tf-buttons">
+            <button type="button" class="tf-btn" id="btn-t-${item.id}" onclick="selectTf('${item.id}', true)">🟢 Vrai</button>
+            <button type="button" class="tf-btn" id="btn-f-${item.id}" onclick="selectTf('${item.id}', false)">🔴 Faux</button>
+          </div>
+          <div class="fb-pill" id="fb-${item.id}" style="width: 100%;"></div>
+        </div>
+      `).join("");
+    }
+
+    function renderSortItems() {
+      const container = document.getElementById("part3-sort-container");
+      container.innerHTML = part3SortItems.map(item => `
+        <div class="sort-card" id="scard-${item.id}">
+          <div class="sort-item-title">${item.label}</div>
+          <div class="sort-btns">
+            <button type="button" class="sort-choice" id="sbtn-priv-${item.id}" onclick="selectSort('${item.id}', 'private')">🔒 Privé</button>
+            <button type="button" class="sort-choice" id="sbtn-pub-${item.id}" onclick="selectSort('${item.id}', 'public')">🌍 Public</button>
+          </div>
+          <div class="fb-pill" id="fb-${item.id}"></div>
+        </div>
+      `).join("");
+    }
+
+    // 3. INTERACTIVE STATE HANDLERS
+    const tfState = {};
+    const sortState = {};
+
+    function highlightPart(num, label) {
+      document.getElementById("svg-hint").textContent = `🔍 Élément sélectionné : Numéro ${num} — Choisis son nom à droite !`;
+      showToast(`Tu as cliqué sur l'élément n°${num}`, "🖥️");
+    }
+
+    function selectTf(id, val) {
+      tfState[id] = val;
+      const btnT = document.getElementById(`btn-t-${id}`);
+      const btnF = document.getElementById(`btn-f-${id}`);
+      btnT.classList.toggle("active-true", val === true);
+      btnF.classList.toggle("active-false", val === false);
+      updateProgress();
+    }
+
+    function selectSort(id, choice) {
+      sortState[id] = choice;
+      const btnPriv = document.getElementById(`sbtn-priv-${id}`);
+      const btnPub = document.getElementById(`sbtn-pub-${id}`);
+      btnPriv.classList.toggle("sel-private", choice === "private");
+      btnPub.classList.toggle("sel-public", choice === "public");
+      updateProgress();
+    }
+
+    function toggleLpBadge(btn) {
+      btn.classList.toggle("selected");
+      updateProgress();
+    }
+
+    function checkTypingLive() {
+      const val = document.getElementById("typing-challenge").value.trim();
+      const target = "Je protege mon mot de passe";
+      const fb = document.getElementById("typing-feedback");
+      if (val === target) {
+        fb.textContent = "✅ Parfait ! Majuscule et espaces réussis !";
+        fb.style.color = "#15803d";
+      } else if (val.length > 0) {
+        fb.textContent = "✍️ Continue... Vérifie la majuscule au début (J) et les espaces.";
+        fb.style.color = "#b45309";
+      } else {
+        fb.textContent = "En attente de ta saisie...";
+        fb.style.color = "#475569";
+      }
+      updateProgress();
+    }
+
+    // 4. 60-MINUTE COUNTDOWN TIMER
+    let secondsLeft = 60 * 60;
+    let timerId = null;
+    let running = false;
+
+    function updateTimerUi() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      document.getElementById("timer-display").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timer-btn");
+      if (running) {
+        clearInterval(timerId);
+        running = false;
+        btn.textContent = "▶ Reprendre";
+        btn.className = "btn btn-green";
+      } else {
+        running = true;
+        btn.textContent = "⏸ Pause";
+        btn.className = "btn btn-amber";
+        timerId = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            updateTimerUi();
+          } else {
+            clearInterval(timerId);
+            running = false;
+            showToast("L'heure est terminée ! Clique sur 'Terminer et Voir mon Score'.", "⏰");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      running = false;
+      secondsLeft = 60 * 60;
+      updateTimerUi();
+      const btn = document.getElementById("timer-btn");
+      btn.textContent = "▶ Démarrer";
+      btn.className = "btn btn-green";
+    }
+
+    // 5. PROGRESS TRACKER
+    function updateProgress() {
+      let total = 0;
+      let done = 0;
+
+      // Hardware dropdowns (6)
+      hardwareItems.forEach(h => {
+        total++;
+        if (document.getElementById(`hw-sel-${h.num}`).value !== "") done++;
+      });
+
+      // All MCQs (6 + 4 + 10 = 20)
+      const allMcqs = [...part1Questions, ...part2Questions, ...part3Questions];
+      allMcqs.forEach(q => {
+        total++;
+        if (document.querySelector(`input[name="${q.id}"]:checked`)) done++;
+      });
+
+      // True/False (6)
+      part2TrueFalse.forEach(tf => {
+        total++;
+        if (typeof tfState[tf.id] === "boolean") done++;
+      });
+
+      // Sort items (8)
+      part3SortItems.forEach(s => {
+        total++;
+        if (sortState[s.id]) done++;
+      });
+
+      // Typing & Reflection (2)
+      total += 2;
+      if (document.getElementById("typing-challenge").value.trim().length > 0) done++;
+      if (document.getElementById("reflection-text").value.trim().length > 0) done++;
+
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    // 6. AUTOMATIC GRADING & IB PYP LEVEL CALCULATION (OUT OF 40)
+    function gradeMcqGroup(list) {
+      let pts = 0;
+      list.forEach(q => {
+        const chosen = document.querySelector(`input[name="${q.id}"]:checked`);
+        const fb = document.getElementById(`fb-${q.id}`);
+        if (chosen && parseInt(chosen.value, 10) === q.correct) {
+          pts += 1;
+          fb.className = "fb-pill fb-ok";
+          fb.textContent = `✅ Bravo (+1 pt) ! ${q.fb}`;
+        } else {
+          fb.className = "fb-pill fb-ko";
+          fb.textContent = `💡 Bonne réponse : « ${q.options[q.correct]} ». ${q.fb}`;
+        }
+      });
+      return pts;
+    }
+
+    function gradeExam() {
+      const name = document.getElementById("student-name").value.trim() || "Élève P2";
+      const cls = document.getElementById("student-class").value;
+      const date = document.getElementById("exam-date").value;
+
+      // PART 1: 6 hardware (1 pt each = 6) + 6 MCQs (1 pt each = 6) => 12 pts
+      let p1 = 0;
+      hardwareItems.forEach(h => {
+        const sel = document.getElementById(`hw-sel-${h.num}`);
+        if (sel.value === h.correct) {
+          p1 += 1;
+          sel.style.borderColor = "#15803d";
+          sel.style.backgroundColor = "#dcfce7";
+        } else {
+          sel.style.borderColor = "#b91c1c";
+          sel.style.backgroundColor = "#fee2e2";
+        }
+      });
+      p1 += gradeMcqGroup(part1Questions);
+
+      // PART 2: 6 T/F (1 pt each = 6) + 4 MCQs (1 pt each = 4) => 10 pts
+      let p2 = 0;
+      part2TrueFalse.forEach(tf => {
+        const fb = document.getElementById(`fb-${tf.id}`);
+        if (tfState[tf.id] === tf.correct) {
+          p2 += 1;
+          fb.className = "fb-pill fb-ok";
+          fb.textContent = `✅ Exact (+1 pt) ! ${tf.fb}`;
+        } else {
+          fb.className = "fb-pill fb-ko";
+          fb.textContent = `💡 Attention : la réponse était « ${tf.correct ? "Vrai" : "Faux"} ». ${tf.fb}`;
+        }
+      });
+      p2 += gradeMcqGroup(part2Questions);
+
+      // PART 3: 8 sort items (0.5 pt each = 4) + 10 MCQs (1 pt each = 10) => 14 pts
+      let p3 = 0;
+      part3SortItems.forEach(s => {
+        const fb = document.getElementById(`fb-${s.id}`);
+        if (sortState[s.id] === s.correct) {
+          p3 += 0.5;
+          fb.className = "fb-pill fb-ok";
+          fb.textContent = `✅ Bien classé !`;
+        } else {
+          fb.className = "fb-pill fb-ko";
+          fb.textContent = `💡 C'est ${s.correct === "private" ? "🔒 Privé (Secret)" : "🌍 Public"}`;
+        }
+      });
+      p3 += gradeMcqGroup(part3Questions);
+
+      // PART 4: Typing (2 pts) + Reflection & LP Badge (2 pts) => 4 pts
+      let p4 = 0;
+      const typed = document.getElementById("typing-challenge").value.trim().toLowerCase();
+      if (typed === "je protege mon mot de passe" || typed === "je protège mon mot de passe") {
+        p4 += 2;
+      } else if (typed.length >= 10) {
+        p4 += 1;
+      }
+
+      const badgesSelected = document.querySelectorAll(".lp-badge.selected").length;
+      const reflText = document.getElementById("reflection-text").value.trim();
+      if (badgesSelected > 0) p4 += 1;
+      if (reflText.length >= 8) p4 += 1;
+
+      const total = Math.round((p1 + p2 + p3 + p4) * 10) / 10;
+      const pct = Math.round((total / 40) * 100);
+
+      let levelText = "Émergent (Beginning)";
+      if (total >= 34) levelText = "🌟 Maîtrise / Élève Élite";
+      else if (total >= 26) levelText = "✅ Compétent (Proficient)";
+      else if (total >= 16) levelText = "📈 En développement";
+
+      document.getElementById("student-result-header").textContent = `Élève : ${name} • Classe : ${cls} • Date : ${date}`;
+      document.getElementById("res-total").textContent = `${total} / 40`;
+      document.getElementById("res-pct").textContent = `${pct}%`;
+      document.getElementById("res-level").textContent = levelText;
+
+      document.getElementById("res-p1").textContent = `${p1} / 12 pts`;
+      document.getElementById("res-p2").textContent = `${p2} / 10 pts`;
+      document.getElementById("res-p3").textContent = `${p3} / 14 pts`;
+      document.getElementById("res-p4").textContent = `${p4} / 4 pts`;
+
+      const banner = document.getElementById("score-banner");
+      banner.style.display = "block";
+      banner.scrollIntoView({ behavior: "smooth" });
+
+      showToast(`Bravo ${name} ! Ton score est de ${total} / 40 (${levelText})`, "🎉");
+    }
+
+    // 7. TOAST HELPER
+    let toastTimer = null;
+    function showToast(msg, icon = "⭐") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.style.display = "flex";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 3500);
+    }
+
+    // 8. INITIALIZE ON LOAD
+    window.addEventListener("DOMContentLoaded", () => {
+      initHardwareMatch();
+      renderMcqList("part1-mcqs", part1Questions);
+      renderTrueFalse();
+      renderMcqList("part2-mcqs", part2Questions);
+      renderSortItems();
+      renderMcqList("part3-mcqs", part3Questions);
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

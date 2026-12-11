@@ -1,0 +1,373 @@
+
+  
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Magie de Noël 🎄</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Georgia', serif;
+    background: linear-gradient(135deg, #061b16, #123d2c, #061b16);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+header {
+    padding: 55px 15px;
+    background: linear-gradient(120deg, #8b0000, #c49a32, #8b0000);
+    border-bottom: 5px solid gold;
+}
+
+header h1 {
+    font-size: 48px;
+    color: white;
+    text-shadow: 3px 3px 8px black;
+}
+
+header p {
+    font-size: 20px;
+    margin-top: 15px;
+}
+
+nav {
+    background: #09271d;
+    padding: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+nav a {
+    color: gold;
+    text-decoration: none;
+    margin: 12px;
+    font-weight: bold;
+}
+
+section {
+    padding: 45px 20px;
+    margin: 25px auto;
+    max-width: 950px;
+}
+
+h2 {
+    color: #ffd700;
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.10);
+    border: 2px solid gold;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 650px;
+    box-shadow: 0 0 20px rgba(255,215,0,0.2);
+}
+
+button {
+    background: #c51e2a;
+    color: white;
+    border: 2px solid gold;
+    padding: 13px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 12px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: gold;
+    color: #123d2c;
+    transform: scale(1.08);
+}
+
+#reponse, #resultat {
+    color: #ffd700;
+    margin-top: 18px;
+    font-size: 19px;
+}
+
+.story {
+    line-height: 1.9;
+    font-size: 18px;
+    text-align: justify;
+}
+
+input {
+    padding: 12px;
+    border-radius: 20px;
+    border: 2px solid gold;
+    width: 80%;
+    max-width: 300px;
+    margin: 10px;
+}
+
+footer {
+    background: #790d17;
+    padding: 35px 15px;
+    border-top: 4px solid gold;
+    line-height: 2;
+}
+
+.snow {
+    position: fixed;
+    top: -10px;
+    color: white;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 20;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+.gift {
+    font-size: 55px;
+    margin: 15px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    50% { transform: translateY(-12px); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="gift">🎄 🎁 ⭐</div>
+    <h1>✨ LA MAGIE DE NOËL ✨</h1>
+    <p>Un monde merveilleux rempli de joie, de surprises et de féerie !</p>
+    <p>Bienvenue dans notre univers enchanté ❤️</p>
+</header>
+
+<nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#histoire">Histoire</a>
+    <a href="#devinettes">Devinettes</a>
+    <a href="#jeux">Jeux</a>
+    <a href="#message">Message</a>
+</nav>
+
+<section id="accueil">
+    <h2>🎅 Bienvenue au village du Père Noël !</h2>
+    <div class="card">
+        <h3>🌟 La magie est partout !</h3>
+        <p>
+        Noël est une fête pleine de bonheur, de partage,
+        d'amour et de générosité. C'est le moment de rêver,
+        de rire et de créer de merveilleux souvenirs.
+        </p>
+        <p class="gift">🎁 ❄️ 🦌</p>
+        <p>Que la magie de Noël illumine ton cœur !</p>
+    </div>
+</section>
+
+<section id="histoire">
+    <h2>📖 Une histoire magique de Noël</h2>
+    <div class="card story">
+        <h3>Le petit garçon et l'étoile magique ⭐</h3>
+        <p>
+        Il était une fois, dans un petit village enneigé,
+        un garçon nommé Lucas. Chaque soir de décembre,
+        il regardait les étoiles en espérant rencontrer le Père Noël.
+        <br><br>
+        Une nuit, une étoile dorée descendit doucement du ciel.
+        Elle lui dit : « Lucas, le véritable esprit de Noël
+        ne se trouve pas seulement dans les cadeaux, mais
+        dans l'amour et le partage. »
+        <br><br>
+        Le lendemain, Lucas décida d'offrir ses jouets aux
+        enfants qui n'en avaient pas. Tout le village fut
+        touché par sa gentillesse.
+        <br><br>
+        Depuis ce jour, Lucas comprit que le plus beau cadeau
+        de Noël était de rendre les autres heureux.
+        <br><br>
+        <strong>✨ Et depuis, la magie de Noël brillait dans chaque cœur !</strong>
+        </p>
+    </div>
+</section>
+
+<section id="devinettes">
+    <h2>🧠 Les devinettes du Père Noël</h2>
+    <div class="card">
+        <h3 id="question">Je suis rouge et blanc, je distribue des cadeaux. Qui suis-je ?</h3>
+        <input id="answer" type="text" placeholder="Écris ta réponse ici...">
+        <br>
+        <button onclick="verifier()">Valider ma réponse</button>
+        <button onclick="nouvelle()">Devinette suivante</button>
+        <p id="reponse"></p>
+        <p id="score">⭐ Score : 0</p>
+    </div>
+</section>
+
+<section id="jeux">
+    <h2>🎮 Les jeux de Noël</h2>
+
+    <div class="card">
+        <h3>🎁 Jeu 1 : Devine le nombre magique</h3>
+        <p>Le Père Noël pense à un nombre entre 1 et 10.</p>
+        <input type="number" id="nombre" min="1" max="10" placeholder="Ton nombre">
+        <br>
+        <button onclick="jouer()">Jouer !</button>
+        <p id="resultat"></p>
+    </div>
+
+    <div class="card">
+        <h3>🎄 Jeu 2 : Le quiz de Noël</h3>
+        <p>Quel animal tire le traîneau du Père Noël ?</p>
+        <button onclick="quiz(false)">🐻 Un ours</button>
+        <button onclick="quiz(true)">🦌 Un renne</button>
+        <button onclick="quiz(false)">🐘 Un éléphant</button>
+        <p id="quizresult"></p>
+    </div>
+
+    <div class="card">
+        <h3>✨ Jeu 3 : Le cadeau mystère</h3>
+        <p>Choisis une boîte pour découvrir ta surprise !</p>
+        <button onclick="cadeau(0)">🎁 Boîte 1</button>
+        <button onclick="cadeau(1)">🎁 Boîte 2</button>
+        <button onclick="cadeau(2)">🎁 Boîte 3</button>
+        <p id="surprise"></p>
+    </div>
+</section>
+
+<section id="message">
+    <h2>❤️ Un message pour Noël</h2>
+    <div class="card">
+        <p class="story">
+        Noël nous rappelle que le plus beau des cadeaux
+        est l'amour que nous partageons.
+        Soyons généreux, gentils et solidaires.
+        Faisons briller la joie autour de nous !
+        </p>
+        <h2>🎄 JOYEUX NOËL À TOUS ! 🎄</h2>
+        <p>Que vos rêves deviennent réalité ! ⭐</p>
+    </div>
+</section>
+
+<footer>
+    <h2>🎄 LA MAGIE DE NOËL 🎄</h2>
+    <p>Un projet réalisé avec amour et créativité par</p>
+    <h3>🏫 ELITE INTERNATIONAL SCHOOL OF GABON</h3>
+    <p>✨ Apprendre, partager et faire rêver ! ✨</p>
+    <p>© 2026 - Tous droits réservés</p>
+</footer>
+
+<script>
+const devinettes = [
+    {
+        q: "Je suis rouge et blanc, je distribue des cadeaux. Qui suis-je ?",
+        a: "pere noel"
+    },
+    {
+        q: "Je brille au sommet du sapin. Qui suis-je ?",
+        a: "etoile"
+    },
+    {
+        q: "Je suis vert et décoré de boules. Qui suis-je ?",
+        a: "sapin"
+    },
+    {
+        q: "Je tombe du ciel en hiver et je suis blanche. Qui suis-je ?",
+        a: "neige"
+    },
+    {
+        q: "Je transporte le Père Noël dans le ciel. Qui suis-je ?",
+        a: "traineau"
+    }
+];
+
+let index = 0;
+let score = 0;
+let nombreSecret = Math.floor(Math.random() * 10) + 1;
+
+function verifier() {
+    let reponse = document.getElementById("answer")
+        .value.toLowerCase().trim()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if (reponse === devinettes[index].a) {
+        document.getElementById("reponse").innerHTML =
+            "🎉 BRAVO ! Tu as trouvé la bonne réponse !";
+        score++;
+        document.getElementById("score").innerHTML =
+            "⭐ Score : " + score;
+    } else {
+        document.getElementById("reponse").innerHTML =
+            "❄️ Essaie encore, petit lutin !";
+    }
+}
+
+function nouvelle() {
+    index = (index + 1) % devinettes.length;
+    document.getElementById("question").innerHTML = devinettes[index].q;
+    document.getElementById("answer").value = "";
+    document.getElementById("reponse").innerHTML = "";
+}
+
+function jouer() {
+    let n = Number(document.getElementById("nombre").value);
+    let result = document.getElementById("resultat");
+
+    if (!Number.isInteger(n) || n < 1 || n > 10) {
+        result.innerHTML = "Entre un nombre de 1 à 10 !";
+    } else if (n === nombreSecret) {
+        result.innerHTML = "🎉 MAGNIFIQUE ! Tu as trouvé le nombre magique !";
+        nombreSecret = Math.floor(Math.random() * 10) + 1;
+    } else if (n < nombreSecret) {
+        result.innerHTML = "⬆️ Le nombre magique est plus grand !";
+    } else {
+        result.innerHTML = "⬇️ Le nombre magique est plus petit !";
+    }
+}
+
+function quiz(correct) {
+    document.getElementById("quizresult").innerHTML =
+        correct ? "🎉 Exact ! Ce sont les rennes !" :
+        "❄️ Oups ! Essaie encore !";
+}
+
+const cadeaux = [
+    "🎉 Tu as gagné une pluie d'étoiles !",
+    "❤️ Ton cadeau est une journée remplie de bonheur !",
+    "🌟 Tu as reçu un vœu magique de Noël !"
+];
+
+function cadeau(i) {
+    document.getElementById("surprise").innerHTML = cadeaux[i];
+}
+
+// Animation de neige
+for (let i = 0; i < 45; i++) {
+    let flocon = document.createElement("div");
+    flocon.className = "snow";
+    flocon.innerHTML = "❄";
+    flocon.style.left = Math.random() * 100 + "vw";
+    flocon.style.animationDuration = (4 + Math.random() * 7) + "s";
+    flocon.style.animationDelay = Math.random() * 5 + "s";
+    flocon.style.fontSize = (10 + Math.random() * 20) + "px";
+    document.body.appendChild(flocon);
+}
+</script>
+
+</body>
+</html>

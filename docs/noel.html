@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Festive Christmas Tree</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom festive styling & animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #162b4d 0%, #0a1324 65%, #050912 100%);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .festive-title {
+      font-family: 'Mountains of Christmas', cursive;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.65), 0 4px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Glowing Star Animation */
+    @keyframes starPulse {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 12px #fde047) drop-shadow(0 0 28px #f59e0b);
+      }
+      50% {
+        transform: scale(1.12) rotate(4deg);
+        filter: drop-shadow(0 0 20px #fef08a) drop-shadow(0 0 42px #fbbf24);
+      }
+    }
+    .star-glow {
+      transform-origin: 200px 44px;
+      animation: starPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Fairy Lights Modes */
+    @keyframes twinkleAnim {
+      0%, 100% { opacity: 1; transform: scale(1.15); }
+      50% { opacity: 0.25; transform: scale(0.8); }
+    }
+
+    @keyframes discoAnim {
+      0%   { fill: #ff3b3b; filter: drop-shadow(0 0 8px #ff3b3b); }
+      25%  { fill: #fbbf24; filter: drop-shadow(0 0 8px #fbbf24); }
+      50%  { fill: #34d399; filter: drop-shadow(0 0 8px #34d399); }
+      75%  { fill: #38bdf8; filter: drop-shadow(0 0 8px #38bdf8); }
+      100% { fill: #e879f9; filter: drop-shadow(0 0 8px #e879f9); }
+    }
+
+    .light-bulb {
+      transition: opacity 0.3s ease, filter 0.3s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .lights-twinkle .light-bulb {
+      animation: twinkleAnim 1.6s infinite ease-in-out;
+    }
+    .lights-twinkle .light-bulb:nth-child(2n) { animation-delay: 0.4s; }
+    .lights-twinkle .light-bulb:nth-child(3n) { animation-delay: 0.8s; }
+    .lights-twinkle .light-bulb:nth-child(4n) { animation-delay: 1.2s; }
+
+    .lights-steady .light-bulb {
+      opacity: 1;
+      animation: none;
+    }
+
+    .lights-disco .light-bulb {
+      animation: discoAnim 1.2s infinite linear;
+    }
+    .lights-disco .light-bulb:nth-child(2n) { animation-delay: 0.3s; }
+    .lights-disco .light-bulb:nth-child(3n) { animation-delay: 0.6s; }
+    .lights-disco .light-bulb:nth-child(4n) { animation-delay: 0.9s; }
+
+    .lights-off .light-bulb {
+      opacity: 0.18;
+      filter: none !important;
+      animation: none;
+    }
+
+    /* Ornament Pop-in & Gentle Swing */
+    @keyframes ornamentPop {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .custom-ornament {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: ornamentPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      cursor: pointer;
+    }
+    .custom-ornament:hover {
+      filter: brightness(1.25) drop-shadow(0 0 6px rgba(255,255,255,0.8));
+    }
+
+    /* Gift Bounce on Hover/Click */
+    @keyframes giftWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-5deg) scale(1.06); }
+      75% { transform: rotate(5deg) scale(1.06); }
+    }
+    .gift-box {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .gift-box:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+    .gift-wiggle {
+      animation: giftWiggle 0.45s ease-in-out;
+    }
+
+    /* Glassmorphism Control Panel */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between relative">
+
+  <!-- Full-Screen Snowfall Canvas -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-20"></canvas>
+
+  <!-- Floating Status / Gift Toast Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 px-5 py-2.5 rounded-full glass-panel text-amber-200 font-semibold text-sm shadow-2xl border border-amber-400/40 opacity-0 pointer-events-none transition-opacity duration-300">
+    ✨ Merry Christmas!
+  </div>
+
+  <!-- Header -->
+  <header class="relative z-10 text-center pt-5 pb-2 px-4">
+    <h1 class="festive-title text-4xl sm:text-5xl md:text-6xl font-bold text-amber-300 tracking-wide">
+      Merry Christmas
+    </h1>
+    <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+      Click anywhere on the pine branches to hang ornaments • Click gifts for a surprise!
+    </p>
+  </header>
+
+  <!-- Main Interactive Tree Stage -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-2 my-auto">
+    <div class="w-full max-w-[440px] sm:max-w-[480px] aspect-[4/5] flex items-center justify-center">
+      <svg id="christmasTreeSvg" viewBox="0 0 400 500" class="w-full h-full drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)] lights-twinkle" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Pine Foliage Gradients -->
+          <linearGradient id="pineDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#14532d" />
+            <stop offset="55%" stop-color="#064e3b" />
+            <stop offset="100%" stop-color="#022c22" />
+          </linearGradient>
+          <linearGradient id="pineMid" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#22c55e" />
+            <stop offset="50%" stop-color="#15803d" />
+            <stop offset="100%" stop-color="#065f46" />
+          </linearGradient>
+          <linearGradient id="pineLight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4ade80" />
+            <stop offset="65%" stop-color="#16a34a" />
+            <stop offset="100%" stop-color="#14532d" />
+          </linearGradient>
+
+          <!-- Golden Star Gradient -->
+          <radialGradient id="starGrad" cx="45%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#fef9c3" />
+            <stop offset="45%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#d97706" />
+          </radialGradient>
+
+          <!-- Trunk Gradient -->
+          <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#451a03" />
+            <stop offset="45%" stop-color="#78350f" />
+            <stop offset="100%" stop-color="#290f02" />
+          </linearGradient>
+
+          <!-- Glossy Ball Specular Highlight -->
+          <radialGradient id="ornamentShine" cx="32%" cy="28%" r="65%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.85)" />
+            <stop offset="30%" stop-color="rgba(255,255,255,0.2)" />
+            <stop offset="100%" stop-color="rgba(0,0,0,0.35)" />
+          </radialGradient>
+
+          <!-- Snow Floor Gradient -->
+          <radialGradient id="snowGround" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="70%" stop-color="#cbd5e1" />
+            <stop offset="100%" stop-color="#64748b" />
+          </radialGradient>
+        </defs>
+
+        <!-- Snowy Base Mound -->
+        <ellipse cx="200" cy="458" rx="175" ry="26" fill="url(#snowGround)" opacity="0.92" />
+        <ellipse cx="200" cy="454" rx="145" ry="18" fill="#ffffff" opacity="0.7" />
+
+        <!-- Tree Trunk -->
+        <rect x="176" y="388" width="48" height="65" rx="6" fill="url(#trunkGrad)" />
+        <path d="M188 392 L188 448 M204 395 L204 450 M214 390 L214 445" stroke="#290f02" stroke-width="2" opacity="0.6" />
+
+        <!-- Interactive Foliage Layers (Clickable to place custom ornaments) -->
+        <g id="foliageGroup" class="cursor-pointer">
+          <!-- Tier 4 (Bottom Lush Pine Layer) -->
+          <path d="M200 245 C145 305, 85 355, 52 394 C82 398, 108 388, 128 398 C152 406, 176 392, 200 402 C224 392, 248 406, 272 398 C292 388, 318 398, 348 394 C315 355, 255 305, 200 245 Z" fill="url(#pineDark)" />
+          <path d="M200 245 C150 302, 95 348, 65 384 C92 388, 114 378, 134 388 C156 395, 178 383, 200 392 C222 383, 244 395, 266 388 C286 378, 308 388, 335 384 C305 348, 250 302, 200 245 Z" fill="url(#pineMid)" />
+
+          <!-- Tier 3 (Lower-Mid Pine Layer) -->
+          <path d="M200 180 C152 232, 104 276, 76 314 C102 318, 125 308, 144 317 C164 324, 182 312, 200 321 C218 312, 236 324, 256 317 C275 308, 298 318, 324 314 C296 276, 248 232, 200 180 Z" fill="url(#pineDark)" />
+          <path d="M200 180 C156 230, 112 270, 88 304 C112 308, 132 299, 149 307 C167 314, 184 303, 200 311 C216 303, 233 314, 251 307 C268 299, 288 308, 312 304 C288 270, 244 230, 200 180 Z" fill="url(#pineMid)" />
+
+          <!-- Tier 2 (Upper-Mid Pine Layer) -->
+          <path d="M200 118 C162 162, 124 202, 102 236 C124 240, 142 231, 158 239 C174 245, 187 235, 200 243 C213 235, 226 245, 242 239 C258 231, 276 240, 298 236 C276 202, 238 162, 200 118 Z" fill="url(#pineDark)" />
+          <path d="M200 118 C165 160, 130 196, 112 227 C132 230, 148 222, 162 229 C176 235, 188 226, 200 233 C212 226, 224 235, 238 229 C252 222, 268 230, 288 227 C270 196, 235 160, 200 118 Z" fill="url(#pineLight)" />
+
+          <!-- Tier 1 (Top Crown Pine Layer) -->
+          <path d="M200 62 C174 96, 148 128, 132 158 C148 161, 162 154, 174 160 C184 165, 192 157, 200 163 C208 157, 216 165, 226 160 C238 154, 252 161, 268 158 C252 128, 226 96, 200 62 Z" fill="url(#pineDark)" />
+          <path d="M200 62 C176 94, 153 123, 140 150 C154 153, 166 146, 177 152 C186 156, 193 149, 200 154 C207 149, 214 156, 223 152 C234 146, 246 153, 260 150 C247 123, 224 94, 200 62 Z" fill="url(#pineLight)" />
+        </g>
+
+        <!-- Golden Tinsel Garlands -->
+        <g fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" opacity="0.85" pointer-events="none">
+          <path d="M148 142 Q200 168 254 138" />
+          <path d="M118 214 Q200 252 282 208" />
+          <path d="M92 292 Q200 342 308 286" />
+          <path d="M70 370 Q200 425 330 364" />
+        </g>
+
+        <!-- Fairy Lights Wire & Glowing Bulbs -->
+        <g id="fairyLightsGroup" pointer-events="none">
+          <!-- Thin dark green wire -->
+          <path d="M155 128 Q200 155 246 125 M126 198 Q200 238 274 192 M100 275 Q200 325 300 270 M78 354 Q200 410 322 348" fill="none" stroke="#022c22" stroke-width="1.5" opacity="0.7" />
+          <!-- Bulbs populated by JS for crisp distribution -->
+        </g>
+
+        <!-- Default Glossy Ornaments -->
+        <g id="defaultOrnamentsGroup" pointer-events="none">
+          <!-- Populated cleanly via JS -->
+        </g>
+
+        <!-- User-Placed Custom Ornaments Layer -->
+        <g id="customOrnamentsGroup"></g>
+
+        <!-- Glowing Animated Golden Star on Top -->
+        <g class="star-glow" onclick="playChimeNote(880); showToast('⭐ You wished upon the Christmas Star!')" style="cursor: pointer;">
+          <polygon
+            points="200,12 209,33 232,35 214,50 220,72 200,60 180,72 186,50 168,35 191,33"
+            fill="url(#starGrad)"
+            stroke="#fef08a"
+            stroke-width="1.5"
+          />
+          <circle cx="200" cy="44" r="6" fill="#ffffff" opacity="0.75" />
+        </g>
+
+        <!-- Wrapped Gift Boxes at the Base -->
+        <g id="giftsGroup">
+          <!-- Left Red & Gold Gift -->
+          <g class="gift-box" onclick="openGift(this, '🎁 Inside the Red Box: A cozy pair of holiday mittens!')">
+            <rect x="82" y="408" width="54" height="44" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
+            <rect x="79" y="402" width="60" height="10" rx="3" fill="#ef4444" />
+            <rect x="104" y="402" width="10" height="50" fill="#facc15" />
+            <rect x="82" y="425" width="54" height="8" fill="#facc15" />
+            <path d="M109 402 C98 390, 90 400, 109 402 C120 390, 128 400, 109 402 Z" fill="none" stroke="#fde047" stroke-width="3" />
+          </g>
+
+          <!-- Center-Left Blue & Silver Gift -->
+          <g class="gift-box" onclick="openGift(this, '🚂 Inside the Blue Box: A miniature wooden holiday train!')">
+            <rect x="142" y="418" width="44" height="36" rx="4" fill="#2563eb" stroke="#1e40af" stroke-width="1.5" />
+            <rect x="139" y="413" width="50" height="8" rx="2" fill="#3b82f6" />
+            <rect x="160" y="413" width="8" height="41" fill="#e2e8f0" />
+            <path d="M164 413 C155 403, 149 411, 164 413 C173 403, 179 411, 164 413 Z" fill="none" stroke="#f8fafc" stroke-width="2.5" />
+          </g>
+
+          <!-- Center-Right Emerald & Red Gift -->
+          <g class="gift-box" onclick="openGift(this, '🍪 Inside the Green Box: Freshly baked gingerbread cookies!')">
+            <rect x="214" y="416" width="46" height="38" rx="4" fill="#059669" stroke="#065f46" stroke-width="1.5" />
+            <rect x="211" y="411" width="52" height="8" rx="2" fill="#10b981" />
+            <rect x="233" y="411" width="8" height="43" fill="#f43f5e" />
+            <path d="M237 411 C228 401, 222 409, 237 411 C246 401, 252 409, 237 411 Z" fill="none" stroke="#fda4af" stroke-width="2.5" />
+          </g>
+
+          <!-- Right Purple & Gold Tall Gift -->
+          <g class="gift-box" onclick="openGift(this, '🎶 Inside the Purple Box: A magical snow globe playing carols!')">
+            <rect x="266" y="400" width="52" height="52" rx="4" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.5" />
+            <rect x="263" y="394" width="58" height="10" rx="3" fill="#8b5cf6" />
+            <rect x="287" y="394" width="10" height="58" fill="#fbbf24" />
+            <rect x="266" y="421" width="52" height="8" fill="#fbbf24" />
+            <path d="M292 394 C281 382, 273 392, 292 394 C303 382, 311 392, 292 394 Z" fill="none" stroke="#fde047" stroke-width="3" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Interactive Control Bar -->
+  <footer class="relative z-30 pb-5 px-3 sm:px-6">
+    <div class="max-w-3xl mx-auto glass-panel rounded-2xl p-3 sm:p-4 shadow-2xl flex flex-col gap-3">
+      
+      <!-- Top Row: Light Modes, Snow, Music -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <!-- Lights Mode Toggle -->
+        <button id="btnLights" onclick="cycleLightMode()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95">
+          <span>💡</span>
+          <span>Lights: <strong id="lightModeLabel">Twinkle</strong></span>
+        </button>
+
+        <!-- Snowfall Toggle -->
+        <button id="btnSnow" onclick="toggleSnow()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95">
+          <span>❄️</span>
+          <span>Snow: <strong id="snowLabel">On</strong></span>
+        </button>
+
+        <!-- Holiday Chimes / Music Toggle -->
+        <button id="btnMusic" onclick="toggleMusic()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95">
+          <span>🎵</span>
+          <span>Chimes: <strong id="musicLabel">Off</strong></span>
+        </button>
+
+        <!-- Clear Custom Ornaments -->
+        <button onclick="clearCustomOrnaments()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-semibold text-xs sm:text-sm flex items-center gap-1 transition active:scale-95" title="Remove added ornaments">
+          <span>🧹</span>
+          <span class="hidden sm:inline">Clear Added</span>
+        </button>
+      </div>
+
+      <!-- Bottom Row: Ornament Color Picker -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-white/10 text-xs text-slate-300">
+        <span class="font-medium mr-1">Ornament Color:</span>
+        <button onclick="selectOrnamentColor('#ef4444', this)" class="color-swatch w-6 h-6 rounded-full bg-red-500 ring-2 ring-white scale-110 transition" title="Ruby Red"></button>
+        <button onclick="selectOrnamentColor('#f59e0b', this)" class="color-swatch w-6 h-6 rounded-full bg-amber-500 opacity-80 hover:opacity-100 transition" title="Warm Gold"></button>
+        <button onclick="selectOrnamentColor('#3b82f6', this)" class="color-swatch w-6 h-6 rounded-full bg-blue-500 opacity-80 hover:opacity-100 transition" title="Sapphire Blue"></button>
+        <button onclick="selectOrnamentColor('#ec4899', this)" class="color-swatch w-6 h-6 rounded-full bg-pink-500 opacity-80 hover:opacity-100 transition" title="Candy Pink"></button>
+        <button onclick="selectOrnamentColor('#a855f7', this)" class="color-swatch w-6 h-6 rounded-full bg-purple-500 opacity-80 hover:opacity-100 transition" title="Royal Purple"></button>
+        <button onclick="selectOrnamentColor('#06b6d4', this)" class="color-swatch w-6 h-6 rounded-full bg-cyan-500 opacity-80 hover:opacity-100 transition" title="Ice Cyan"></button>
+        <span class="ml-2 text-slate-400 hidden md:inline">(Click an added ornament to remove it)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================
+       1. FAIRY LIGHTS & DEFAULT ORNAMENTS SETUP
+       ========================================= */
+    const svgNS = "http://www.w3.org/2000/svg";
+    const fairyLightsGroup = document.getElementById("fairyLightsGroup");
+    const defaultOrnamentsGroup = document.getElementById("defaultOrnamentsGroup");
+    const customOrnamentsGroup = document.getElementById("customOrnamentsGroup");
+    const foliageGroup = document.getElementById("foliageGroup");
+    const treeSvg = document.getElementById("christmasTreeSvg");
+
+    const bulbCoords = [
+      // Tier 1
+      { x: 162, y: 132, c: "#ff4d4d" }, { x: 185, y: 142, c: "#facc15" }, { x: 212, y: 141, c: "#38bdf8" }, { x: 238, y: 129, c: "#4ade80" },
+      // Tier 2
+      { x: 132, y: 202, c: "#f472b6" }, { x: 160, y: 215, c: "#38bdf8" }, { x: 192, y: 221, c: "#ff4d4d" }, { x: 224, y: 218, c: "#facc15" }, { x: 256, y: 205, c: "#c084fc" },
+      // Tier 3
+      { x: 106, y: 279, c: "#facc15" }, { x: 138, y: 294, c: "#4ade80" }, { x: 172, y: 302, c: "#ff4d4d" }, { x: 208, y: 303, c: "#38bdf8" }, { x: 244, y: 295, c: "#f472b6" }, { x: 280, y: 281, c: "#facc15" },
+      // Tier 4
+      { x: 84, y: 358, c: "#38bdf8" }, { x: 120, y: 374, c: "#ff4d4d" }, { x: 158, y: 384, c: "#facc15" }, { x: 198, y: 388, c: "#4ade80" }, { x: 238, y: 384, c: "#c084fc" }, { x: 276, y: 374, c: "#ff4d4d" }, { x: 312, y: 356, c: "#38bdf8" }
+    ];
+
+    bulbCoords.forEach((b) => {
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", b.x);
+      circle.setAttribute("cy", b.y);
+      circle.setAttribute("r", "4.8");
+      circle.setAttribute("fill", b.c);
+      circle.setAttribute("class", "light-bulb");
+      circle.style.filter = `drop-shadow(0 0 6px ${b.c})`;
+      fairyLightsGroup.appendChild(circle);
+    });
+
+    const initialOrnaments = [
+      { x: 185, y: 112, r: 7.5, color: "#ef4444" },
+      { x: 220, y: 122, r: 7,   color: "#f59e0b" },
+      { x: 155, y: 178, r: 8.5, color: "#3b82f6" },
+      { x: 205, y: 186, r: 9,   color: "#ec4899" },
+      { x: 246, y: 176, r: 8,   color: "#f59e0b" },
+      { x: 132, y: 252, r: 9.5, color: "#ef4444" },
+      { x: 180, y: 264, r: 10,  color: "#a855f7" },
+      { x: 228, y: 258, r: 9.5, color: "#06b6d4" },
+      { x: 270, y: 250, r: 9,   color: "#ef4444" },
+      { x: 112, y: 332, r: 10.5,color: "#f59e0b" },
+      { x: 162, y: 342, r: 11,  color: "#ec4899" },
+      { x: 215, y: 344, r: 11,  color: "#3b82f6" },
+      { x: 266, y: 336, r: 10.5,color: "#f59e0b" },
+      { x: 304, y: 328, r: 9.5, color: "#a855f7" }
+    ];
+
+    function createOrnamentElement(x, y, radius, color, isCustom = false) {
+      const g = document.createElementNS(svgNS, "g");
+      if (isCustom) {
+        g.setAttribute("class", "custom-ornament");
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          g.remove();
+          playChimeNote(330);
+        });
+      }
+
+      // Gold cap
+      const cap = document.createElementNS(svgNS, "rect");
+      cap.setAttribute("x", x - 2.5);
+      cap.setAttribute("y", y - radius - 3);
+      cap.setAttribute("width", "5");
+      cap.setAttribute("height", "4");
+      cap.setAttribute("rx", "1");
+      cap.setAttribute("fill", "#fbbf24");
+
+      // Colored base sphere
+      const ball = document.createElementNS(svgNS, "circle");
+      ball.setAttribute("cx", x);
+      ball.setAttribute("cy", y);
+      ball.setAttribute("r", radius);
+      ball.setAttribute("fill", color);
+
+      // Glossy specular overlay
+      const shine = document.createElementNS(svgNS, "circle");
+      shine.setAttribute("cx", x);
+      shine.setAttribute("cy", y);
+      shine.setAttribute("r", radius);
+      shine.setAttribute("fill", "url(#ornamentShine)");
+
+      g.appendChild(cap);
+      g.appendChild(ball);
+      g.appendChild(shine);
+      return g;
+    }
+
+    initialOrnaments.forEach((o) => {
+      defaultOrnamentsGroup.appendChild(createOrnamentElement(o.x, o.y, o.r, o.color, false));
+    });
+
+    /* =========================================
+       2. CLICK-TO-DECORATE ORNAMENTS
+       ========================================= */
+    let selectedColor = "#ef4444";
+
+    function selectOrnamentColor(hex, btnEl) {
+      selectedColor = hex;
+      document.querySelectorAll(".color-swatch").forEach((el) => {
+        el.classList.remove("ring-2", "ring-white", "scale-110");
+        el.classList.add("opacity-80");
+      });
+      btnEl.classList.add("ring-2", "ring-white", "scale-110");
+      btnEl.classList.remove("opacity-80");
+      playChimeNote(587.33);
+    }
+
+    foliageGroup.addEventListener("click", (event) => {
+      const pt = treeSvg.createSVGPoint();
+      pt.x = event.clientX;
+      pt.y = event.clientY;
+      const svgP = pt.matrixTransform(treeSvg.getScreenCTM().inverse());
+
+      const ornament = createOrnamentElement(svgP.x, svgP.y, 9.5, selectedColor, true);
+      customOrnamentsGroup.appendChild(ornament);
+      playChimeNote(659.25);
+    });
+
+    function clearCustomOrnaments() {
+      customOrnamentsGroup.innerHTML = "";
+      showToast("🧹 Custom ornaments cleared!");
+      playChimeNote(440);
+    }
+
+    /* =========================================
+       3. LIGHT MODES & GIFT INTERACTION
+       ========================================= */
+    const lightModes = [
+      { cls: "lights-twinkle", label: "Twinkle" },
+      { cls: "lights-steady",  label: "Steady" },
+      { cls: "lights-disco",   label: "Rainbow" },
+      { cls: "lights-off",     label: "Off" }
+    ];
+    let currentLightIndex = 0;
+
+    function cycleLightMode() {
+      treeSvg.classList.remove(lightModes[currentLightIndex].cls);
+      currentLightIndex = (currentLightIndex + 1) % lightModes.length;
+      treeSvg.classList.add(lightModes[currentLightIndex].cls);
+      document.getElementById("lightModeLabel").textContent = lightModes[currentLightIndex].label;
+      playChimeNote(523.25 + currentLightIndex * 80);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = msg;
+      banner.style.opacity = "1";
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.style.opacity = "0";
+      }, 2800);
+    }
+
+    function openGift(giftEl, message) {
+      giftEl.classList.remove("gift-wiggle");
+      void giftEl.offsetWidth; // trigger reflow
+      giftEl.classList.add("gift-wiggle");
+      showToast(message);
+      playChimeNote(783.99);
+    }
+
+    /* =========================================
+       4. HTML5 CANVAS FALLING SNOWFALL
+       ========================================= */
+    const snowCanvas = document.getElementById("snowCanvas");
+    const ctx = snowCanvas.getContext("2d");
+    let snowEnabled = true;
+    let snowflakes = [];
+
+    function resizeSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeSnowCanvas);
+    resizeSnowCanvas();
+
+    function initSnowflakes() {
+      const count = Math.min(130, Math.floor(window.innerWidth / 8));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3.2 + 1.2,
+        speedY: Math.random() * 1.1 + 0.45,
+        drift: Math.random() * 0.6 - 0.3,
+        phase: Math.random() * Math.PI * 2,
+        opacity: Math.random() * 0.65 + 0.3
+      }));
+    }
+    initSnowflakes();
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowEnabled) {
+        for (const flake of snowflakes) {
+          flake.y += flake.speedY;
+          flake.phase += 0.015;
+          flake.x += Math.sin(flake.phase) * 0.45 + flake.drift;
+
+          if (flake.y > snowCanvas.height + 5) {
+            flake.y = -5;
+            flake.x = Math.random() * snowCanvas.width;
+          }
+          if (flake.x > snowCanvas.width + 5) flake.x = -5;
+          if (flake.x < -5) flake.x = snowCanvas.width + 5;
+
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      document.getElementById("snowLabel").textContent = snowEnabled ? "On" : "Off";
+      showToast(snowEnabled ? "❄️ Let it snow!" : "🌨️ Snowfall paused");
+    }
+
+    /* =========================================
+       5. WEB AUDIO API HOLIDAY CHIMES / MELODY
+       ========================================= */
+    let audioCtx = null;
+    let musicPlaying = false;
+    let melodyTimer = null;
+    let noteStep = 0;
+
+    // "Jingle Bells" Chorus Melody (Frequencies in Hz & Duration in ms)
+    const jingleBells = [
+      { f: 659.25, d: 260 }, { f: 659.25, d: 260 }, { f: 659.25, d: 520 },
+      { f: 659.25, d: 260 }, { f: 659.25, d: 260 }, { f: 659.25, d: 520 },
+      { f: 659.25, d: 260 }, { f: 783.99, d: 260 }, { f: 523.25, d: 380 }, { f: 587.33, d: 180 }, { f: 659.25, d: 800 },
+      { f: 698.46, d: 260 }, { f: 698.46, d: 260 }, { f: 698.46, d: 380 }, { f: 698.46, d: 180 },
+      { f: 698.46, d: 260 }, { f: 659.25, d: 260 }, { f: 659.25, d: 260 }, { f: 659.25, d: 180 },
+      { f: 659.25, d: 260 }, { f: 587.33, d: 260 }, { f: 587.33, d: 260 }, { f: 659.25, d: 260 }, { f: 587.33, d: 500 }, { f: 783.99, d: 650 }
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeNote(freq, durationSec = 0.55) {
+      try {
+        ensureAudioContext();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.08, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + durationSec);
+        overtone.stop(now + durationSec);
+      } catch (e) {
+        // Ignore if browser blocks audio before gesture
+      }
+    }
+
+    function scheduleNextMelodyNote() {
+      if (!musicPlaying) return;
+      const note = jingleBells[noteStep % jingleBells.length];
+      playChimeNote(note.f, (note.d / 1000) * 1.35);
+      noteStep++;
+      melodyTimer = setTimeout(scheduleNextMelodyNote, note.d + 40);
+    }
+
+    function toggleMusic() {
+      musicPlaying = !musicPlaying;
+      document.getElementById("musicLabel").textContent = musicPlaying ? "On" : "Off";
+      if (musicPlaying) {
+        ensureAudioContext();
+        noteStep = 0;
+        scheduleNextMelodyNote();
+        showToast("🎶 Playing Jingle Bells holiday chimes!");
+      } else {
+        clearTimeout(melodyTimer);
+        showToast("🔇 Holiday chimes muted");
+      }
+    }
+  </script>
+</body>
+</html>
